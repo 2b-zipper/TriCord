@@ -36,6 +36,8 @@ namespace {
 // Closing with anything but 1000 or 1001 keeps the session alive for a resume.
 constexpr int RESUMABLE_CLOSE_CODE = 4000;
 constexpr int RECONNECT_LATER_SECONDS = 60;
+// After a requested reconnect, such as on waking from sleep, Wi-Fi can take a while to come back.
+constexpr uint64_t RESUME_RETRY_WINDOW_MS = 30000;
 // Heap kept free for everything the app does after login.
 constexpr size_t GUILD_DATA_RESERVE = 4 * 1024 * 1024;
 constexpr int INTERACTION_MESSAGE_COMPONENT = 3;
@@ -334,7 +336,10 @@ void DiscordClient::runNetworkThread(const std::string &token) {
 		setStatus(Core::I18n::getInstance().get("login.status.connecting"));
 		if (!ws.connect(gatewayUrl)) {
 			setStatus(Core::I18n::getInstance().get("login.status.connect_failed"));
-			if (resuming) {
+			if (resuming && osGetTime() < resumeRetryUntil) {
+				// The network may not be back yet, and a new session would lose what was missed.
+				svcSleepThread(1ULL * 1000 * 1000 * 1000);
+			} else if (resuming) {
 				Logger::log("[Gateway] Resume host unreachable, starting a new session");
 				invalidateSession();
 			} else {
@@ -351,7 +356,7 @@ void DiscordClient::runNetworkThread(const std::string &token) {
 
 		while (ws.isConnected() && state != ConnectionState::DISCONNECTED) {
 			if (reconnectRequested.exchange(false)) {
-				Logger::log("[Gateway] Reconnecting at the server's request");
+				Logger::log("[Gateway] Reconnecting as requested");
 				ws.disconnect(RESUMABLE_CLOSE_CODE);
 				break;
 			}
@@ -3309,6 +3314,16 @@ void DiscordClient::handleInvalidSession(const rapidjson::Document &doc) {
 
 void DiscordClient::handleReconnect() {
 	Logger::log("[Gateway] Reconnect requested (Op 7)");
+	// The socket belongs to the network thread.
+	reconnectRequested = true;
+}
+
+void DiscordClient::requestReconnect() {
+	// No network thread is running, or it is stopping.
+	if (state == ConnectionState::DISCONNECTED) {
+		return;
+	}
+	resumeRetryUntil = osGetTime() + RESUME_RETRY_WINDOW_MS;
 	// The socket belongs to the network thread.
 	reconnectRequested = true;
 }

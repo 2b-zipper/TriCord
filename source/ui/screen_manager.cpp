@@ -207,6 +207,10 @@ void ScreenManager::init() {
 		    if (hook == APTHOOK_ONRESTORE || hook == APTHOOK_ONWAKEUP) {
 			    Utils::requestRedraw();
 		    }
+		    // Sleep takes Wi-Fi down, so the gateway socket is likely dead and messages were missed.
+		    if (hook == APTHOOK_ONWAKEUP) {
+			    Discord::DiscordClient::getInstance().requestReconnect();
+		    }
 	    },
 	    nullptr);
 
