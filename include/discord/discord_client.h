@@ -87,6 +87,9 @@ class DiscordClient {
 
 	bool connect(const std::string &token);
 	void disconnect();
+	// Drops the gateway connection and resumes on a new one, for when it may have died
+	// without an error, such as while the console was asleep.
+	void requestReconnect();
 
 	bool isConnected() const {
 		return state != ConnectionState::DISCONNECTED && state != ConnectionState::DISCONNECTED_ERROR;
@@ -410,6 +413,8 @@ class DiscordClient {
 	std::atomic<uint64_t> lastSequence;
 	std::atomic<bool> reconnectRequested{false};
 	std::atomic<bool> reconnectLater{false};
+	// Until then a resume host that cannot be reached is retried rather than giving up the session.
+	std::atomic<uint64_t> resumeRetryUntil{0};
 
 	bool isConnecting;
 	bool stopWorker;
