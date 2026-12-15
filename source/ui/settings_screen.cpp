@@ -1,24 +1,81 @@
 #include "ui/settings_screen.h"
 #include "core/config.h"
 #include "core/i18n.h"
+#include "discord/avatar_cache.h"
 #include "log.h"
 #include "ui/screen_manager.h"
 #include "utils/message_utils.h"
-#include "discord/avatar_cache.h"
 #include <3ds.h>
 #include <algorithm>
 
 namespace UI {
 
+namespace {
+
+constexpr float HEADER_H = 26.0f;
+constexpr float LIST_TOP = HEADER_H + 8.0f;
+constexpr float CARD_X = 12.0f;
+constexpr float CARD_W = 372.0f;
+constexpr float CARD_RADIUS = 10.0f;
+constexpr float ROW_H = 32.0f;
+constexpr float SECTION_HEADER_H = 18.0f;
+constexpr float SECTION_GAP = 10.0f;
+constexpr float LIST_BOTTOM_PAD = 10.0f;
+
+constexpr float POPUP_W = 248.0f;
+constexpr float POPUP_HEADER_H = 38.0f;
+constexpr float POPUP_ROW_H = 28.0f;
+constexpr float POPUP_FOOTER_PAD = 10.0f;
+constexpr int POPUP_MAX_VISIBLE = 5;
+
+u32 withAlpha(u32 color, u8 alpha) { return (color & 0x00FFFFFFu) | (static_cast<u32>(alpha) << 24); }
+
+u32 blendOpaque(u32 base, u32 top, float alpha) {
+	alpha = std::clamp(alpha, 0.0f, 1.0f);
+	auto mix = [alpha](u8 c1, u8 c2) -> u8 { return static_cast<u8>(c1 + (c2 - c1) * alpha + 0.5f); };
+	u8 r = mix((base >> 0) & 0xFF, (top >> 0) & 0xFF);
+	u8 g = mix((base >> 8) & 0xFF, (top >> 8) & 0xFF);
+	u8 b = mix((base >> 16) & 0xFF, (top >> 16) & 0xFF);
+	return C2D_Color32(r, g, b, 255);
+}
+
+void drawChevronRight(float cx, float cy, float z, float size, u32 color) {
+	C2D_DrawLine(cx - size * 0.5f, cy - size, color, cx + size * 0.5f, cy, color, 1.5f, z);
+	C2D_DrawLine(cx + size * 0.5f, cy, color, cx - size * 0.5f, cy + size, color, 1.5f, z);
+}
+
+void drawChevronLeft(float cx, float cy, float z, float size, u32 color) {
+	C2D_DrawLine(cx + size * 0.5f, cy - size, color, cx - size * 0.5f, cy, color, 1.5f, z);
+	C2D_DrawLine(cx - size * 0.5f, cy, color, cx + size * 0.5f, cy + size, color, 1.5f, z);
+}
+
+void drawToggleSwitch(float x, float y, float z, float w, float h, bool isOn, u32 cardBg, u32 mutedCol) {
+	u32 trackColor = isOn ? ScreenManager::colorSelection() : blendOpaque(cardBg, mutedCol, 0.45f);
+	drawRoundedRect(x, y, z, w, h, h / 2.0f, trackColor);
+	float knobSize = 14.0f;
+	float pad = (h - knobSize) / 2.0f;
+	float knobX = isOn ? (x + w - knobSize - pad) : (x + pad);
+	drawCircle(knobX + knobSize / 2.0f, y + h / 2.0f, z + 0.01f, knobSize / 2.0f, ScreenManager::colorWhite());
+}
+
+std::string toLowerCopy(const std::string &src) {
+	std::string out = src;
+	std::transform(out.begin(), out.end(), out.begin(), [](unsigned char c) { return static_cast<char>(tolower(c)); });
+	return out;
+}
+
+} // namespace
+
 SettingsScreen::SettingsScreen()
-    : selectedIndex(0), scrollOffset(0.0f), repeatTimer(0), lastKey(0), isDeveloperMode(false), popupActive(false),
-      popupSelectedIndex(0), activePopupItem(nullptr), popupScrollOffset(0.0f) {}
+    : selectedIndex(0), scrollY(0.0f), contentHeight(0.0f), repeatTimer(0), lastKey(0), isDeveloperMode(false),
+      popupActive(false), popupSelectedIndex(0), activePopupItem(nullptr), popupScrollOffset(0) {}
 
 SettingsScreen::~SettingsScreen() {}
 
 void SettingsScreen::onEnter() {
 	Logger::log("[SettingsScreen] Entered");
 	activePopupItem = nullptr;
+	popupActive = false;
 	allItems.clear();
 
 	// GENERAL
@@ -41,9 +98,6 @@ void SettingsScreen::onEnter() {
 	language.min = 0;
 	language.max = 8;
 	language.valueFormatter = [](int val) {
-		if (val == 0) {
-			return "English";
-		}
 		if (val == 1) {
 			return "日本語";
 		}
@@ -140,6 +194,12 @@ void SettingsScreen::onEnter() {
 	customThemeManager.label = TR("settings.manage_themes");
 	customThemeManager.description = TR("settings.desc.manage_themes");
 	customThemeManager.type = SettingItemType::ACTION;
+	customThemeManager.valueFormatter = [](int) {
+		if (Config::getInstance().isCustomThemeEnabled()) {
+			return Config::getInstance().getSelectedThemeName();
+		}
+		return std::string("");
+	};
 	customThemeManager.action = []() { ScreenManager::getInstance().pushScreen(ScreenType::THEME_MANAGER); };
 	allItems.push_back(customThemeManager);
 
@@ -229,12 +289,12 @@ void SettingsScreen::onEnter() {
 	allItems.push_back(fileLogging);
 
 	refreshVisibleItems();
+	ensureSelectionVisible();
 }
 
 void SettingsScreen::refreshVisibleItems() {
 	visibleItems.clear();
-	std::string lowerQuery = searchQuery;
-	std::transform(lowerQuery.begin(), lowerQuery.end(), lowerQuery.begin(), ::tolower);
+	std::string lowerQuery = toLowerCopy(searchQuery);
 
 	for (auto &item : allItems) {
 		if (item.isDeveloper && !isDeveloperMode) {
@@ -249,11 +309,8 @@ void SettingsScreen::refreshVisibleItems() {
 		}
 
 		if (!lowerQuery.empty()) {
-			std::string lowerLabel = item.label;
-			std::transform(lowerLabel.begin(), lowerLabel.end(), lowerLabel.begin(), ::tolower);
-			std::string lowerDesc = item.description;
-			std::transform(lowerDesc.begin(), lowerDesc.end(), lowerDesc.begin(), ::tolower);
-
+			std::string lowerLabel = toLowerCopy(item.label);
+			std::string lowerDesc = toLowerCopy(item.description);
 			if (lowerLabel.find(lowerQuery) == std::string::npos && lowerDesc.find(lowerQuery) == std::string::npos) {
 				continue;
 			}
@@ -265,15 +322,14 @@ void SettingsScreen::refreshVisibleItems() {
 	if (visibleItems.empty()) {
 		selectedIndex = -1;
 	} else {
-		if (selectedIndex >= (int)visibleItems.size()) {
-			selectedIndex = (int)visibleItems.size() - 1;
-		}
-		if (selectedIndex >= 0 && visibleItems[selectedIndex]->type == SettingItemType::SECTION_HEADER) {
+		selectedIndex = std::clamp(selectedIndex, 0, static_cast<int>(visibleItems.size()) - 1);
+		if (visibleItems[selectedIndex]->type == SettingItemType::SECTION_HEADER) {
 			int next = selectedIndex + 1;
-			while (next < (int)visibleItems.size() && visibleItems[next]->type == SettingItemType::SECTION_HEADER) {
+			while (next < static_cast<int>(visibleItems.size()) &&
+			       visibleItems[next]->type == SettingItemType::SECTION_HEADER) {
 				next++;
 			}
-			if (next < (int)visibleItems.size()) {
+			if (next < static_cast<int>(visibleItems.size())) {
 				selectedIndex = next;
 			} else {
 				int prev = selectedIndex - 1;
@@ -284,6 +340,135 @@ void SettingsScreen::refreshVisibleItems() {
 			}
 		}
 	}
+
+	rebuildLayout();
+}
+
+void SettingsScreen::rebuildLayout() {
+	rowLayouts.assign(visibleItems.size(), RowLayout{});
+	cardGroups.clear();
+
+	float y = LIST_TOP;
+	int currentGroup = -1;
+
+	for (size_t i = 0; i < visibleItems.size(); i++) {
+		const SettingItem *item = visibleItems[i];
+		if (item->type == SettingItemType::SECTION_HEADER) {
+			if (currentGroup >= 0) {
+				cardGroups[currentGroup].cardH = y - cardGroups[currentGroup].cardY;
+				y += SECTION_GAP;
+			}
+			CardGroup g;
+			g.title = item->label;
+			g.hasTitle = true;
+			g.headerY = y;
+			y += SECTION_HEADER_H;
+			g.cardY = y;
+			cardGroups.push_back(g);
+			currentGroup = static_cast<int>(cardGroups.size()) - 1;
+			rowLayouts[i] = {g.headerY, SECTION_HEADER_H, currentGroup, false, false};
+			continue;
+		}
+
+		if (currentGroup < 0) {
+			CardGroup g;
+			g.hasTitle = false;
+			g.headerY = y;
+			g.cardY = y;
+			cardGroups.push_back(g);
+			currentGroup = static_cast<int>(cardGroups.size()) - 1;
+		}
+
+		bool isFirst = (y == cardGroups[currentGroup].cardY);
+		rowLayouts[i] = {y, ROW_H, currentGroup, isFirst, false};
+		y += ROW_H;
+	}
+
+	if (currentGroup >= 0) {
+		cardGroups[currentGroup].cardH = y - cardGroups[currentGroup].cardY;
+	}
+
+	for (size_t i = 0; i < visibleItems.size(); i++) {
+		if (visibleItems[i]->type == SettingItemType::SECTION_HEADER) {
+			continue;
+		}
+		int g = rowLayouts[i].groupIndex;
+		bool isLast = true;
+		for (size_t j = i + 1; j < visibleItems.size(); j++) {
+			if (visibleItems[j]->type == SettingItemType::SECTION_HEADER) {
+				break;
+			}
+			if (rowLayouts[j].groupIndex == g) {
+				isLast = false;
+				break;
+			}
+		}
+		rowLayouts[i].isLastInGroup = isLast;
+	}
+
+	contentHeight = visibleItems.empty() ? 0.0f : (y + LIST_BOTTOM_PAD - HEADER_H);
+	float viewH = TOP_SCREEN_HEIGHT - HEADER_H;
+	float maxScroll = std::max(0.0f, contentHeight - viewH);
+	scrollY = std::clamp(scrollY, 0.0f, maxScroll);
+}
+
+void SettingsScreen::ensureSelectionVisible() {
+	if (selectedIndex < 0 || selectedIndex >= static_cast<int>(rowLayouts.size())) {
+		return;
+	}
+	const RowLayout &rl = rowLayouts[selectedIndex];
+	float topBound = rl.y - 6.0f;
+	if (rl.isFirstInGroup && rl.groupIndex >= 0 && rl.groupIndex < static_cast<int>(cardGroups.size())) {
+		const CardGroup &g = cardGroups[rl.groupIndex];
+		topBound = g.hasTitle ? (g.headerY - 8.0f) : (rl.y - 8.0f);
+	}
+	float bottomBound = rl.y + rl.height + (rl.isLastInGroup ? 10.0f : 6.0f);
+	float viewTop = HEADER_H + scrollY;
+	float viewBottom = TOP_SCREEN_HEIGHT + scrollY;
+
+	if (topBound < viewTop) {
+		scrollY = topBound - HEADER_H;
+	} else if (bottomBound > viewBottom) {
+		scrollY = bottomBound - TOP_SCREEN_HEIGHT;
+	}
+
+	float maxScroll = std::max(0.0f, contentHeight - (TOP_SCREEN_HEIGHT - HEADER_H));
+	scrollY = std::clamp(scrollY, 0.0f, maxScroll);
+}
+
+void SettingsScreen::openSearchKeyboard() {
+	SwkbdState swkbd;
+	swkbdInit(&swkbd, SWKBD_TYPE_NORMAL, 1, -1);
+	swkbdSetFeatures(&swkbd, SWKBD_PREDICTIVE_INPUT | SWKBD_DARKEN_TOP_SCREEN);
+	std::string searchHint = TR("common.search");
+	swkbdSetHintText(&swkbd, searchHint.c_str());
+	char resultText[256] = {0};
+	SwkbdButton button = swkbdInputText(&swkbd, resultText, sizeof(resultText));
+	if (button == SWKBD_BUTTON_CONFIRM) {
+		std::string query(resultText);
+		if (query == "devmode" && !isDeveloperMode) {
+			isDeveloperMode = true;
+			searchQuery.clear();
+			ScreenManager::getInstance().showToast("!!! Avoid use without a specific reason !!!");
+		} else {
+			searchQuery = query;
+		}
+		selectedIndex = 0;
+		scrollY = 0.0f;
+		refreshVisibleItems();
+		ensureSelectionVisible();
+	}
+}
+
+void SettingsScreen::clearSearch() {
+	if (searchQuery.empty()) {
+		return;
+	}
+	searchQuery.clear();
+	selectedIndex = 0;
+	scrollY = 0.0f;
+	refreshVisibleItems();
+	ensureSelectionVisible();
 }
 
 void SettingsScreen::onExit() { Logger::log("[SettingsScreen] Exited"); }
@@ -305,10 +490,10 @@ void SettingsScreen::update() {
 		moveDir = KEY_DOWN;
 	} else if (kDown & KEY_UP) {
 		moveDir = KEY_UP;
-	} else if (kHeld & KEY_DOWN && (--repeatTimer <= 0)) {
+	} else if ((kHeld & KEY_DOWN) && (--repeatTimer <= 0)) {
 		moveDir = KEY_DOWN;
 		repeatTimer = 6;
-	} else if (kHeld & KEY_UP && (--repeatTimer <= 0)) {
+	} else if ((kHeld & KEY_UP) && (--repeatTimer <= 0)) {
 		moveDir = KEY_UP;
 		repeatTimer = 6;
 	}
@@ -317,17 +502,16 @@ void SettingsScreen::update() {
 		if (moveDir & KEY_UP) {
 			if (popupSelectedIndex > 0) {
 				popupSelectedIndex--;
-				if (popupSelectedIndex < (int)popupScrollOffset) {
-					popupScrollOffset = (float)popupSelectedIndex;
+				if (popupSelectedIndex < popupScrollOffset) {
+					popupScrollOffset = popupSelectedIndex;
 				}
 			}
 		} else if (moveDir & KEY_DOWN) {
-			int maxVisible = 5;
 			int totalOpts = activePopupItem->max - activePopupItem->min + 1;
 			if (popupSelectedIndex < totalOpts - 1) {
 				popupSelectedIndex++;
-				if (popupSelectedIndex >= (int)popupScrollOffset + maxVisible) {
-					popupScrollOffset = (float)(popupSelectedIndex - maxVisible + 1);
+				if (popupSelectedIndex >= popupScrollOffset + POPUP_MAX_VISIBLE) {
+					popupScrollOffset = popupSelectedIndex - POPUP_MAX_VISIBLE + 1;
 				}
 			}
 		} else if (kDown & KEY_A) {
@@ -343,44 +527,18 @@ void SettingsScreen::update() {
 	}
 
 	if (kDown & KEY_Y) {
-		SwkbdState swkbd;
-		swkbdInit(&swkbd, SWKBD_TYPE_NORMAL, 1, -1);
-		swkbdSetFeatures(&swkbd, SWKBD_PREDICTIVE_INPUT | SWKBD_DARKEN_TOP_SCREEN);
-		swkbdSetHintText(&swkbd, "Search Settings");
-		char resultText[256] = {0};
-		SwkbdButton button = swkbdInputText(&swkbd, resultText, sizeof(resultText));
-		if (button == SWKBD_BUTTON_CONFIRM) {
-			std::string query(resultText);
-			if (query == "devmode" && !isDeveloperMode) {
-				isDeveloperMode = true;
-				searchQuery = "";
-				ScreenManager::getInstance().showToast("!!! Avoid use without a specific reason !!!");
-			} else {
-				searchQuery = query;
-			}
-			selectedIndex = 0;
-			scrollOffset = 0.0f;
-			refreshVisibleItems();
-		}
+		openSearchKeyboard();
 		return;
 	}
 
 	if (kDown & KEY_X) {
-		if (!searchQuery.empty()) {
-			searchQuery = "";
-			selectedIndex = 0;
-			scrollOffset = 0.0f;
-			refreshVisibleItems();
-		}
+		clearSearch();
 	}
 
 	if (visibleItems.empty()) {
 		if (kDown & KEY_B) {
 			if (!searchQuery.empty()) {
-				searchQuery = "";
-				selectedIndex = 0;
-				scrollOffset = 0.0f;
-				refreshVisibleItems();
+				clearSearch();
 			} else {
 				saveAndExit();
 			}
@@ -395,37 +553,28 @@ void SettingsScreen::update() {
 		}
 		if (next >= 0) {
 			selectedIndex = next;
-			if (selectedIndex < (float)scrollOffset) {
-				scrollOffset = (float)selectedIndex;
-				// look back to include header if possible
-				if (selectedIndex > 0 && visibleItems[selectedIndex - 1]->type == SettingItemType::SECTION_HEADER) {
-					scrollOffset = (float)(selectedIndex - 1);
-				}
-			}
+			ensureSelectionVisible();
 		}
 	} else if (moveDir & KEY_DOWN) {
 		int next = selectedIndex + 1;
-		while (next < (int)visibleItems.size() && visibleItems[next]->type == SettingItemType::SECTION_HEADER) {
+		while (next < static_cast<int>(visibleItems.size()) &&
+		       visibleItems[next]->type == SettingItemType::SECTION_HEADER) {
 			next++;
 		}
-		if (next < (int)visibleItems.size()) {
+		if (next < static_cast<int>(visibleItems.size())) {
 			selectedIndex = next;
-			if (selectedIndex >= (int)scrollOffset + 5) {
-				scrollOffset = (float)(selectedIndex - 4);
-			}
+			ensureSelectionVisible();
 		}
 	}
 
-	if (kDown & KEY_A && selectedIndex >= 0) {
+	if ((kDown & KEY_A) && selectedIndex >= 0) {
 		SettingItem *selected = visibleItems[selectedIndex];
 		if (selected->type == SettingItemType::INTEGER) {
 			popupActive = true;
-			popupSelectedIndex = selected->value - selected->min;
 			activePopupItem = selected;
-			popupScrollOffset = 0.0f;
-			if (popupSelectedIndex > 3) {
-				popupScrollOffset = (float)(popupSelectedIndex - 3);
-			}
+			popupSelectedIndex = std::clamp(selected->value - selected->min, 0, selected->max - selected->min);
+			int totalOpts = selected->max - selected->min + 1;
+			popupScrollOffset = std::clamp(popupSelectedIndex - 2, 0, std::max(0, totalOpts - POPUP_MAX_VISIBLE));
 		} else if (selected->type == SettingItemType::TOGGLE) {
 			selected->value = (selected->value == 1) ? 0 : 1;
 			if (selected->onUpdate) {
@@ -439,22 +588,18 @@ void SettingsScreen::update() {
 		}
 	}
 
-	if (kDown & (KEY_LEFT | KEY_RIGHT) && selectedIndex >= 0) {
+	if ((kDown & (KEY_LEFT | KEY_RIGHT)) && selectedIndex >= 0) {
 		SettingItem *selected = visibleItems[selectedIndex];
 		if (selected->type == SettingItemType::STEPPER) {
-			if (kDown & KEY_RIGHT) {
-				if (selected->value < selected->max) {
-					selected->value++;
-					if (selected->onUpdate) {
-						selected->onUpdate(selected->value);
-					}
+			if ((kDown & KEY_RIGHT) && selected->value < selected->max) {
+				selected->value++;
+				if (selected->onUpdate) {
+					selected->onUpdate(selected->value);
 				}
-			} else if (kDown & KEY_LEFT) {
-				if (selected->value > selected->min) {
-					selected->value--;
-					if (selected->onUpdate) {
-						selected->onUpdate(selected->value);
-					}
+			} else if ((kDown & KEY_LEFT) && selected->value > selected->min) {
+				selected->value--;
+				if (selected->onUpdate) {
+					selected->onUpdate(selected->value);
 				}
 			}
 		}
@@ -462,10 +607,7 @@ void SettingsScreen::update() {
 
 	if (kDown & KEY_B) {
 		if (!searchQuery.empty()) {
-			searchQuery = "";
-			selectedIndex = 0;
-			scrollOffset = 0.0f;
-			refreshVisibleItems();
+			clearSearch();
 		} else {
 			saveAndExit();
 			return;
@@ -479,126 +621,179 @@ void SettingsScreen::update() {
 }
 
 void SettingsScreen::renderTop(C3D_RenderTarget *target) {
-	C2D_TargetClear(target, ScreenManager::colorBackground());
+	u32 canvasBg = ScreenManager::colorBackground();
+	u32 cardBg = ScreenManager::colorBackgroundDark();
+	u32 selBg = ScreenManager::colorBackgroundLight();
+	u32 popupBg = ScreenManager::colorBackground();
+	u32 textCol = ScreenManager::colorText();
+	u32 mutedCol = ScreenManager::colorTextMuted();
+	u32 accentCol = ScreenManager::colorSelection();
+	u32 whiteCol = ScreenManager::colorWhite();
+	u32 sepCol = withAlpha(ScreenManager::colorSeparator(), 45);
+
+	C2D_TargetClear(target, canvasBg);
 	C2D_SceneBegin(target);
 
-	float headerH = 26.0f;
-	C2D_DrawRectSolid(0, 0, 0.9f, TOP_SCREEN_WIDTH, headerH, ScreenManager::colorHeaderGlass());
-	C2D_DrawRectSolid(0, headerH - 1.0f, 0.91f, TOP_SCREEN_WIDTH, 1.0f, ScreenManager::colorHeaderBorder());
-
-	std::string titleText = TR("settings.title");
-	if (!searchQuery.empty()) {
-		titleText += " - Search: " + searchQuery;
+	for (const auto &g : cardGroups) {
+		if (g.hasTitle) {
+			float hy = g.headerY - scrollY;
+			if (hy + SECTION_HEADER_H > HEADER_H && hy < TOP_SCREEN_HEIGHT) {
+				drawText(CARD_X + 10.0f, hy + 2.0f, 0.25f, 0.38f, 0.38f, mutedCol, g.title);
+			}
+		}
+		float cy = g.cardY - scrollY;
+		if (cy + g.cardH > HEADER_H && cy < TOP_SCREEN_HEIGHT && g.cardH > 0.0f) {
+			drawRoundedRect(CARD_X, cy, 0.20f, CARD_W, g.cardH, CARD_RADIUS, cardBg);
+		}
 	}
-	drawCenteredText(4.0f, 0.95f, 0.52f, 0.52f, ScreenManager::colorText(), titleText, TOP_SCREEN_WIDTH);
 
-	float y = headerH + 6.0f;
-
-	for (int i = (int)scrollOffset; i < (int)visibleItems.size(); i++) {
-		const auto *item = visibleItems[i];
-		bool isSelected = (i == selectedIndex);
-
+	for (size_t i = 0; i < visibleItems.size(); i++) {
+		const SettingItem *item = visibleItems[i];
 		if (item->type == SettingItemType::SECTION_HEADER) {
-			drawText(20.0f, y + 4.0f, 0.5f, 0.4f, 0.4f, ScreenManager::colorTextMuted(), item->label);
-			C2D_DrawRectSolid(15.0f, y + 18.0f, 0.5f, TOP_SCREEN_WIDTH - 30.0f, 1.0f, ScreenManager::colorSeparator());
-			y += 26.0f;
-		} else {
-			float itemHeight = 36.0f;
-			if (isSelected) {
-				drawRoundedRect(10, y, 0.5f, TOP_SCREEN_WIDTH - 20, itemHeight, 8.0f,
-				                ScreenManager::colorBackgroundLight());
-				drawRoundedRect(10, y + 4, 0.55f, 4, itemHeight - 8.0f, 2.0f, ScreenManager::colorSelection());
-			} else {
-				drawRoundedRect(10, y, 0.5f, TOP_SCREEN_WIDTH - 20, itemHeight, 8.0f,
-				                ScreenManager::colorBackgroundDark());
-			}
-
-			u32 textColor = isSelected ? ScreenManager::colorText() : ScreenManager::colorTextMuted();
-			drawText(25.0f, y + 9.0f, 0.6f, 0.45f, 0.45f, textColor, item->label);
-
-			float centerX = TOP_SCREEN_WIDTH - 80.0f;
-			std::string valStr = item->valueFormatter ? item->valueFormatter(item->value) : "";
-
-			if (item->type == SettingItemType::TOGGLE) {
-				bool isOn = (item->value == 1);
-				float toggleW = 34.0f;
-				float toggleH = 18.0f;
-				float toggleX = TOP_SCREEN_WIDTH - 30.0f - toggleW;
-				float toggleY = y + (itemHeight - toggleH) / 2.0f;
-				u32 tBg = isOn ? ScreenManager::colorSelection() : ScreenManager::colorSeparator();
-				drawRoundedRect(toggleX, toggleY, 0.6f, toggleW, toggleH, toggleH / 2.0f, tBg);
-				float circSize = 14.0f;
-				float circX = isOn ? (toggleX + toggleW - circSize - 2.0f) : (toggleX + 2.0f);
-				drawCircle(circX + circSize / 2.0f, toggleY + circSize / 2.0f + 2.0f, 0.65f, circSize / 2.0f,
-				           ScreenManager::colorWhite());
-			} else if (item->type == SettingItemType::INTEGER || item->type == SettingItemType::STEPPER) {
-				float valWidth = measureText(valStr, 0.45f, 0.45f);
-
-				if (isSelected && item->type == SettingItemType::STEPPER) {
-					u32 arrowColor = ScreenManager::colorSelection();
-					if (item->value > item->min) {
-						drawText(centerX - 55.0f, y + 9.0f, 0.6f, 0.45f, 0.45f, arrowColor, "<");
-					}
-					if (item->value < item->max) {
-						drawText(centerX + 45.0f, y + 9.0f, 0.6f, 0.45f, 0.45f, arrowColor, ">");
-					}
-				}
-
-				drawText(centerX - (valWidth / 2.0f), y + 9.0f, 0.6f, 0.45f, 0.45f, textColor, valStr);
-			} else if (item->type == SettingItemType::ACTION) {
-				if (!valStr.empty()) {
-					float valWidth = measureText(valStr, 0.45f, 0.45f);
-					drawText(centerX - (valWidth / 2.0f), y + 9.0f, 0.6f, 0.45f, 0.45f, textColor, valStr);
-				} else {
-					drawText(centerX, y + 9.0f, 0.6f, 0.45f, 0.45f, textColor, ">");
-				}
-			}
-
-			y += itemHeight + 6.0f;
+			continue;
 		}
-		if (y > TOP_SCREEN_HEIGHT) {
-			break;
+		const RowLayout &rl = rowLayouts[i];
+		float ry = rl.y - scrollY;
+		if (ry + rl.height <= HEADER_H || ry >= TOP_SCREEN_HEIGHT) {
+			continue;
 		}
+
+		bool isSelected = (static_cast<int>(i) == selectedIndex);
+		if (isSelected) {
+			drawRoundedRect(CARD_X + 3.0f, ry + 2.0f, 0.24f, CARD_W - 6.0f, rl.height - 4.0f, 7.0f, selBg);
+			drawRoundedRect(CARD_X + 5.0f, ry + 7.0f, 0.26f, 3.0f, rl.height - 14.0f, 1.5f, accentCol);
+		}
+
+		bool nextIsSelected = (static_cast<int>(i) + 1 == selectedIndex);
+		if (!rl.isLastInGroup && !isSelected && !nextIsSelected) {
+			C2D_DrawRectSolid(CARD_X + 14.0f, ry + rl.height - 1.0f, 0.28f, CARD_W - 28.0f, 1.0f, sepCol);
+		}
+
+		float rightEdge = CARD_X + CARD_W - 14.0f;
+		float labelX = CARD_X + 14.0f;
+		float rightReserved = 0.0f;
+		float textY = ry + (rl.height - 14.0f) / 2.0f;
+		float midY = ry + rl.height / 2.0f;
+
+		std::string valStr = item->valueFormatter ? item->valueFormatter(item->value) : "";
+
+		if (item->type == SettingItemType::TOGGLE) {
+			float toggleW = 32.0f;
+			float toggleH = 18.0f;
+			drawToggleSwitch(rightEdge - toggleW, midY - toggleH / 2.0f, 0.35f, toggleW, toggleH, item->value == 1,
+			                 isSelected ? selBg : cardBg, mutedCol);
+			rightReserved = toggleW + 10.0f;
+		} else if (item->type == SettingItemType::INTEGER) {
+			drawChevronRight(rightEdge - 2.0f, midY, 0.35f, 4.0f, mutedCol);
+			std::string truncVal = getTruncatedText(valStr, 140.0f, 0.42f, 0.42f);
+			float valW = measureText(truncVal, 0.42f, 0.42f);
+			drawText(rightEdge - 14.0f - valW, textY + 0.5f, 0.35f, 0.42f, 0.42f, isSelected ? textCol : mutedCol,
+			         truncVal);
+			rightReserved = valW + 24.0f;
+		} else if (item->type == SettingItemType::STEPPER) {
+			std::string truncVal = getTruncatedText(valStr, 130.0f, 0.42f, 0.42f);
+			float valW = measureText(truncVal, 0.42f, 0.42f);
+			float arrowSpace = isSelected ? 12.0f : 0.0f;
+			float valRight = rightEdge - arrowSpace;
+			if (isSelected && item->value < item->max) {
+				drawChevronRight(rightEdge - 2.5f, midY, 0.35f, 4.0f, accentCol);
+			}
+			drawText(valRight - valW, textY + 0.5f, 0.35f, 0.42f, 0.42f, isSelected ? textCol : mutedCol, truncVal);
+			if (isSelected && item->value > item->min) {
+				drawChevronLeft(valRight - valW - arrowSpace + 2.5f, midY, 0.35f, 4.0f, accentCol);
+			}
+			rightReserved = valW + arrowSpace * 2.0f + 10.0f;
+		} else if (item->type == SettingItemType::ACTION) {
+			drawChevronRight(rightEdge - 2.0f, midY, 0.35f, 4.0f, isSelected ? textCol : mutedCol);
+			rightReserved = 14.0f;
+			if (!valStr.empty()) {
+				std::string truncVal = getTruncatedText(valStr, 120.0f, 0.42f, 0.42f);
+				float valW = measureText(truncVal, 0.42f, 0.42f);
+				drawText(rightEdge - 14.0f - valW, textY + 0.5f, 0.35f, 0.42f, 0.42f, mutedCol, truncVal);
+				rightReserved += valW + 10.0f;
+			}
+		}
+
+		float maxLabelW = (rightEdge - rightReserved) - labelX;
+		std::string label = getTruncatedText(item->label, std::max(20.0f, maxLabelW), 0.44f, 0.44f);
+		drawText(labelX, textY, 0.35f, 0.44f, 0.44f, textCol, label);
+	}
+
+	if (visibleItems.empty() && !searchQuery.empty()) {
+		drawCenteredText(TOP_SCREEN_HEIGHT / 2.0f - 8.0f, 0.35f, 0.48f, 0.48f, mutedCol, "No results found.",
+		                 TOP_SCREEN_WIDTH);
+	}
+
+	float viewH = TOP_SCREEN_HEIGHT - HEADER_H;
+	if (contentHeight > viewH + 1.0f) {
+		float maxScroll = contentHeight - viewH;
+		float trackY = HEADER_H + 6.0f;
+		float trackH = viewH - 12.0f;
+		float thumbH = std::max(18.0f, trackH * (viewH / contentHeight));
+		float thumbY = trackY + (trackH - thumbH) * std::clamp(scrollY / maxScroll, 0.0f, 1.0f);
+		drawRoundedRect(391.0f, thumbY, 0.50f, 3.0f, thumbH, 1.5f, withAlpha(mutedCol, 150));
+	}
+
+	C2D_DrawRectSolid(0.0f, 0.0f, 0.65f, TOP_SCREEN_WIDTH, HEADER_H, ScreenManager::colorHeaderGlass());
+	C2D_DrawRectSolid(0.0f, HEADER_H - 1.0f, 0.66f, TOP_SCREEN_WIDTH, 1.0f, ScreenManager::colorHeaderBorder());
+	drawCenteredText(4.0f, 0.70f, 0.52f, 0.52f, textCol, TR("settings.title"), TOP_SCREEN_WIDTH);
+
+	if (!searchQuery.empty()) {
+		std::string tag = getTruncatedText(TR("common.search") + ": " + searchQuery, 128.0f, 0.36f, 0.36f);
+		float tagW = measureText(tag, 0.36f, 0.36f) + 12.0f;
+		float tagX = TOP_SCREEN_WIDTH - tagW - 10.0f;
+		drawRoundedRect(tagX, 5.0f, 0.68f, tagW, 16.0f, 8.0f, blendOpaque(cardBg, accentCol, 0.22f));
+		drawText(tagX + 6.0f, 6.5f, 0.70f, 0.36f, 0.36f, accentCol, tag);
 	}
 
 	if (popupActive && activePopupItem) {
-		C2D_DrawRectSolid(0, 0, 0.8f, TOP_SCREEN_WIDTH, TOP_SCREEN_HEIGHT, C2D_Color32(0, 0, 0, 160));
+		drawOverlay(0.80f);
 
-		float pWidth = 240.0f;
-		float pHeight = 180.0f;
-		float pX = (TOP_SCREEN_WIDTH - pWidth) / 2.0f;
+		int totalOpts = activePopupItem->max - activePopupItem->min + 1;
+		int visibleOpts = std::min(totalOpts, POPUP_MAX_VISIBLE);
+		float pHeight = POPUP_HEADER_H + visibleOpts * POPUP_ROW_H + POPUP_FOOTER_PAD;
+		float pX = (TOP_SCREEN_WIDTH - POPUP_W) / 2.0f;
 		float pY = (TOP_SCREEN_HEIGHT - pHeight) / 2.0f;
 
-		drawRoundedRect(pX, pY, 0.85f, pWidth, pHeight, 10.0f, ScreenManager::colorBackground());
+		drawRoundedRect(pX, pY, 0.82f, POPUP_W, pHeight, 12.0f, popupBg);
 
-		drawCenteredText(pY + 10.0f, 0.9f, 0.5f, 0.5f, ScreenManager::colorText(), activePopupItem->label,
-		                 TOP_SCREEN_WIDTH);
-		C2D_DrawRectSolid(pX + 10.0f, pY + 30.0f, 0.9f, pWidth - 20.0f, 1.0f, ScreenManager::colorSeparator());
+		std::string title = getTruncatedText(activePopupItem->label, POPUP_W - 28.0f, 0.48f, 0.48f);
+		drawCenteredText(pY + 11.0f, 0.86f, 0.48f, 0.48f, textCol, title, TOP_SCREEN_WIDTH);
+		C2D_DrawRectSolid(pX + 12.0f, pY + POPUP_HEADER_H - 3.0f, 0.86f, POPUP_W - 24.0f, 1.0f, sepCol);
 
-		float optY = pY + 35.0f;
-		int totalOpts = activePopupItem->max - activePopupItem->min + 1;
-		for (int i = (int)popupScrollOffset; i < totalOpts; i++) {
-			bool isOptSelected = (i == popupSelectedIndex);
-			if (isOptSelected) {
-				drawRoundedRect(pX + 5.0f, optY, 0.88f, pWidth - 10.0f, 26.0f, 4.0f, ScreenManager::colorSelection());
-			}
-			std::string label = activePopupItem->valueFormatter
-			                        ? activePopupItem->valueFormatter(i + activePopupItem->min)
-			                        : std::to_string(i + activePopupItem->min);
-			u32 tc = isOptSelected ? ScreenManager::colorWhite() : ScreenManager::colorText();
-			drawCenteredText(optY + 5.0f, 0.9f, 0.45f, 0.45f, tc, label, TOP_SCREEN_WIDTH);
-			optY += 28.0f;
-			if (optY > pY + pHeight - 20.0f) {
+		float optRight = pX + POPUP_W - (totalOpts > POPUP_MAX_VISIBLE ? 14.0f : 8.0f);
+		float optY = pY + POPUP_HEADER_H;
+		for (int k = 0; k < visibleOpts; k++) {
+			int i = popupScrollOffset + k;
+			if (i >= totalOpts) {
 				break;
 			}
+			bool isCursor = (i == popupSelectedIndex);
+			bool isCurrent = (i + activePopupItem->min == activePopupItem->value);
+			if (isCursor) {
+				drawRoundedRect(pX + 8.0f, optY + 1.0f, 0.84f, optRight - (pX + 8.0f), POPUP_ROW_H - 2.0f, 6.0f,
+				                accentCol);
+			}
+			std::string optLabel = activePopupItem->valueFormatter
+			                           ? activePopupItem->valueFormatter(i + activePopupItem->min)
+			                           : std::to_string(i + activePopupItem->min);
+			std::string truncOpt = getTruncatedText(optLabel, optRight - pX - 38.0f, 0.44f, 0.44f);
+			u32 tc = isCursor ? whiteCol : textCol;
+			drawText(pX + 16.0f, optY + 6.5f, 0.86f, 0.44f, 0.44f, tc, truncOpt);
+			if (isCurrent) {
+				drawCircle(optRight - 11.0f, optY + POPUP_ROW_H / 2.0f, 0.86f, 3.0f, isCursor ? whiteCol : accentCol);
+			}
+			optY += POPUP_ROW_H;
 		}
 
-		if (totalOpts > 5) {
-			float barArea = pHeight - 40.0f;
-			float thumbH = std::max(10.0f, barArea * (5.0f / totalOpts));
-			float maxScroll = totalOpts - 5.0f;
-			float thumbY = pY + 35.0f + (barArea - thumbH) * (std::min(popupScrollOffset, maxScroll) / maxScroll);
-			drawRoundedRect(pX + pWidth - 8.0f, thumbY, 0.91f, 4.0f, thumbH, 2.0f, ScreenManager::colorTextMuted());
+		if (totalOpts > POPUP_MAX_VISIBLE) {
+			float listH = visibleOpts * POPUP_ROW_H - 4.0f;
+			float thumbH = std::max(14.0f, listH * (static_cast<float>(POPUP_MAX_VISIBLE) / totalOpts));
+			float maxScroll = static_cast<float>(totalOpts - POPUP_MAX_VISIBLE);
+			float thumbY = pY + POPUP_HEADER_H + 2.0f +
+			               (listH - thumbH) * (std::clamp(static_cast<float>(popupScrollOffset), 0.0f, maxScroll) /
+			                                   maxScroll);
+			drawRoundedRect(pX + POPUP_W - 8.0f, thumbY, 0.90f, 3.0f, thumbH, 1.5f, withAlpha(mutedCol, 160));
 		}
 	}
 }
@@ -633,12 +828,12 @@ void SettingsScreen::renderBottom(C3D_RenderTarget *target) {
 
 	if (popupActive) {
 		drawText(10.0f, keysY, 0.5f, 0.4f, 0.4f, ScreenManager::colorTextMuted(),
-		         ": " + TR("common.navigate") + "  : " + TR("common.confirm") +
-		             "  : " + TR("common.cancel"));
+		         "\uE079\uE07A: " + TR("common.navigate") + "  \uE000: " + TR("common.confirm") +
+		             "  \uE001: " + TR("common.cancel"));
 	} else {
 		drawText(10.0f, keysY, 0.5f, 0.4f, 0.4f, ScreenManager::colorTextMuted(),
-		         ": " + TR("common.navigate") + "  : " + TR("common.select") + "  : " + TR("common.back") +
-		             "  : " + TR("common.search"));
+		         "\uE079\uE07A: " + TR("common.navigate") + "  \uE000: " + TR("common.select") + "  \uE001: " + TR("common.back") +
+		             "  \uE003: " + TR("common.search"));
 	}
 }
 
