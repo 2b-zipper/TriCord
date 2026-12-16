@@ -385,6 +385,13 @@ static bool isMuteActive(bool muted, const std::string &endTime) {
 	return muteEnd > MessageUtils::getUtcNow();
 }
 
+static u32 menuWithAlpha(u32 color, u8 alpha) { return (color & 0x00FFFFFFu) | (static_cast<u32>(alpha) << 24); }
+
+static void drawMenuChevron(float cx, float cy, float z, float size, u32 color) {
+	C2D_DrawLine(cx - size * 0.5f, cy - size, color, cx + size * 0.5f, cy, color, 1.5f, z);
+	C2D_DrawLine(cx + size * 0.5f, cy, color, cx - size * 0.5f, cy + size, color, 1.5f, z);
+}
+
 static const struct {
 	const char *key;
 	int minutes;
@@ -430,17 +437,17 @@ void ServerListScreen::buildTopLevelMenu(bool currentlyMuted, bool hasUnread) {
 	muteMenuL0Options = muteMenuOptions;
 	muteMenuL0Windows = muteMenuTimeWindows;
 
-	const float PAD_L = 10.0f, PAD_R = 12.0f, ARROW_W = 14.0f;
-	muteMenuW0 = 110.0f;
+	const float PAD_L = 12.0f, PAD_R = 14.0f, ARROW_W = 16.0f;
+	muteMenuW0 = 124.0f;
 	for (size_t i = 0; i < muteMenuL0Options.size(); i++) {
 		float tw = measureRichText(muteMenuL0Options[i], 0.48f, 0.48f);
 		bool hasArrow = opensSubmenu(muteMenuL0Windows[i]);
-		float need = PAD_L + tw + (hasArrow ? ARROW_W + 4.0f : PAD_R);
+		float need = PAD_L + tw + (hasArrow ? ARROW_W + 6.0f : PAD_R);
 		if (need > muteMenuW0) {
 			muteMenuW0 = need;
 		}
 	}
-	muteMenuW0 = std::min(muteMenuW0, 390.0f - muteMenuAnchorX);
+	muteMenuW0 = std::min(muteMenuW0, std::min(230.0f, 392.0f - muteMenuAnchorX));
 }
 
 void ServerListScreen::buildDurationMenu() {
@@ -453,15 +460,15 @@ void ServerListScreen::buildDurationMenu() {
 	muteMenuOptions.push_back(TR("server.mute.back"));
 	muteMenuTimeWindows.push_back(INT_MIN);
 
-	const float PAD_L = 10.0f, PAD_R = 12.0f;
-	muteMenuW1 = 90.0f;
+	const float PAD_L = 12.0f, PAD_R = 14.0f;
+	muteMenuW1 = 110.0f;
 	for (const auto &opt : muteMenuOptions) {
 		float need = PAD_L + measureRichText(opt, 0.48f, 0.48f) + PAD_R;
 		if (need > muteMenuW1) {
 			muteMenuW1 = need;
 		}
 	}
-	muteMenuW1 = std::min(muteMenuW1, 400.0f - (muteMenuAnchorX + muteMenuW0 + 3.0f) - 4.0f);
+	muteMenuW1 = std::min(muteMenuW1, 220.0f);
 	muteMenuIsLevelSubmenu = false;
 }
 
@@ -523,15 +530,15 @@ void ServerListScreen::buildLevelMenu() {
 	muteMenuOptions.push_back(TR("server.mute.back"));
 	muteMenuTimeWindows.push_back(INT_MIN);
 
-	const float PAD_L = 10.0f, PAD_R = 24.0f;
-	muteMenuW1 = 90.0f;
+	const float PAD_L = 12.0f, PAD_R = 26.0f;
+	muteMenuW1 = 110.0f;
 	for (const auto &opt : muteMenuOptions) {
 		float need = PAD_L + measureRichText(opt, 0.48f, 0.48f) + PAD_R;
 		if (need > muteMenuW1) {
 			muteMenuW1 = need;
 		}
 	}
-	muteMenuW1 = std::min(muteMenuW1, 400.0f - (muteMenuAnchorX + muteMenuW0 + 3.0f) - 4.0f);
+	muteMenuW1 = std::min(muteMenuW1, 220.0f);
 	muteMenuIsLevelSubmenu = true;
 }
 
@@ -610,6 +617,7 @@ void ServerListScreen::openMuteMenu(const std::string &guildId) {
 	buildTopLevelMenu(currentlyMuted, hasUnread);
 	muteMenuLevel = 0;
 	muteMenuIndex = 0;
+	muteMenuRepeatTimer = 0;
 	muteMenuParentIdx = -1;
 	muteMenuIsLevelSubmenu = false;
 	isMuteMenuOpen = true;
@@ -700,6 +708,7 @@ void ServerListScreen::openChannelMuteMenu(const std::string &channelId, int cha
 	buildTopLevelMenu(currentlyMuted, hasUnread);
 	muteMenuLevel = 0;
 	muteMenuIndex = 0;
+	muteMenuRepeatTimer = 0;
 	muteMenuParentIdx = -1;
 	muteMenuIsLevelSubmenu = false;
 	isMuteMenuOpen = true;
@@ -758,33 +767,42 @@ void ServerListScreen::drawMuteMenu() {
 	}
 	drawOverlay(0.98f);
 
-	const float ITEM_H = 22.0f;
-	const float PAD_V = 4.0f;
-	const float PAD_L = 10.0f;
+	const float ITEM_H = 26.0f;
+	const float PAD_V = 6.0f;
+	const float PAD_L = 12.0f;
 	const float SEP_H = 1.0f;
-	const float GAP = 3.0f;
-	const float RADIUS = 6.0f;
+	const float GAP = 4.0f;
+	const float RADIUS = 8.0f;
+	const float SUBTITLE_EXTRA = 10.0f;
 	const float W0 = muteMenuW0;
 
 	u32 bg = ScreenManager::colorBackground();
 	u32 bgd = ScreenManager::colorBackgroundDark();
-	u32 sep = ScreenManager::colorHeaderBorder();
-	u32 acc = ScreenManager::colorAccent();
+	u32 sep = menuWithAlpha(ScreenManager::colorSeparator(), 55);
+	u32 selCol = ScreenManager::colorSelection();
 	u32 hl = ScreenManager::colorBackgroundLight();
 	u32 txt = ScreenManager::colorText();
 	u32 dim = ScreenManager::colorTextMuted();
+	u32 whiteCol = ScreenManager::colorWhite();
 
-	const float SUBTITLE_EXTRA = 8.0f;
 	bool hasExpireLabel = !muteMenuExpireLabel.empty();
 	int n0 = (int)muteMenuL0Options.size();
-	float h0 = 2.0f * PAD_V + (float)n0 * ITEM_H + SEP_H + (hasExpireLabel ? SUBTITLE_EXTRA : 0.0f);
-	float x0 = muteMenuAnchorX;
+	float h0 = 2.0f * PAD_V;
+	for (int i = 0; i < n0; i++) {
+		if (i == n0 - 1 && n0 > 1) {
+			h0 += SEP_H;
+		}
+		bool isUnmute = (muteMenuL0Windows[i] == 0);
+		h0 += (isUnmute && hasExpireLabel) ? (ITEM_H + SUBTITLE_EXTRA) : ITEM_H;
+	}
+
+	float x0 = std::max(4.0f, std::min(muteMenuAnchorX, 396.0f - W0));
 	float y0 = muteMenuAnchorY - h0 / 2.0f;
 	y0 = std::max(4.0f, std::min(y0, 236.0f - h0));
 
 	int parentIdx = muteMenuParentIdx;
+	float parentItemY = y0 + PAD_V;
 
-	// Border outline prevents shadow bleed
 	drawRoundedRect(x0 - 1.0f, y0 - 1.0f, 0.989f, W0 + 2.0f, h0 + 2.0f, RADIUS + 1.0f, bgd);
 	drawRoundedRect(x0, y0, 0.99f, W0, h0, RADIUS, bg);
 
@@ -792,30 +810,41 @@ void ServerListScreen::drawMuteMenu() {
 		float iy = y0 + PAD_V;
 		for (int i = 0; i < n0; i++) {
 			bool isLast = (i == n0 - 1);
-			if (isLast) {
-				C2D_DrawRectSolid(x0 + 4.0f, iy, 0.992f, W0 - 8.0f, SEP_H, sep);
+			if (isLast && n0 > 1) {
+				C2D_DrawRectSolid(x0 + 10.0f, iy, 0.992f, W0 - 20.0f, SEP_H, sep);
 				iy += SEP_H;
+			}
+			if (i == parentIdx) {
+				parentItemY = iy;
 			}
 
 			bool isUnmute = (muteMenuL0Windows[i] == 0);
 			bool hasSubtitle = isUnmute && hasExpireLabel;
 			float itemH = hasSubtitle ? ITEM_H + SUBTITLE_EXTRA : ITEM_H;
+			bool hasArrow = opensSubmenu(muteMenuL0Windows[i]);
 
-			bool sel = (muteMenuLevel == 0) ? (muteMenuIndex == i) : (i == parentIdx);
-			if (sel) {
-				drawRoundedRect(x0 + 2.0f, iy + 1.0f, 0.993f, W0 - 4.0f, itemH - 2.0f, 4.0f, hl);
-				C2D_DrawRectSolid(x0 + 2.0f, iy + 1.0f, 0.994f, 2.5f, itemH - 2.0f, acc);
+			bool isActiveRow = (muteMenuLevel == 0 && muteMenuIndex == i);
+			bool isParentRow = (muteMenuLevel == 1 && i == parentIdx);
+			if (isActiveRow) {
+				drawRoundedRect(x0 + 4.0f, iy + 1.0f, 0.993f, W0 - 8.0f, itemH - 2.0f, 5.0f, selCol);
+			} else if (isParentRow) {
+				drawRoundedRect(x0 + 4.0f, iy + 1.0f, 0.993f, W0 - 8.0f, itemH - 2.0f, 5.0f, hl);
 			}
 
-			u32 color = isLast ? dim : txt;
-			float textY = hasSubtitle ? iy + 3.0f : iy + 5.0f;
-			drawRichText(x0 + PAD_L, textY, 0.995f, 0.48f, 0.48f, color, muteMenuL0Options[i]);
+			u32 color = isActiveRow ? whiteCol : (isLast ? dim : txt);
+			float rightPad = hasArrow ? 20.0f : 12.0f;
+			std::string label = getTruncatedRichText(muteMenuL0Options[i], std::max(20.0f, W0 - PAD_L - rightPad),
+			                                         0.48f, 0.48f);
+			float textY = hasSubtitle ? (iy + 4.0f) : (iy + (itemH - 13.0f) / 2.0f);
+			drawRichText(x0 + PAD_L, textY, 0.994f, 0.48f, 0.48f, color, label);
 			if (hasSubtitle) {
-				drawText(x0 + PAD_L, iy + 16.0f, 0.995f, 0.38f, 0.38f, dim, muteMenuExpireLabel);
+				u32 subCol = isActiveRow ? menuWithAlpha(whiteCol, 210) : dim;
+				drawText(x0 + PAD_L, iy + 19.0f, 0.994f, 0.36f, 0.36f, subCol, muteMenuExpireLabel);
 			}
 
-			if (opensSubmenu(muteMenuL0Windows[i])) {
-				drawText(x0 + W0 - 14.0f, iy + 5.0f, 0.995f, 0.45f, 0.45f, dim, ">");
+			if (hasArrow) {
+				u32 chevCol = isActiveRow ? whiteCol : dim;
+				drawMenuChevron(x0 + W0 - 12.0f, iy + itemH / 2.0f, 0.994f, 3.8f, chevCol);
 			}
 
 			iy += itemH;
@@ -825,32 +854,34 @@ void ServerListScreen::drawMuteMenu() {
 	if (muteMenuLevel == 1) {
 		int n1 = (int)muteMenuOptions.size();
 		const float W1 = muteMenuW1;
-		float h1 = 2.0f * PAD_V + (float)n1 * ITEM_H + SEP_H;
-		float x1 = x0 + W0 + GAP;
-		float parentItemY = y0 + PAD_V + (float)parentIdx * ITEM_H;
+		float h1 = 2.0f * PAD_V + (float)n1 * ITEM_H + (n1 > 1 ? SEP_H : 0.0f);
+		float x1 = std::min(x0 + W0 + GAP, 396.0f - W1);
 		float y1 = std::max(4.0f, std::min(parentItemY, 236.0f - h1));
 
-		drawRoundedRect(x1 - 1.0f, y1 - 1.0f, 0.989f, W1 + 2.0f, h1 + 2.0f, RADIUS + 1.0f, bgd);
-		drawRoundedRect(x1, y1, 0.99f, W1, h1, RADIUS, bg);
+		drawRoundedRect(x1 - 1.0f, y1 - 1.0f, 0.9955f, W1 + 2.0f, h1 + 2.0f, RADIUS + 1.0f, bgd);
+		drawRoundedRect(x1, y1, 0.996f, W1, h1, RADIUS, bg);
 
 		float jy = y1 + PAD_V;
 		for (int i = 0; i < n1; i++) {
 			bool isLast = (i == n1 - 1);
-			if (isLast) {
-				C2D_DrawRectSolid(x1 + 4.0f, jy, 0.992f, W1 - 8.0f, SEP_H, sep);
+			if (isLast && n1 > 1) {
+				C2D_DrawRectSolid(x1 + 10.0f, jy, 0.997f, W1 - 20.0f, SEP_H, sep);
 				jy += SEP_H;
 			}
 
 			bool sel = (muteMenuIndex == i);
 			if (sel) {
-				drawRoundedRect(x1 + 2.0f, jy + 1.0f, 0.993f, W1 - 4.0f, ITEM_H - 2.0f, 4.0f, hl);
-				C2D_DrawRectSolid(x1 + 2.0f, jy + 1.0f, 0.994f, 2.5f, ITEM_H - 2.0f, acc);
+				drawRoundedRect(x1 + 4.0f, jy + 1.0f, 0.9975f, W1 - 8.0f, ITEM_H - 2.0f, 5.0f, selCol);
 			}
 
-			u32 color = isLast ? dim : txt;
-			drawRichText(x1 + PAD_L, jy + 5.0f, 0.995f, 0.48f, 0.48f, color, muteMenuOptions[i]);
-			if (muteMenuIsLevelSubmenu && i == muteMenuCheckedIdx) {
-				drawCircle(x1 + W1 - 12.0f, jy + ITEM_H / 2.0f, 0.995f, 3.0f, acc);
+			bool hasCheck = muteMenuIsLevelSubmenu && i == muteMenuCheckedIdx;
+			u32 color = sel ? whiteCol : (isLast ? dim : txt);
+			float rightPad = hasCheck ? 22.0f : 12.0f;
+			std::string label = getTruncatedRichText(muteMenuOptions[i], std::max(20.0f, W1 - PAD_L - rightPad), 0.48f,
+			                                         0.48f);
+			drawRichText(x1 + PAD_L, jy + (ITEM_H - 13.0f) / 2.0f, 0.998f, 0.48f, 0.48f, color, label);
+			if (hasCheck) {
+				drawCircle(x1 + W1 - 13.0f, jy + ITEM_H / 2.0f, 0.9985f, 3.2f, sel ? whiteCol : selCol);
 			}
 			jy += ITEM_H;
 		}
@@ -1099,11 +1130,31 @@ void ServerListScreen::update() {
 	applyThreadProbeResults();
 
 	if (isMuteMenuOpen) {
-		if (kDown & KEY_DOWN && muteMenuIndex < (int)muteMenuOptions.size() - 1) {
-			muteMenuIndex++;
+		if (kDown & (KEY_DOWN | KEY_UP)) {
+			muteMenuRepeatTimer = 24;
 		}
-		if (kDown & KEY_UP && muteMenuIndex > 0) {
+		u32 menuMove = 0;
+		if (kDown & KEY_DOWN) {
+			menuMove = KEY_DOWN;
+		} else if (kDown & KEY_UP) {
+			menuMove = KEY_UP;
+		} else if ((kHeld & KEY_DOWN) && (--muteMenuRepeatTimer <= 0)) {
+			menuMove = KEY_DOWN;
+			muteMenuRepeatTimer = 6;
+		} else if ((kHeld & KEY_UP) && (--muteMenuRepeatTimer <= 0)) {
+			menuMove = KEY_UP;
+			muteMenuRepeatTimer = 6;
+		}
+
+		if ((menuMove & KEY_DOWN) && muteMenuIndex < (int)muteMenuOptions.size() - 1) {
+			muteMenuIndex++;
+		} else if ((menuMove & KEY_UP) && muteMenuIndex > 0) {
 			muteMenuIndex--;
+		}
+
+		if (kDown & KEY_X) {
+			isMuteMenuOpen = false;
+			return;
 		}
 		if (kDown & KEY_B) {
 			if (muteMenuLevel == 1) {
@@ -1111,8 +1162,18 @@ void ServerListScreen::update() {
 			} else {
 				isMuteMenuOpen = false;
 			}
+			return;
 		}
-		if (kDown & KEY_A && muteMenuIndex < (int)muteMenuTimeWindows.size()) {
+		if ((kDown & KEY_LEFT) && muteMenuLevel == 1) {
+			restoreTopLevelMenu();
+			return;
+		}
+
+		bool openSubWithRight = (kDown & KEY_RIGHT) && muteMenuLevel == 0 &&
+		                        muteMenuIndex < (int)muteMenuTimeWindows.size() &&
+		                        opensSubmenu(muteMenuTimeWindows[muteMenuIndex]);
+
+		if (((kDown & KEY_A) || openSubWithRight) && muteMenuIndex < (int)muteMenuTimeWindows.size()) {
 			int tw = muteMenuTimeWindows[muteMenuIndex];
 			if (muteMenuLevel == 0) {
 				if (tw == INT_MIN) {
@@ -1120,12 +1181,15 @@ void ServerListScreen::update() {
 				} else if (opensSubmenu(tw)) {
 					if (tw == MENU_OPEN_DURATION) {
 						buildDurationMenu();
+						muteMenuIndex = 0;
 					} else {
 						buildLevelMenu();
+						muteMenuIndex = (muteMenuCheckedIdx >= 0) ? muteMenuCheckedIdx : 0;
 					}
-					muteMenuParentIdx = muteMenuIndex;
+					muteMenuParentIdx =
+					    (int)(std::find(muteMenuL0Windows.begin(), muteMenuL0Windows.end(), tw) -
+					          muteMenuL0Windows.begin());
 					muteMenuLevel = 1;
-					muteMenuIndex = 0;
 				} else if (tw == MENU_OPEN_CHAT) {
 					isMuteMenuOpen = false;
 					Discord::DiscordClient::getInstance().setSelectedChannelId(muteMenuTargetId);
@@ -1196,7 +1260,11 @@ void ServerListScreen::update() {
 		lastKey = 0;
 	}
 
-	if (state == State::SELECTING_SERVER) {
+	if (isMuteMenuOpen) {
+		std::string hints = "\uE079\uE07A: " + TR("common.navigate") + "  \uE000: " + TR("common.select") +
+		                    "  \uE001: " + TR(muteMenuLevel == 1 ? "common.back" : "common.close");
+		drawText(10.0f, BOTTOM_SCREEN_HEIGHT - 25.0f, 0.5f, 0.4f, 0.4f, ScreenManager::colorTextMuted(), hints);
+	} else if (state == State::SELECTING_SERVER) {
 		bool selectionChanged = false;
 		if (moveDir & KEY_DOWN) {
 			if (selectedIndex < (int)listItems.size() - 1) {
@@ -2226,7 +2294,11 @@ void ServerListScreen::renderBottom(C3D_RenderTarget *target) {
 	C2D_DrawRectSolid(0, 0, 0.45f, 320, 33, ScreenManager::colorBackgroundDark());
 	C2D_DrawRectSolid(0, BOTTOM_SCREEN_HEIGHT - 38.0f, 0.45f, 320, 38.0f, ScreenManager::colorBackgroundDark());
 
-	if (state == State::SELECTING_SERVER) {
+	if (isMuteMenuOpen) {
+		std::string hints = "\uE079\uE07A: " + TR("common.navigate") + "  \uE000: " + TR("common.select") +
+		                    "  \uE001: " + TR(muteMenuLevel == 1 ? "common.back" : "common.close");
+		drawText(10.0f, BOTTOM_SCREEN_HEIGHT - 25.0f, 0.5f, 0.4f, 0.4f, ScreenManager::colorTextMuted(), hints);
+	} else if (state == State::SELECTING_SERVER) {
 		std::string hints = "\ue07d\ue07e: " + TR("common.navigate") + "  \uE000: " + TR("common.enter");
 		if (selectedIndex >= 0 && selectedIndex < (int)listItems.size() && !listItems[selectedIndex].isFolder &&
 		    !listItems[selectedIndex].isDm) {

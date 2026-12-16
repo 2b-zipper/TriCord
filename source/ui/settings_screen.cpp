@@ -661,7 +661,6 @@ void SettingsScreen::renderTop(C3D_RenderTarget *target) {
 		bool isSelected = (static_cast<int>(i) == selectedIndex);
 		if (isSelected) {
 			drawRoundedRect(CARD_X + 3.0f, ry + 2.0f, 0.24f, CARD_W - 6.0f, rl.height - 4.0f, 7.0f, selBg);
-			drawRoundedRect(CARD_X + 5.0f, ry + 7.0f, 0.26f, 3.0f, rl.height - 14.0f, 1.5f, accentCol);
 		}
 
 		bool nextIsSelected = (static_cast<int>(i) + 1 == selectedIndex);
