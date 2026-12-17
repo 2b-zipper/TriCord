@@ -113,13 +113,14 @@ bool isEmoji(uint32_t cp) {
 		uint32_t end;
 	};
 
-	static const Range ranges[] = {{0x00A9, 0x00A9},   {0x00AE, 0x00AE},   {0x203C, 0x203C},   {0x2049, 0x2049},
-	                               {0x2122, 0x2122},   {0x2139, 0x2139},   {0x231A, 0x23F3},   {0x24B6, 0x24CF},
-	                               {0x25AA, 0x25FE},   {0x2600, 0x26FF},   {0x2700, 0x27BF},   {0x2934, 0x2935},
-	                               {0x2B05, 0x2B07},   {0x2B1B, 0x2B1C},   {0x2B50, 0x2B50},   {0x2B55, 0x2B55},
-	                               {0x3030, 0x3030},   {0x303D, 0x303D},   {0x3297, 0x3297},   {0x3299, 0x3299},
-	                               {0x1F004, 0x1F0CF}, {0x1F100, 0x1F2FF}, {0x1F300, 0x1F5FF}, {0x1F600, 0x1F64F},
-	                               {0x1F680, 0x1F6FF}, {0x1F7E0, 0x1F7EB}, {0x1F900, 0x1F9FF}, {0x1FA70, 0x1FAFF}};
+	static const Range ranges[] = {
+	    {0x00A9, 0x00A9},   {0x00AE, 0x00AE},   {0x203C, 0x203C},   {0x2049, 0x2049},   {0x2122, 0x2122},
+	    {0x2139, 0x2139},   {0x2194, 0x2199},   {0x21A9, 0x21AA},   {0x231A, 0x23F3},   {0x23F8, 0x23FA},
+	    {0x24B6, 0x24CF},   {0x25AA, 0x25FE},   {0x2600, 0x26FF},   {0x2700, 0x27BF},   {0x2934, 0x2935},
+	    {0x2B05, 0x2B07},   {0x2B1B, 0x2B1C},   {0x2B50, 0x2B50},   {0x2B55, 0x2B55},   {0x3030, 0x3030},
+	    {0x303D, 0x303D},   {0x3297, 0x3297},   {0x3299, 0x3299},   {0x1F004, 0x1F0CF}, {0x1F100, 0x1F2FF},
+	    {0x1F300, 0x1F5FF}, {0x1F600, 0x1F64F}, {0x1F680, 0x1F6FF}, {0x1F7E0, 0x1F7EB}, {0x1F7F0, 0x1F7F0},
+	    {0x1F900, 0x1F9FF}, {0x1FA70, 0x1FAFF}};
 
 	for (const auto &range : ranges) {
 		if (cp >= range.start && cp <= range.end) {
@@ -129,12 +130,56 @@ bool isEmoji(uint32_t cp) {
 	return false;
 }
 
+static bool isKeycapBase(uint32_t cp) { return cp == '#' || cp == '*' || (cp >= '0' && cp <= '9'); }
+
+static size_t keycapSequenceEnd(const std::string &text, size_t cursor) {
+	if (cursor >= text.length()) {
+		return 0;
+	}
+	unsigned char c = static_cast<unsigned char>(text[cursor]);
+	if (!isKeycapBase(c)) {
+		return 0;
+	}
+	size_t next = cursor + 1;
+	if (next >= text.length()) {
+		return 0;
+	}
+	uint32_t cp = decodeNext(text, next);
+	if (cp == 0x20E3) {
+		return next;
+	}
+	if (cp == 0xFE0F && next < text.length()) {
+		if (decodeNext(text, next) == 0x20E3) {
+			return next;
+		}
+	}
+	return 0;
+}
+
+bool isEmojiStart(const std::string &text, size_t cursor) {
+	if (cursor >= text.length()) {
+		return false;
+	}
+	unsigned char c = static_cast<unsigned char>(text[cursor]);
+	if (c < 0x80) {
+		return isKeycapBase(c) && keycapSequenceEnd(text, cursor) > 0;
+	}
+	size_t probe = cursor;
+	return isEmoji(decodeNext(text, probe));
+}
+
 bool isEmojiModifier(uint32_t cp) { return (cp >= 0x1F3FB && cp <= 0x1F3FF) || (cp >= 0xFE0E && cp <= 0xFE0F); }
 
 bool isEmojiJoiner(uint32_t cp) { return cp == 0x200D; }
 
 std::string getEmojiSequence(const std::string &text, size_t &cursor) {
 	size_t start = cursor;
+	size_t keycapEnd = keycapSequenceEnd(text, cursor);
+	if (keycapEnd > 0) {
+		cursor = keycapEnd;
+		return text.substr(start, cursor - start);
+	}
+
 	uint32_t cp = decodeNext(text, cursor);
 	std::string result = text.substr(start, cursor - start);
 
@@ -142,16 +187,25 @@ std::string getEmojiSequence(const std::string &text, size_t &cursor) {
 		size_t nextCursor = cursor;
 		uint32_t nextCp = decodeNext(text, nextCursor);
 
-		if (isEmojiModifier(nextCp) || isEmojiJoiner(nextCp)) {
+		if (isEmojiModifier(nextCp)) {
 			result += text.substr(cursor, nextCursor - cursor);
 			cursor = nextCursor;
-			if (nextCp == 0x200D && cursor < text.length()) {
-				size_t afterJoiner = cursor;
-				uint32_t followCp = decodeNext(text, afterJoiner);
-				if (isEmoji(followCp)) {
-					result += text.substr(cursor, afterJoiner - cursor);
-					cursor = afterJoiner;
-				}
+		} else if (isEmojiJoiner(nextCp)) {
+			if (nextCursor >= text.length()) {
+				break;
+			}
+			size_t afterJoiner = nextCursor;
+			uint32_t followCp = decodeNext(text, afterJoiner);
+			if (!isEmoji(followCp)) {
+				break;
+			}
+			result += text.substr(cursor, afterJoiner - cursor);
+			cursor = afterJoiner;
+		} else if (nextCp >= 0xE0020 && nextCp <= 0xE007F) {
+			result += text.substr(cursor, nextCursor - cursor);
+			cursor = nextCursor;
+			if (nextCp == 0xE007F) {
+				break;
 			}
 		} else if (cp >= 0x1F1E6 && cp <= 0x1F1FF && nextCp >= 0x1F1E6 && nextCp <= 0x1F1FF) {
 			result += text.substr(cursor, nextCursor - cursor);

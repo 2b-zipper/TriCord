@@ -355,12 +355,9 @@ bool isEmojiOnly(const std::string &text, int &count) {
 			}
 		}
 
-		size_t tempCursor = cursor;
-		uint32_t codepoint = Utils::Utf8::decodeNext(text, tempCursor);
-
-		if (Utils::Utf8::isEmoji(codepoint)) {
+		if (Utils::Utf8::isEmojiStart(text, cursor)) {
+			Utils::Utf8::getEmojiSequence(text, cursor);
 			count++;
-			cursor = tempCursor;
 			continue;
 		}
 

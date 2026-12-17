@@ -950,34 +950,28 @@ void drawRichText(float x, float y, float z, float scaleX, float scaleY, u32 col
 			}
 		}
 
-		if (static_cast<unsigned char>(text[cursor]) >= 0x80) {
-			size_t tempCursor = cursor;
-			uint32_t codepoint = Utils::Utf8::decodeNext(text, tempCursor);
+		if (Utils::Utf8::isEmojiStart(text, cursor)) {
+			size_t seqCursor = cursor;
+			std::string sequence = Utils::Utf8::getEmojiSequence(text, seqCursor);
+			std::string hex = Utils::Utf8::utf8ToHex(sequence);
+			EmojiManager::EmojiInfo info = EmojiManager::getInstance().getTwemojiInfo(hex);
+			float emojiSize = 28.0f * scaleY;
 
-			if (Utils::Utf8::isEmoji(codepoint)) {
-				size_t seqCursor = cursor;
-				std::string sequence = Utils::Utf8::getEmojiSequence(text, seqCursor);
-				std::string hex = Utils::Utf8::utf8ToHex(sequence);
-				EmojiManager::EmojiInfo info = EmojiManager::getInstance().getTwemojiInfo(hex);
-				float emojiSize = 28.0f * scaleY;
-
-				if (info.tex) {
-					float uMax = (float)info.originalW / info.tex->width;
-					float vMax = (float)info.originalH / info.tex->height;
-					Tex3DS_SubTexture subtex = {(u16)info.originalW, (u16)info.originalH, 0.0f, 1.0f, uMax,
-					                            1.0f - vMax};
-					const C2D_Image img = {info.tex, &subtex};
-					C2D_DrawImageAt(img, currentX, y + 1.0f, z, nullptr, emojiSize / info.originalW,
-					                emojiSize / info.originalH);
-					currentX += emojiSize + (2.0f * scaleX);
-					cursor = seqCursor;
-					continue;
-				} else {
-					drawText(currentX, y, z, scaleX, scaleY, color, sequence);
-					currentX += measureText(sequence, scaleX, scaleY);
-					cursor = seqCursor;
-					continue;
-				}
+			if (info.tex) {
+				float uMax = (float)info.originalW / info.tex->width;
+				float vMax = (float)info.originalH / info.tex->height;
+				Tex3DS_SubTexture subtex = {(u16)info.originalW, (u16)info.originalH, 0.0f, 1.0f, uMax, 1.0f - vMax};
+				const C2D_Image img = {info.tex, &subtex};
+				C2D_DrawImageAt(img, currentX, y + 1.0f, z, nullptr, emojiSize / info.originalW,
+				                emojiSize / info.originalH);
+				currentX += emojiSize + (2.0f * scaleX);
+				cursor = seqCursor;
+				continue;
+			} else {
+				drawText(currentX, y, z, scaleX, scaleY, color, sequence);
+				currentX += measureText(sequence, scaleX, scaleY);
+				cursor = seqCursor;
+				continue;
 			}
 		}
 
@@ -998,16 +992,14 @@ void drawRichText(float x, float y, float z, float scaleX, float scaleY, u32 col
 				}
 			}
 
+			if (Utils::Utf8::isEmojiStart(text, end)) {
+				break;
+			}
 			if (static_cast<unsigned char>(text[end]) < 0x80) {
 				end++;
 				continue;
 			}
-			size_t nextC = end;
-			uint32_t cp = Utils::Utf8::decodeNext(text, nextC);
-			if (Utils::Utf8::isEmoji(cp)) {
-				break;
-			}
-			end = nextC;
+			Utils::Utf8::decodeNext(text, end);
 		}
 
 		if (end > cursor) {
@@ -1061,24 +1053,19 @@ float measureRichTextImpl(const std::string &text, float scaleX, float scaleY, b
 			}
 		}
 
-		if (static_cast<unsigned char>(text[cursor]) >= 0x80) {
-			size_t tempCursor = cursor;
-			uint32_t codepoint = Utils::Utf8::decodeNext(text, tempCursor);
-
-			if (Utils::Utf8::isEmoji(codepoint)) {
-				size_t seqCursor = cursor;
-				std::string sequence = Utils::Utf8::getEmojiSequence(text, seqCursor);
-				std::string hex = Utils::Utf8::utf8ToHex(sequence);
-				EmojiManager::EmojiInfo info = EmojiManager::getInstance().getTwemojiInfo(hex);
-				float emojiSize = 28.0f * scaleY;
-				if (info.tex) {
-					currentX += emojiSize + (2.0f * scaleX);
-				} else {
-					currentX += measureText(sequence, scaleX, scaleY);
-				}
-				cursor = seqCursor;
-				continue;
+		if (Utils::Utf8::isEmojiStart(text, cursor)) {
+			size_t seqCursor = cursor;
+			std::string sequence = Utils::Utf8::getEmojiSequence(text, seqCursor);
+			std::string hex = Utils::Utf8::utf8ToHex(sequence);
+			EmojiManager::EmojiInfo info = EmojiManager::getInstance().getTwemojiInfo(hex);
+			float emojiSize = 28.0f * scaleY;
+			if (info.tex) {
+				currentX += emojiSize + (2.0f * scaleX);
+			} else {
+				currentX += measureText(sequence, scaleX, scaleY);
 			}
+			cursor = seqCursor;
+			continue;
 		}
 
 		{
@@ -1099,16 +1086,14 @@ float measureRichTextImpl(const std::string &text, float scaleX, float scaleY, b
 					}
 				}
 
+				if (Utils::Utf8::isEmojiStart(text, end)) {
+					break;
+				}
 				if (static_cast<unsigned char>(text[end]) < 0x80) {
 					end++;
 					continue;
 				}
-				size_t nextC = end;
-				uint32_t cp = Utils::Utf8::decodeNext(text, nextC);
-				if (Utils::Utf8::isEmoji(cp)) {
-					break;
-				}
-				end = nextC;
+				Utils::Utf8::decodeNext(text, end);
 			}
 
 			if (end > cursor) {
@@ -1180,17 +1165,23 @@ std::string getTruncatedRichText(const std::string &rawText, float maxWidth, flo
 	std::vector<size_t> offsets;
 	for (size_t i = 0; i < rawText.length();) {
 		offsets.push_back(i);
-		unsigned char c = (unsigned char)rawText[i];
-		if (c < 0x80) {
-			i += 1;
-		} else if ((c & 0xE0) == 0xC0) {
-			i += 2;
-		} else if ((c & 0xF0) == 0xE0) {
-			i += 3;
-		} else if ((c & 0xF4) == 0xF0) {
-			i += 4;
+		if (rawText[i] == '<' && i + 6 < rawText.length()) {
+			bool isAnimated = (rawText[i + 1] == 'a');
+			if (rawText[i + 1] == ':' || isAnimated) {
+				size_t secondColon = rawText.find(':', i + (isAnimated ? 3 : 2));
+				if (secondColon != std::string::npos) {
+					size_t closeBracket = rawText.find('>', secondColon);
+					if (closeBracket != std::string::npos) {
+						i = closeBracket + 1;
+						continue;
+					}
+				}
+			}
+		}
+		if (Utils::Utf8::isEmojiStart(rawText, i)) {
+			Utils::Utf8::getEmojiSequence(rawText, i);
 		} else {
-			i += 1;
+			Utils::Utf8::decodeNext(rawText, i);
 		}
 	}
 
@@ -1214,63 +1205,54 @@ std::string getTruncatedRichText(const std::string &rawText, float maxWidth, flo
 
 void drawRichTextUnicodeOnly(float x, float y, float z, float scaleX, float scaleY, u32 color,
                              const std::string &rawText) {
-	std::string text = Utils::Utf8::sanitizeText(rawText);
-
-	if (!textBuf || text.empty()) {
+	if (!textBuf || rawText.empty()) {
 		return;
 	}
 
+	const std::string &text = rawText;
 	size_t cursor = 0;
 	float currentX = x;
 
 	while (cursor < text.length()) {
-		if (static_cast<unsigned char>(text[cursor]) >= 0x80) {
-			size_t tempCharCursor = cursor;
-			uint32_t firstCp = Utils::Utf8::decodeNext(text, tempCharCursor);
+		if (Utils::Utf8::isEmojiStart(text, cursor)) {
+			size_t seqCursor = cursor;
+			std::string sequence = Utils::Utf8::getEmojiSequence(text, seqCursor);
+			std::string hex = Utils::Utf8::utf8ToHex(sequence);
+			EmojiManager::EmojiInfo info = EmojiManager::getInstance().getTwemojiInfo(hex);
+			float emojiSize = 28.0f * scaleY;
 
-			if (Utils::Utf8::isEmoji(firstCp)) {
-				size_t seqCursor = cursor;
-				std::string sequence = Utils::Utf8::getEmojiSequence(text, seqCursor);
-				std::string hex = Utils::Utf8::utf8ToHex(sequence);
-				EmojiManager::EmojiInfo info = EmojiManager::getInstance().getTwemojiInfo(hex);
-				float emojiSize = 28.0f * scaleY;
+			if (info.tex) {
+				Tex3DS_SubTexture subtex;
+				subtex.width = (u16)info.originalW;
+				subtex.height = (u16)info.originalH;
+				subtex.left = 0.0f;
+				subtex.top = 0.0f;
+				subtex.right = (float)info.originalW / info.tex->width;
+				subtex.bottom = (float)info.originalH / info.tex->height;
 
-				if (info.tex) {
-					Tex3DS_SubTexture subtex;
-					subtex.width = (u16)info.originalW;
-					subtex.height = (u16)info.originalH;
-					subtex.left = 0.0f;
-					subtex.top = 0.0f;
-					subtex.right = (float)info.originalW / info.tex->width;
-					subtex.bottom = (float)info.originalH / info.tex->height;
-
-					const C2D_Image img = {info.tex, &subtex};
-					C2D_DrawImageAt(img, currentX, y + 1.0f, z, nullptr, emojiSize / info.originalW,
-					                emojiSize / info.originalH);
-					currentX += emojiSize + (0.0f * scaleX);
-				} else {
-					std::string clean = Utils::Utf8::sanitizeText(sequence);
-					drawText(currentX, y, z, scaleX, scaleY, color, clean);
-					currentX += measureText(clean, scaleX, scaleY);
-				}
-				cursor = seqCursor;
-				continue;
+				const C2D_Image img = {info.tex, &subtex};
+				C2D_DrawImageAt(img, currentX, y + 1.0f, z, nullptr, emojiSize / info.originalW,
+				                emojiSize / info.originalH);
+				currentX += emojiSize + (0.0f * scaleX);
+			} else {
+				drawText(currentX, y, z, scaleX, scaleY, color, sequence);
+				currentX += measureText(sequence, scaleX, scaleY);
 			}
+			cursor = seqCursor;
+			continue;
 		}
 
 		{
 			size_t end = cursor;
 			while (end < text.length()) {
+				if (Utils::Utf8::isEmojiStart(text, end)) {
+					break;
+				}
 				if (static_cast<unsigned char>(text[end]) < 0x80) {
 					end++;
 					continue;
 				}
-				size_t nextC = end;
-				uint32_t cp = Utils::Utf8::decodeNext(text, nextC);
-				if (Utils::Utf8::isEmoji(cp)) {
-					break;
-				}
-				end = nextC;
+				Utils::Utf8::decodeNext(text, end);
 			}
 
 			if (end > cursor) {
