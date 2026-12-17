@@ -28,6 +28,13 @@ constexpr float POPUP_ROW_H = 28.0f;
 constexpr float POPUP_FOOTER_PAD = 10.0f;
 constexpr int POPUP_MAX_VISIBLE = 5;
 
+constexpr float SEARCH_BAR_X = 8.0f;
+constexpr float SEARCH_BAR_Y = 204.0f;
+constexpr float SEARCH_BAR_W = 304.0f;
+constexpr float SEARCH_BAR_H = 28.0f;
+constexpr float SEARCH_BAR_R = 14.0f;
+constexpr float SEARCH_CLEAR_X = 284.0f;
+
 u32 withAlpha(u32 color, u8 alpha) { return (color & 0x00FFFFFFu) | (static_cast<u32>(alpha) << 24); }
 
 u32 blendOpaque(u32 base, u32 top, float alpha) {
@@ -438,13 +445,21 @@ void SettingsScreen::ensureSelectionVisible() {
 
 void SettingsScreen::openSearchKeyboard() {
 	SwkbdState swkbd;
-	swkbdInit(&swkbd, SWKBD_TYPE_NORMAL, 1, -1);
+	swkbdInit(&swkbd, SWKBD_TYPE_NORMAL, 2, -1);
 	swkbdSetFeatures(&swkbd, SWKBD_PREDICTIVE_INPUT | SWKBD_DARKEN_TOP_SCREEN);
+	swkbdSetValidation(&swkbd, SWKBD_ANYTHING, 0, 0);
 	std::string searchHint = TR("common.search");
+	std::string cancelLabel = TR("common.cancel");
+	std::string initialQuery = searchQuery;
 	swkbdSetHintText(&swkbd, searchHint.c_str());
+	swkbdSetButton(&swkbd, SWKBD_BUTTON_LEFT, cancelLabel.c_str(), false);
+	swkbdSetButton(&swkbd, SWKBD_BUTTON_RIGHT, searchHint.c_str(), true);
+	if (!initialQuery.empty()) {
+		swkbdSetInitialText(&swkbd, initialQuery.c_str());
+	}
 	char resultText[256] = {0};
 	SwkbdButton button = swkbdInputText(&swkbd, resultText, sizeof(resultText));
-	if (button == SWKBD_BUTTON_CONFIRM) {
+	if (button == SWKBD_BUTTON_RIGHT) {
 		std::string query(resultText);
 		if (query == "devmode" && !isDeveloperMode) {
 			isDeveloperMode = true;
@@ -524,6 +539,20 @@ void SettingsScreen::update() {
 			popupActive = false;
 		}
 		return;
+	}
+
+	if (kDown & KEY_TOUCH) {
+		touchPosition touch;
+		hidTouchRead(&touch);
+		if (touch.px >= SEARCH_BAR_X && touch.px <= SEARCH_BAR_X + SEARCH_BAR_W && touch.py >= SEARCH_BAR_Y &&
+		    touch.py <= SEARCH_BAR_Y + SEARCH_BAR_H) {
+			if (!searchQuery.empty() && touch.px >= SEARCH_CLEAR_X) {
+				clearSearch();
+			} else {
+				openSearchKeyboard();
+			}
+			return;
+		}
 	}
 
 	if (kDown & KEY_Y) {
@@ -813,26 +842,39 @@ void SettingsScreen::renderBottom(C3D_RenderTarget *target) {
 				float descY = 40.0f;
 				auto lines = MessageUtils::wrapText(item->description, BOTTOM_SCREEN_WIDTH - 20, 0.5f);
 				for (const auto &line : lines) {
+					if (descY + 14.0f > SEARCH_BAR_Y - 6.0f) {
+						break;
+					}
 					drawText(10.0f, descY, 0.6f, 0.45f, 0.45f, ScreenManager::colorTextMuted(), line);
 					descY += 15.0f;
 				}
 			}
 		}
 	} else if (!searchQuery.empty() && visibleItems.empty()) {
-		drawCenteredText(BOTTOM_SCREEN_HEIGHT / 2.0f - 10.0f, 0.6f, 0.5f, 0.5f, ScreenManager::colorTextMuted(),
-		                 "No results found.", BOTTOM_SCREEN_WIDTH);
+		drawText(35.0f, 10.0f, 0.6f, 0.5f, 0.5f, ScreenManager::colorText(), TR("settings.title"));
+		C2D_DrawRectSolid(10, 32, 0.5f, BOTTOM_SCREEN_WIDTH - 20, 1, ScreenManager::colorSeparator());
+		drawCenteredText(105.0f, 0.6f, 0.5f, 0.5f, ScreenManager::colorTextMuted(), "No results found.",
+		                 BOTTOM_SCREEN_WIDTH);
 	}
 
-	float keysY = BOTTOM_SCREEN_HEIGHT - 25.0f;
-
-	if (popupActive) {
-		drawText(10.0f, keysY, 0.5f, 0.4f, 0.4f, ScreenManager::colorTextMuted(),
-		         "\uE079\uE07A: " + TR("common.navigate") + "  \uE000: " + TR("common.confirm") +
-		             "  \uE001: " + TR("common.cancel"));
+	drawRoundedRect(SEARCH_BAR_X, SEARCH_BAR_Y, 0.54f, SEARCH_BAR_W, SEARCH_BAR_H, SEARCH_BAR_R,
+	                ScreenManager::colorInput());
+	if (searchQuery.empty()) {
+		std::string placeholder = getTruncatedText(TR("common.search") + "...", 284.0f, 0.42f, 0.42f);
+		drawText(SEARCH_BAR_X + 10.0f, SEARCH_BAR_Y + 7.5f, 0.55f, 0.42f, 0.42f, ScreenManager::colorTextMuted(),
+		         placeholder);
 	} else {
-		drawText(10.0f, keysY, 0.5f, 0.4f, 0.4f, ScreenManager::colorTextMuted(),
-		         "\uE079\uE07A: " + TR("common.navigate") + "  \uE000: " + TR("common.select") + "  \uE001: " + TR("common.back") +
-		             "  \uE003: " + TR("common.search"));
+		std::string queryText = getTruncatedText(searchQuery, 260.0f, 0.42f, 0.42f);
+		drawText(SEARCH_BAR_X + 10.0f, SEARCH_BAR_Y + 7.5f, 0.55f, 0.42f, 0.42f, ScreenManager::colorText(), queryText);
+
+		float clearSize = 20.0f;
+		float clearX = 298.0f - clearSize / 2.0f;
+		float clearY = 218.0f - clearSize / 2.0f;
+		drawRoundedRect(clearX, clearY, 0.55f, clearSize, clearSize, clearSize / 2.0f,
+		                ScreenManager::colorBackgroundLight());
+		std::string xGlyph = "\u00D7";
+		float xw = measureText(xGlyph, 0.44f, 0.44f);
+		drawText(298.0f - xw / 2.0f, 210.5f, 0.56f, 0.44f, 0.44f, ScreenManager::colorTextMuted(), xGlyph);
 	}
 }
 
