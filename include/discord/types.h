@@ -10,6 +10,11 @@ namespace Discord {
 
 enum class UserStatus { ONLINE, IDLE, DND, INVISIBLE, OFFLINE, UNKNOWN };
 
+struct UserPresence {
+	UserStatus status = UserStatus::OFFLINE;
+	bool mobileOnly = false;
+};
+
 struct User {
 	std::string id;
 	std::string username;
@@ -31,6 +36,7 @@ struct UserProfile {
 	std::string userId;
 	std::string bio;
 	std::string pronouns;
+	std::vector<std::string> mutualGuildIds;
 	bool loaded = false;
 };
 

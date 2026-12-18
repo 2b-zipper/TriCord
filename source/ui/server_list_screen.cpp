@@ -385,6 +385,19 @@ static bool isMuteActive(bool muted, const std::string &endTime) {
 	return muteEnd > MessageUtils::getUtcNow();
 }
 
+static const char *statusIconPath(const Discord::UserPresence &p) {
+	switch (p.status) {
+	case Discord::UserStatus::ONLINE:
+		return p.mobileOnly ? "romfs:/discord-icons/status/mobile.png" : "romfs:/discord-icons/status/online.png";
+	case Discord::UserStatus::IDLE:
+		return "romfs:/discord-icons/status/idle.png";
+	case Discord::UserStatus::DND:
+		return "romfs:/discord-icons/status/donotdisturb.png";
+	default:
+		return "romfs:/discord-icons/status/offline.png";
+	}
+}
+
 static u32 menuWithAlpha(u32 color, u8 alpha) { return (color & 0x00FFFFFFu) | (static_cast<u32>(alpha) << 24); }
 
 static void drawMenuChevron(float cx, float cy, float z, float size, u32 color) {
@@ -1033,6 +1046,7 @@ void ServerListScreen::update() {
 		if (dm.type == 1 && !dm.recipients.empty()) {
 			const auto &r = dm.recipients[0];
 			Discord::AvatarCache::getInstance().prefetchAvatar(r.id, r.avatar, r.discriminator);
+			client.fetchUserProfile(r.id);
 		} else if (dm.type == 3 && !dm.icon.empty()) {
 			Discord::AvatarCache::getInstance().prefetchChannelIcon(dm.id, dm.icon);
 		}
@@ -1643,11 +1657,12 @@ void ServerListScreen::drawChannelList(float x, float y, float alpha) {
 				avatarTex = Discord::AvatarCache::getInstance().getChannelIcon(ch.id, ch.icon);
 			}
 
+			float avatarY = dmY + (dmHeight - avatarSize) / 2.0f;
 			if (avatarTex) {
 				Tex3DS_SubTexture sub = {(u16)avatarTex->width, (u16)avatarTex->height, 0.0f, 1.0f, 1.0f, 0.0f};
 				C2D_Image img = {avatarTex, &sub};
-				C2D_DrawImageAt(img, avatarX, dmY + (dmHeight - avatarSize) / 2.0f, 0.5f, nullptr,
-				                avatarSize / avatarTex->width, avatarSize / avatarTex->height);
+				C2D_DrawImageAt(img, avatarX, avatarY, 0.5f, nullptr, avatarSize / avatarTex->width,
+				                avatarSize / avatarTex->height);
 			} else {
 				C3D_Tex *tex = UI::ImageManager::getInstance().getLocalImage("romfs:/discord-icons/chat.png");
 				if (tex) {
@@ -1658,6 +1673,22 @@ void ServerListScreen::drawChannelList(float x, float y, float alpha) {
 					const float fallback = 24.0f;
 					C2D_DrawImageAt(img, avatarX + (avatarSize - fallback) / 2.0f, dmY + (dmHeight - fallback) / 2.0f,
 					                0.5f, &tint, fallback / tex->width, fallback / tex->height);
+				}
+			}
+
+			if (ch.type == 1 && !ch.recipients.empty()) {
+				Discord::UserPresence presence = Discord::DiscordClient::getInstance().getUserPresence(ch.recipients[0].id);
+				C3D_Tex *statTex = UI::ImageManager::getInstance().getLocalImage(statusIconPath(presence));
+				if (statTex) {
+					float badgeCX = avatarX + avatarSize - 3.0f;
+					float badgeCY = avatarY + avatarSize - 3.0f;
+					float sSize = 10.0f;
+					drawCircle(badgeCX, badgeCY, 0.52f, 6.2f,
+					           isSelected ? ScreenManager::colorBackgroundLight() : ScreenManager::colorBackground());
+					Tex3DS_SubTexture sub = {(u16)statTex->width, (u16)statTex->height, 0.0f, 1.0f, 1.0f, 0.0f};
+					C2D_Image img = {statTex, &sub};
+					C2D_DrawImageAt(img, badgeCX - sSize / 2.0f, badgeCY - sSize / 2.0f, 0.53f, nullptr,
+					                sSize / statTex->width, sSize / statTex->height);
 				}
 			}
 
