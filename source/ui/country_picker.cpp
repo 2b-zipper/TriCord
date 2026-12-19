@@ -424,9 +424,6 @@ void CountryPicker::render() {
 	const float thumbH = std::max(10.0f, LIST_H * LIST_H / (COUNTRY_COUNT * ROW_H));
 	const float thumbY = LIST_TOP + (LIST_H - thumbH) * (scroll / MAX_SCROLL);
 	drawRoundedRect(POPUP_X + POPUP_W - 10.0f, thumbY, 0.7f, 4.0f, thumbH, 2.0f, ScreenManager::colorTextMuted());
-
-	drawCenteredText(LIST_BOTTOM + 7.0f, 0.7f, 0.4f, 0.4f, ScreenManager::colorTextMuted(),
-	                 "\uE000: " + TR("common.select") + "  \uE001: " + TR("common.cancel"), BOTTOM_SCREEN_WIDTH);
 }
 
 } // namespace UI

@@ -6,6 +6,7 @@
 #include "discord/discord_client.h"
 #include "log.h"
 #include "ui/about_screen.h"
+#include "ui/controls_screen.h"
 #include "ui/disclaimer_screen.h"
 #include "ui/emoji_manager.h"
 #include "ui/forum_screen.h"
@@ -336,6 +337,9 @@ void ScreenManager::setScreen(ScreenType type) {
 	}
 	case ScreenType::SETTINGS:
 		currentScreen = std::make_unique<SettingsScreen>();
+		break;
+	case ScreenType::CONTROLS:
+		currentScreen = std::make_unique<ControlsScreen>();
 		break;
 	case ScreenType::ABOUT:
 		currentScreen = std::make_unique<AboutScreen>();

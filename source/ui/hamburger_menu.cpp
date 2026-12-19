@@ -25,6 +25,7 @@ void HamburgerMenu::refreshStrings() {
 	items.clear();
 	items.push_back({TR("menu.servers"), MenuItemType::SERVER_LIST});
 	items.push_back({TR("menu.settings"), MenuItemType::SETTINGS});
+	items.push_back({TR("menu.controls"), MenuItemType::CONTROLS});
 	items.push_back({TR("menu.about"), MenuItemType::ABOUT});
 }
 
@@ -122,6 +123,10 @@ void HamburgerMenu::update() {
 					return;
 				case MenuItemType::SETTINGS:
 					sm.pushScreen(ScreenType::SETTINGS);
+					close();
+					return;
+				case MenuItemType::CONTROLS:
+					sm.pushScreen(ScreenType::CONTROLS);
 					close();
 					return;
 				case MenuItemType::ABOUT:
@@ -369,10 +374,6 @@ void HamburgerMenu::render() {
 			drawText(popupX + popupW - 25, popupY + popupH - 42, 0.99f, 0.4f, 0.4f, ScreenManager::colorTextMuted(),
 			         "\u25BC");
 		}
-
-		drawText(popupX + 10, popupY + popupH - 20, 0.99f, 0.4f, 0.4f, ScreenManager::colorTextMuted(),
-		         "\uE000: " + TR("common.select") + "  \uE002: " + TR("common.delete") +
-		             "  \uE001: " + TR("common.back"));
 	} else if (state == State::DELETE_CONFIRMATION) {
 		const auto &accounts = Config::getInstance().getAccounts();
 		std::string accName =
@@ -547,10 +548,6 @@ void HamburgerMenu::drawAccountCard(float x, float y, float alpha) {
 	}
 
 	drawText(avatarX + avatarSize + 10.0f, y + 28.0f, 0.98f, 0.35f, 0.35f, statusTextColor, statusStr);
-
-	if (accountCardSelected) {
-		drawText(x + MENU_WIDTH - 25, y + 19, 0.98f, 0.4f, 0.4f, ScreenManager::colorWhite(), "\uE003");
-	}
 }
 
 } // namespace UI

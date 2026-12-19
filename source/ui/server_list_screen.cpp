@@ -1275,9 +1275,6 @@ void ServerListScreen::update() {
 	}
 
 	if (isMuteMenuOpen) {
-		std::string hints = "\uE079\uE07A: " + TR("common.navigate") + "  \uE000: " + TR("common.select") +
-		                    "  \uE001: " + TR(muteMenuLevel == 1 ? "common.back" : "common.close");
-		drawText(10.0f, BOTTOM_SCREEN_HEIGHT - 25.0f, 0.5f, 0.4f, 0.4f, ScreenManager::colorTextMuted(), hints);
 	} else if (state == State::SELECTING_SERVER) {
 		bool selectionChanged = false;
 		if (moveDir & KEY_DOWN) {
@@ -2289,7 +2286,7 @@ void ServerListScreen::renderBottom(C3D_RenderTarget *target) {
 			float infoY = 40.0f;
 
 			float contentHeight = 18.0f + 14.0f + item.folderGuildIds.size() * 13.0f;
-			float viewHeight = BOTTOM_SCREEN_HEIGHT - 40.0f - 40.0f;
+			float viewHeight = BOTTOM_SCREEN_HEIGHT - 40.0f - 12.0f;
 			float maxScroll = std::max(0.0f, contentHeight - viewHeight);
 			bottomScrollY = std::clamp(bottomScrollY, 0.0f, maxScroll);
 			UI::drawScrollbar(maxScroll, bottomScrollY, 40.0f, viewHeight);
@@ -2323,31 +2320,7 @@ void ServerListScreen::renderBottom(C3D_RenderTarget *target) {
 	}
 
 	C2D_DrawRectSolid(0, 0, 0.45f, 320, 33, ScreenManager::colorBackgroundDark());
-	C2D_DrawRectSolid(0, BOTTOM_SCREEN_HEIGHT - 38.0f, 0.45f, 320, 38.0f, ScreenManager::colorBackgroundDark());
-
-	if (isMuteMenuOpen) {
-		std::string hints = "\uE079\uE07A: " + TR("common.navigate") + "  \uE000: " + TR("common.select") +
-		                    "  \uE001: " + TR(muteMenuLevel == 1 ? "common.back" : "common.close");
-		drawText(10.0f, BOTTOM_SCREEN_HEIGHT - 25.0f, 0.5f, 0.4f, 0.4f, ScreenManager::colorTextMuted(), hints);
-	} else if (state == State::SELECTING_SERVER) {
-		std::string hints = "\ue07d\ue07e: " + TR("common.navigate") + "  \uE000: " + TR("common.enter");
-		if (selectedIndex >= 0 && selectedIndex < (int)listItems.size() && !listItems[selectedIndex].isFolder &&
-		    !listItems[selectedIndex].isDm) {
-			hints += "  \uE002: " + TR("common.menu");
-		}
-		hints += "  START: " + TR("common.exit");
-		drawText(10.0f, BOTTOM_SCREEN_HEIGHT - 25.0f, 0.5f, 0.4f, 0.4f, ScreenManager::colorTextMuted(), hints);
-	} else {
-		std::string hints = "\ue07d\ue07e: " + TR("common.navigate") + "  \uE001: " + TR("common.back") +
-		                    "  \uE000: " + TR("common.enter");
-		if (selectedChannelIndex >= 0 && selectedChannelIndex < (int)sortedChannels.size()) {
-			int type = sortedChannels[selectedChannelIndex].type;
-			if (type != 4 && type != 1 && type != 3) {
-				hints += "  \uE002: " + TR("common.menu");
-			}
-		}
-		drawText(10.0f, BOTTOM_SCREEN_HEIGHT - 25.0f, 0.5f, 0.4f, 0.4f, ScreenManager::colorTextMuted(), hints);
-	}
+	C2D_DrawRectSolid(0, BOTTOM_SCREEN_HEIGHT - 10.0f, 0.45f, 320, 10.0f, ScreenManager::colorBackgroundDark());
 
 	drawVoiceStatus();
 	VoiceControls::draw(VOICE_BTN_X, VOICE_BTN_Y);

@@ -190,16 +190,14 @@ void AboutScreen::renderBottom(C3D_RenderTarget *target) {
 	              "for any damages, data loss, or violations of Discord's ToS.");
 	y += 30.0f;
 
-	maxScroll = std::max(0.0f, (y + scrollOffset) - (BOTTOM_SCREEN_HEIGHT - 35.0f));
+	maxScroll = std::max(0.0f, (y + scrollOffset) - (BOTTOM_SCREEN_HEIGHT - 12.0f));
 
 	C2D_DrawRectSolid(0.0f, 0.0f, 0.8f, 320.0f, 35.0f, ScreenManager::colorBackgroundDark());
 	drawText(35.0f, 10.0f, 0.85f, 0.5f, 0.5f, ScreenManager::colorText(), "About TriCord");
 	C2D_DrawRectSolid(10.0f, 32.0f, 0.85f, 300.0f, 1.0f, ScreenManager::colorSeparator());
 
-	drawCenteredText(240.0f - 22.0f, 0.9f, 0.4f, 0.4f, ScreenManager::colorTextMuted(),
-	                 "\uE001: " + Core::I18n::getInstance().get("common.back"), 320.0f);
 	if (maxScroll > 0) {
-		float areaH = (240.0f - 35.0f - 30.0f) - 10.0f;
+		float areaH = (240.0f - 35.0f - 10.0f) - 10.0f;
 		float barX = 320.0f - 8.0f;
 		float barY = 35.0f + 5.0f;
 		C2D_DrawRectSolid(barX, barY, 0.85f, 4.0f, areaH, C2D_Color32(255, 255, 255, 20));

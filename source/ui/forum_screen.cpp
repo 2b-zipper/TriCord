@@ -327,7 +327,7 @@ void ForumScreen::renderBottom(C3D_RenderTarget *target) {
 
 	auto topicLayout = UI::MarkdownRenderer::get(displayTopic, 300.0f, 0.4f, 13.0f / 0.4f);
 	float contentHeight = 15.0f + UI::MarkdownRenderer::heightOf(*topicLayout, -1);
-	float viewHeight = 240.0f - 40.0f - 25.0f;
+	float viewHeight = 240.0f - 40.0f - 10.0f;
 	float maxScroll = std::max(0.0f, contentHeight - viewHeight);
 	bottomScrollY = std::clamp(bottomScrollY, 0.0f, maxScroll);
 	UI::drawScrollbar(maxScroll, bottomScrollY, 40.0f, viewHeight);
@@ -341,13 +341,7 @@ void ForumScreen::renderBottom(C3D_RenderTarget *target) {
 	topicY += UI::MarkdownRenderer::heightOf(*topicLayout, -1);
 
 	C2D_DrawRectSolid(0, 0, 0.45f, 320, 33, ScreenManager::colorBackgroundDark());
-	C2D_DrawRectSolid(0, 240.0f - 25.0f, 0.45f, 320, 25.0f, ScreenManager::colorBackgroundDark());
-
-	float controlsY = 240.0f - 25.0f;
-
-	drawText(10.0f, controlsY, 0.5f, 0.4f, 0.4f, ScreenManager::colorTextMuted(),
-	         "\uE079\uE07A: " + TR("common.navigate") + "  \uE000: " + TR("common.open") +
-	             "  \uE001: " + TR("common.back"));
+	C2D_DrawRectSolid(0, 240.0f - 10.0f, 0.45f, 320, 10.0f, ScreenManager::colorBackgroundDark());
 }
 
 void ForumScreen::renderThreadCard(int index, float y, float h) {
