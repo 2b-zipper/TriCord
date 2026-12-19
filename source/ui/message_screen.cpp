@@ -28,6 +28,32 @@ namespace {
 
 using EmbedLayout = UI::MessageScreen::EmbedLayout;
 
+const char *dmStatusIconPath(const Discord::UserPresence &p) {
+	switch (p.status) {
+	case Discord::UserStatus::ONLINE:
+		return p.mobileOnly ? "romfs:/discord-icons/status/mobile.png" : "romfs:/discord-icons/status/online.png";
+	case Discord::UserStatus::IDLE:
+		return "romfs:/discord-icons/status/idle.png";
+	case Discord::UserStatus::DND:
+		return "romfs:/discord-icons/status/donotdisturb.png";
+	default:
+		return "romfs:/discord-icons/status/offline.png";
+	}
+}
+
+std::string dmStatusLabel(Discord::UserStatus status) {
+	switch (status) {
+	case Discord::UserStatus::ONLINE:
+		return TR("status.online");
+	case Discord::UserStatus::IDLE:
+		return TR("status.idle");
+	case Discord::UserStatus::DND:
+		return TR("status.dnd");
+	default:
+		return "Offline";
+	}
+}
+
 EmbedLayout getEmbedLayout(const Discord::Embed &embed, float maxWidth) {
 	EmbedLayout l;
 	l.hasImage = !embed.image_url.empty();
@@ -90,13 +116,6 @@ void prefetchSticker(const Discord::Sticker &sticker, Network::RequestPriority p
 namespace UI {
 
 namespace {
-constexpr float VOICE_BTN_X = 320.0f - VoiceControls::WIDTH - 10.0f;
-constexpr float VOICE_BTN_Y = 240.0f - VoiceControls::BUTTON_SIZE - 10.0f;
-
-float bottomButtonY() {
-	return VoiceControls::visible() ? VOICE_BTN_Y - VoiceControls::BUTTON_SIZE - 8.0f : VOICE_BTN_Y;
-}
-
 bool pollEnded(const Discord::Poll &poll);
 
 static std::unordered_map<std::string, std::string> channelDrafts;
@@ -307,6 +326,89 @@ float buttonWidth(const Discord::MessageControl &control, float maxWidth) {
 	}
 	return std::min(width, maxWidth);
 }
+
+std::string tailTruncateRichText(const std::string &text, float maxW, float scale) {
+	std::string clean = text;
+	std::replace(clean.begin(), clean.end(), '\n', ' ');
+	std::replace(clean.begin(), clean.end(), '\r', ' ');
+	if (measureRichText(clean, scale, scale) <= maxW) {
+		return clean;
+	}
+
+	std::vector<size_t> offsets;
+	size_t cursor = 0;
+	while (cursor < clean.length()) {
+		offsets.push_back(cursor);
+		if (Utils::Utf8::isEmojiStart(clean, cursor)) {
+			Utils::Utf8::getEmojiSequence(clean, cursor);
+		} else {
+			Utils::Utf8::decodeNext(clean, cursor);
+		}
+	}
+
+	int low = 0;
+	int high = (int)offsets.size() - 1;
+	int best = high;
+	while (low <= high) {
+		int mid = low + (high - low) / 2;
+		std::string test = "..." + clean.substr(offsets[mid]);
+		if (measureRichText(test, scale, scale) <= maxW) {
+			best = mid;
+			high = mid - 1;
+		} else {
+			low = mid + 1;
+		}
+	}
+	return "..." + clean.substr(offsets[best]);
+}
+
+constexpr uint32_t SWKBD_EMOJI_SLOT_BASE = 0xE100;
+constexpr size_t SWKBD_EMOJI_SLOT_MAX = 1800;
+
+std::string encodeEmojisForSwkbd(const std::string &text, std::vector<std::string> &slots) {
+	std::string out;
+	out.reserve(text.size());
+	size_t cursor = 0;
+	while (cursor < text.size()) {
+		size_t start = cursor;
+		size_t probe = cursor;
+		uint32_t cp = Utils::Utf8::decodeNext(text, probe);
+
+		if (Utils::Utf8::isEmojiStart(text, start) || cp > 0xFFFF) {
+			std::string seq = Utils::Utf8::getEmojiSequence(text, cursor);
+			if (slots.size() < SWKBD_EMOJI_SLOT_MAX) {
+				uint32_t token = SWKBD_EMOJI_SLOT_BASE + (uint32_t)slots.size();
+				slots.push_back(std::move(seq));
+				out += Utils::Utf8::encode(token);
+			} else {
+				out += seq;
+			}
+		} else {
+			out.append(text, start, probe - start);
+			cursor = probe;
+		}
+	}
+	return out;
+}
+
+std::string decodeEmojisFromSwkbd(const std::string &text, const std::vector<std::string> &slots) {
+	if (slots.empty()) {
+		return text;
+	}
+	std::string out;
+	out.reserve(text.size());
+	size_t cursor = 0;
+	while (cursor < text.size()) {
+		size_t start = cursor;
+		uint32_t cp = Utils::Utf8::decodeNext(text, cursor);
+		if (cp >= SWKBD_EMOJI_SLOT_BASE && (cp - SWKBD_EMOJI_SLOT_BASE) < (uint32_t)slots.size()) {
+			out += slots[cp - SWKBD_EMOJI_SLOT_BASE];
+		} else {
+			out.append(text, start, cursor - start);
+		}
+	}
+	return out;
+}
 } // namespace
 
 MessageScreen::MessageScreen(const std::string &channelId, const std::string &channelName)
@@ -317,6 +419,14 @@ MessageScreen::MessageScreen(const std::string &channelId, const std::string &ch
       bottomMode(BottomScreenMode::TOPIC) {
 	emojiPicker = std::make_unique<EmojiPicker>();
 	emojiPicker->setOnEmojiSelected([this](const std::string &name) {
+		if (emojiPicker->getMode() == EmojiPicker::Mode::INPUT) {
+			auto &draft = channelDrafts[this->channelId];
+			if (draft.size() + name.size() <= 1990) {
+				draft += name;
+				Discord::DiscordClient::getInstance().triggerTypingIndicator(this->channelId);
+			}
+			return;
+		}
 		if (selectedIndex < 0 || selectedIndex >= (int)messages.size()) {
 			return;
 		}
@@ -330,6 +440,17 @@ MessageScreen::MessageScreen(const std::string &channelId, const std::string &ch
 			}
 		}
 		Discord::DiscordClient::getInstance().addReaction(this->channelId, msg.id, emoji);
+	});
+	emojiPicker->setOnBackspace([this]() { popLastDraftUnit(); });
+	emojiPicker->setOnSend([this]() {
+		auto it = channelDrafts.find(this->channelId);
+		if (it == channelDrafts.end() || it->second.empty()) {
+			return;
+		}
+		std::string draft = it->second;
+		if (sendMessageText(draft)) {
+			bottomMode = BottomScreenMode::TOPIC;
+		}
 	});
 	emojiPicker->setOnClosed([this]() { bottomMode = BottomScreenMode::TOPIC; });
 
@@ -381,7 +502,8 @@ void MessageScreen::onEnter() {
 
 	this->channelName = MessageUtils::getChannelDisplayName(channel);
 
-	this->truncatedChannelName = getTruncatedRichText(this->channelName, 310.0f - 56.0f, 0.55f, 0.55f);
+	float maxTitleRight = isCallableChannel() ? 278.0f : 310.0f;
+	this->truncatedChannelName = getTruncatedRichText(this->channelName, maxTitleRight - 56.0f, 0.55f, 0.55f);
 
 	client.setSelectedChannelId(channelId);
 
@@ -402,7 +524,6 @@ void MessageScreen::onEnter() {
 	}
 	canSendCached = client.canSendMessage(channelId);
 	canSendRecheck = 0;
-	cachedHintsKey = -1;
 
 	client.setMessageCallback([this](const Discord::Message &msg) { onMessageCreate(msg); });
 	client.setMessageUpdateCallback([this](const Discord::Message &msg) { onMessageUpdate(msg); });
@@ -561,7 +682,7 @@ void MessageScreen::update() {
 	flushMemberFetches();
 
 	Discord::DiscordClient &client = Discord::DiscordClient::getInstance();
-	std::lock_guard<std::recursive_mutex> clientLock(client.getMutex());
+	std::unique_lock<std::recursive_mutex> clientLock(client.getMutex());
 	std::unique_lock<std::recursive_mutex> updateLock(messageMutex);
 
 	uint32_t currentGen = ImageManager::getInstance().getGeneration();
@@ -605,37 +726,25 @@ void MessageScreen::update() {
 
 		if (kDown & KEY_TOUCH) {
 			isDraggingBottom = false;
-			if (VoiceControls::handleTouch(touch, VOICE_BTN_X, VOICE_BTN_Y)) {
+			BottomLayout layout = computeBottomLayout(false);
+			if (layout.showVoiceControls && VoiceControls::handleTouch(touch, layout.voiceX, layout.voiceY)) {
 				return;
 			}
 
-			float btnW = 30.0f;
-			float btnH = 30.0f;
-			float btnX = 320.0f - btnW - 10.0f;
-			float btnY = bottomButtonY();
-
-			const float SCREEN_HEIGHT = 240.0f;
-			float maxScroll = std::max(0.0f, totalContentHeight - SCREEN_HEIGHT);
-			bool isScrollBtnVisible = (targetScrollY < maxScroll - 10.0f);
-
 			bool handled = false;
 			if (!isMenuOpen && !isLoading) {
-				float reactBtnX = isScrollBtnVisible ? (btnX - btnW - 8.0f) : btnX;
-				float callBtnX = reactBtnX - btnW - 8.0f;
-
 				auto isTouched = [&](float x, float y, float w, float h) {
 					return touch.px >= x && touch.px <= x + w && touch.py >= y && touch.py <= y + h;
 				};
 
-				if (isScrollBtnVisible && isTouched(btnX, btnY, btnW, btnH)) {
+				if (handleComposerTouch(touch, layout, false, clientLock, updateLock)) {
+					return;
+				} else if (layout.showScrollBtn &&
+				           isTouched(layout.scrollX, layout.scrollY, layout.scrollSize, layout.scrollSize)) {
 					scrollToBottom();
 					handled = true;
-				} else if (isTouched(reactBtnX, btnY, btnW, btnH)) {
-					if (!selectedIsEphemeral()) {
-						bottomMode = BottomScreenMode::EMOJI_PICKER;
-					}
-					handled = true;
-				} else if (isCallableChannel() && !isCallActive() && isTouched(callBtnX, btnY, btnW, btnH)) {
+				} else if (layout.showCallBtn &&
+				           isTouched(layout.callX, layout.callY, layout.callSize, layout.callSize)) {
 					startCall();
 					handled = true;
 				}
@@ -644,7 +753,8 @@ void MessageScreen::update() {
 			if (!handled) {
 				std::vector<Discord::VoiceParticipant> participants = callParticipants();
 				if (isCallActive() || !participants.empty()) {
-					if (VoiceControls::handleParticipantTouch(touch, 57.0f, participants)) {
+					int maxRows = layout.showVoiceControls ? 3 : 4;
+					if (VoiceControls::handleParticipantTouch(touch, 57.0f, participants, maxRows)) {
 						handled = true;
 					}
 				}
@@ -676,6 +786,11 @@ void MessageScreen::update() {
 
 		if (componentMode) {
 			componentMode = false;
+			return;
+		}
+
+		if (isReplying()) {
+			clearReply();
 			return;
 		}
 
@@ -778,43 +893,13 @@ void MessageScreen::update() {
 					}
 				}
 			} else if (action == "React") {
-				bottomMode = BottomScreenMode::EMOJI_PICKER;
+				openEmojiPicker(EmojiPicker::Mode::REACTION);
 			} else if (action == "Reply") {
 				if (selectedIndex >= 0 && selectedIndex < (int)messages.size()) {
-					std::string targetMsgId = messages[selectedIndex].id;
-					std::string targetAuthorName = messages[selectedIndex].author.global_name.empty()
-					                                   ? messages[selectedIndex].author.username
-					                                   : messages[selectedIndex].author.global_name;
-
-					updateLock.unlock();
-					auto res = runKeyboard(TR("common.reply_hint"), channelDrafts[channelId]);
-					updateLock.lock();
-
-					if (res.button == SWKBD_BUTTON_RIGHT && !res.text.empty()) {
-						channelDrafts.erase(channelId);
-						Discord::Message replyMsg = createOptimisticMessage(res.text, 19, targetAuthorName);
-						{
-							std::lock_guard<std::recursive_mutex> lock(messageMutex);
-							this->messages.push_back(replyMsg);
-							rebuildLayoutCache();
-							scrollToBottom();
-						}
-
-						client.sendReply(
-						    channelId, res.text, targetMsgId,
-						    [this, token = aliveToken, replyMsgId = replyMsg.id](const Discord::Message &sentMsg,
-						                                                         bool success, int errorCode) {
-							    if (!*token) {
-								    return;
-							    }
-							    this->handleMessageSendResult(replyMsgId, sentMsg, success, errorCode);
-						    },
-						    replyMsg.nonce);
-					} else if (!res.text.empty()) {
-						channelDrafts[channelId] = res.text;
-					} else {
-						channelDrafts.erase(channelId);
-					}
+					replyingToMessageId = messages[selectedIndex].id;
+					replyingToAuthorName = messages[selectedIndex].author.global_name.empty()
+					                           ? messages[selectedIndex].author.username
+					                           : messages[selectedIndex].author.global_name;
 				}
 			} else if (action == "Edit") {
 				if (selectedIndex >= 0 && selectedIndex < (int)messages.size()) {
@@ -929,6 +1014,16 @@ void MessageScreen::update() {
 	}
 
 	if (bottomMode == BottomScreenMode::EMOJI_PICKER) {
+		if (emojiPicker->getMode() == EmojiPicker::Mode::INPUT && (kDown & KEY_TOUCH)) {
+			touchPosition touch;
+			hidTouchRead(&touch);
+			if (touch.py >= 198) {
+				BottomLayout layout = computeBottomLayout(false);
+				if (handleComposerTouch(touch, layout, true, clientLock, updateLock)) {
+					return;
+				}
+			}
+		}
 		int oldCat = emojiPicker->getCurrentCategory();
 		emojiPicker->update(kDown, kHeld, kUp, circle);
 		if (oldCat != emojiPicker->getCurrentCategory()) {
@@ -1060,17 +1155,11 @@ void MessageScreen::update() {
 					return;
 				} else {
 					if (!selectedIsEphemeral()) {
-						bottomMode = BottomScreenMode::EMOJI_PICKER;
+						openEmojiPicker(EmojiPicker::Mode::REACTION);
 					}
 					return;
 				}
 			}
-		}
-
-		if (kDown & KEY_Y) {
-			updateLock.unlock();
-			openKeyboard();
-			updateLock.lock();
 		}
 
 		if ((kDown & KEY_X) && !(kHeld & KEY_SELECT) && !this->messages.empty()) {
@@ -3135,18 +3224,114 @@ void MessageScreen::renderTop(C3D_RenderTarget *target) {
 	renderLinkPopup();
 }
 
+MessageScreen::BottomLayout MessageScreen::computeBottomLayout(bool hasTyping) const {
+	BottomLayout l;
+	constexpr float marginX = 8.0f;
+	constexpr float btnGap = 6.0f;
+	constexpr float barY = 204.0f;
+	constexpr float barH = 28.0f;
+	constexpr float scrollSize = 26.0f;
+
+	auto draftIt = channelDrafts.find(channelId);
+	bool hasDraft = draftIt != channelDrafts.end() && !draftIt->second.empty();
+
+	l.showInputBar = !isForumView;
+	l.showReplyBar = l.showInputBar && canSendCached && isReplying();
+	l.showEmojiToggle = l.showInputBar && canSendCached;
+	l.showSendBtn = l.showInputBar && canSendCached && hasDraft;
+	l.showCallBtn = isCallableChannel() && !isCallActive();
+	l.showVoiceControls = VoiceControls::visible();
+
+	const float maxScroll = std::max(0.0f, totalContentHeight - 240.0f);
+	l.showScrollBtn = (targetScrollY < maxScroll - 10.0f);
+
+	l.scrollSize = scrollSize;
+
+	l.inputX = marginX;
+	l.inputY = barY;
+	l.inputH = barH;
+
+	if (l.showReplyBar) {
+		l.replyH = 22.0f;
+		l.replyY = barY - l.replyH - 4.0f;
+		l.replyX = marginX;
+		l.replyW = BOTTOM_SCREEN_WIDTH - marginX * 2.0f;
+		l.replyCancelW = 24.0f;
+		l.replyCancelH = l.replyH;
+		l.replyCancelX = l.replyX + l.replyW - l.replyCancelW;
+		l.replyCancelY = l.replyY;
+	}
+
+	if (l.showSendBtn) {
+		l.sendW = barH;
+		l.sendH = barH;
+		l.sendX = BOTTOM_SCREEN_WIDTH - marginX - l.sendW;
+		l.sendY = barY;
+		l.inputW = l.sendX - btnGap - l.inputX;
+	} else {
+		l.inputW = BOTTOM_SCREEN_WIDTH - marginX * 2.0f;
+	}
+
+	float innerRight = l.inputX + l.inputW;
+	if (l.showEmojiToggle) {
+		l.emojiW = 28.0f;
+		l.emojiH = barH;
+		l.emojiX = innerRight - l.emojiW;
+		l.emojiY = barY;
+		innerRight = l.emojiX;
+	}
+	l.textMaxW = std::max(40.0f, innerRight - (l.inputX + 10.0f) - (l.showEmojiToggle ? 2.0f : 10.0f));
+
+	if (l.showCallBtn) {
+		l.callSize = 26.0f;
+		l.callX = BOTTOM_SCREEN_WIDTH - marginX - l.callSize;
+		l.callY = 3.0f;
+	}
+
+	float composerTop = l.showReplyBar ? l.replyY : l.inputY;
+
+	l.voiceX = BOTTOM_SCREEN_WIDTH - VoiceControls::WIDTH - marginX;
+	l.voiceY = l.showInputBar ? (composerTop - 6.0f - VoiceControls::BUTTON_SIZE)
+	                          : (BOTTOM_SCREEN_HEIGHT - VoiceControls::BUTTON_SIZE - 10.0f);
+
+	if (l.showVoiceControls) {
+		l.scrollX = l.voiceX - 8.0f - scrollSize;
+		l.scrollY = l.voiceY + 2.0f;
+	} else if (l.showInputBar) {
+		l.scrollX = BOTTOM_SCREEN_WIDTH - marginX - scrollSize;
+		l.scrollY = composerTop - 6.0f - scrollSize;
+	} else {
+		l.scrollX = BOTTOM_SCREEN_WIDTH - marginX - scrollSize;
+		l.scrollY = 204.0f;
+	}
+
+	l.typingY = composerTop - 14.0f;
+	l.footerTop = l.showVoiceControls ? (l.voiceY - 6.0f)
+	              : hasTyping         ? (l.typingY - 2.0f)
+	              : l.showInputBar    ? (composerTop - 6.0f)
+	                                  : 232.0f;
+	return l;
+}
+
 void MessageScreen::renderBottom(C3D_RenderTarget *target) {
 	C2D_DrawRectSolid(0, 0, 0.0f, 320, 240, ScreenManager::colorBackgroundDark());
 
 	if (bottomMode == BottomScreenMode::EMOJI_PICKER) {
 		std::lock_guard<std::recursive_mutex> lock(messageMutex);
+		bool reactionMode = (emojiPicker->getMode() == EmojiPicker::Mode::REACTION);
 		const Discord::Message *activeMsg = nullptr;
-		if (selectedIndex >= 0 && selectedIndex < (int)messages.size()) {
+		if (reactionMode && selectedIndex >= 0 && selectedIndex < (int)messages.size()) {
 			activeMsg = &messages[selectedIndex];
 		}
 		emojiPicker->render(target, activeMsg);
+		if (!reactionMode) {
+			renderComposerBar(computeBottomLayout(false), canSendCached, true);
+		}
 		return;
 	}
+
+	auto typingUsers = Discord::DiscordClient::getInstance().getTypingUsers(channelId);
+	BottomLayout layout = computeBottomLayout(!typingUsers.empty());
 
 	float headerX = 35.0f;
 
@@ -3194,6 +3379,20 @@ void MessageScreen::renderBottom(C3D_RenderTarget *target) {
 		}
 
 		C2D_DrawImageAt(img, 35.0f, 10.0f, 0.51f, tintPtr, iconSize / icon->width, iconSize / icon->height);
+		if (channelType == 1 && !dmRecipientId.empty()) {
+			Discord::UserPresence presence = Discord::DiscordClient::getInstance().getUserPresence(dmRecipientId);
+			C3D_Tex *statTex = UI::ImageManager::getInstance().getLocalImage(dmStatusIconPath(presence));
+			if (statTex) {
+				float badgeCX = 35.0f + iconSize - 1.5f;
+				float badgeCY = 10.0f + iconSize - 1.5f;
+				float sSize = 6.5f;
+				drawCircle(badgeCX, badgeCY, 0.52f, 4.0f, ScreenManager::colorBackgroundDark());
+				Tex3DS_SubTexture sSub = {(u16)statTex->width, (u16)statTex->height, 0.0f, 1.0f, 1.0f, 0.0f};
+				C2D_Image sImg = {statTex, &sSub};
+				C2D_DrawImageAt(sImg, badgeCX - sSize / 2.0f, badgeCY - sSize / 2.0f, 0.53f, nullptr,
+				                sSize / statTex->width, sSize / statTex->height);
+			}
+		}
 		headerX = 35.0f + iconSize + 5.0f;
 	} else {
 		drawText(35.0f, 10.0f, 0.5f, 0.5f, 0.5f, ScreenManager::colorTextMuted(), "#");
@@ -3206,9 +3405,9 @@ void MessageScreen::renderBottom(C3D_RenderTarget *target) {
 
 	std::vector<Discord::VoiceParticipant> participants = callParticipants();
 	if (isCallActive() || !participants.empty()) {
-		renderCallParticipants(40.0f, participants);
+		renderCallParticipants(40.0f, participants, layout.showVoiceControls ? 3 : 4);
 	} else if (channelType == 1) {
-		renderDmProfile(40.0f);
+		renderDmProfile(40.0f, layout.footerTop);
 	} else {
 		std::string displayTopic =
 		    channelTopic.empty() ? Core::I18n::getInstance().get("common.no_topic") : channelTopic;
@@ -3217,7 +3416,7 @@ void MessageScreen::renderBottom(C3D_RenderTarget *target) {
 
 		auto topicLayout = UI::MarkdownRenderer::get(displayTopic, 300.0f, 0.4f, 13.0f / 0.4f);
 		float contentHeight = 15.0f + UI::MarkdownRenderer::heightOf(*topicLayout, -1);
-		float viewHeight = BOTTOM_SCREEN_HEIGHT - 40.0f - 43.0f;
+		float viewHeight = std::max(0.0f, layout.footerTop - 40.0f);
 		float maxScroll = std::max(0.0f, contentHeight - viewHeight);
 		bottomScrollY = std::clamp(bottomScrollY, 0.0f, maxScroll);
 		UI::drawScrollbar(maxScroll, bottomScrollY, 40.0f, viewHeight);
@@ -3233,7 +3432,8 @@ void MessageScreen::renderBottom(C3D_RenderTarget *target) {
 	}
 
 	C2D_DrawRectSolid(0, 0, 0.45f, 320, 33, ScreenManager::colorBackgroundDark());
-	C2D_DrawRectSolid(0, BOTTOM_SCREEN_HEIGHT - 43.0f, 0.45f, 320, 43.0f, ScreenManager::colorBackgroundDark());
+	C2D_DrawRectSolid(0, layout.footerTop, 0.45f, 320, BOTTOM_SCREEN_HEIGHT - layout.footerTop,
+	                  ScreenManager::colorBackgroundDark());
 
 	if (--canSendRecheck <= 0) {
 		canSendCached = Discord::DiscordClient::getInstance().canSendMessage(channelId);
@@ -3241,31 +3441,8 @@ void MessageScreen::renderBottom(C3D_RenderTarget *target) {
 	}
 	bool canSend = canSendCached;
 
-	int hintsKey = (isMenuOpen ? 1 : 0) | (pollMode ? 2 : 0) | (isForumView ? 4 : 0) | (canSend ? 8 : 0) |
-	               (componentMode ? 16 : 0) | (modalOpen ? 32 : 0) | (picker.open ? 64 : 0);
-	if (hintsKey != cachedHintsKey) {
-		cachedHintsKey = hintsKey;
-		std::string hints = "\uE079\uE07A: " + TR("common.navigate") + "  ";
-		if (isMenuOpen || componentMode || modalOpen || picker.open) {
-			hints += "\uE000: " + TR("common.select") + "  \uE001: " + TR("common.close");
-		} else if (pollMode) {
-			hints += "\uE000: " + TR("poll.vote") + "  \uE001: " + TR("common.close");
-		} else if (isForumView) {
-			hints += "\uE000: " + TR("common.open") + "  \uE001: " + TR("common.back");
-		} else {
-			if (canSend) {
-				hints += "\uE003: " + TR("common.type") + "  ";
-			}
-			hints += "\uE002: " + TR("common.menu") + "  \uE001: " + TR("common.back");
-		}
-		cachedHints = hints;
-	}
-
-	drawText(10.0f, BOTTOM_SCREEN_HEIGHT - 25.0f, 0.5f, 0.4f, 0.4f, ScreenManager::colorTextMuted(), cachedHints);
-
-	auto typingUsers = Discord::DiscordClient::getInstance().getTypingUsers(channelId);
 	if (!typingUsers.empty()) {
-		std::string typingText = "";
+		std::string typingText;
 		if (typingUsers.size() == 1) {
 			typingText = typingUsers[0].displayName + " " + TR("common.is_typing");
 		} else if (typingUsers.size() <= 3) {
@@ -3280,30 +3457,31 @@ void MessageScreen::renderBottom(C3D_RenderTarget *target) {
 			typingText = TR("common.several_users_typing");
 		}
 
-		drawText(10.0f, BOTTOM_SCREEN_HEIGHT - 37.0f, 0.5f, 0.4f, 0.4f, ScreenManager::colorSelection(), typingText);
+		float typingRight = layout.showVoiceControls ? layout.voiceX
+		                    : layout.showScrollBtn   ? layout.scrollX
+		                                             : 310.0f;
+		float maxTypingW = std::max(40.0f, typingRight - 18.0f);
+		drawRichText(10.0f, layout.typingY, 0.55f, 0.36f, 0.36f, ScreenManager::colorSelection(),
+		             getTruncatedRichText(typingText, maxTypingW, 0.36f, 0.36f));
 	}
 
-	const float SCREEN_HEIGHT = 240.0f;
-	float maxScroll = std::max(0.0f, totalContentHeight - SCREEN_HEIGHT);
+	renderComposerBar(layout, canSend, false);
 
-	if (targetScrollY < maxScroll - 10.0f) {
-		float btnW = 30.0f;
-		float btnH = 30.0f;
-		float btnX = 320.0f - btnW - 10.0f;
-		float btnY = bottomButtonY();
-
-		drawRoundedRect(btnX, btnY, 0.54f, btnW, btnH, 8.0f, ScreenManager::colorBackgroundLight());
-
-		float centerX = btnX + (btnW / 2.0f);
-		float centerY = btnY + (btnH / 2.0f);
-
-		C2D_DrawTriangle(centerX - 6, centerY - 3, ScreenManager::colorText(), centerX + 6, centerY - 3,
-		                 ScreenManager::colorText(), centerX, centerY + 4, ScreenManager::colorText(), 0.55f);
-		C2D_DrawRectSolid(centerX - 6, centerY + 5, 0.55f, 12, 1.5f, ScreenManager::colorText());
+	if (layout.showScrollBtn) {
+		float r = layout.scrollSize / 2.0f;
+		float centerX = layout.scrollX + r;
+		float centerY = layout.scrollY + r;
+		drawRoundedRect(layout.scrollX, layout.scrollY, 0.54f, layout.scrollSize, layout.scrollSize, r,
+		                ScreenManager::colorBackgroundLight());
+		C2D_DrawTriangle(centerX - 5.5f, centerY - 2.5f, ScreenManager::colorText(), centerX + 5.5f, centerY - 2.5f,
+		                 ScreenManager::colorText(), centerX, centerY + 3.5f, ScreenManager::colorText(), 0.55f);
+		C2D_DrawRectSolid(centerX - 5.5f, centerY + 4.5f, 0.55f, 11.0f, 1.5f, ScreenManager::colorText());
 	}
 
-	renderReactionIcon();
-	VoiceControls::draw(VOICE_BTN_X, VOICE_BTN_Y);
+	renderHeaderCallButton(layout);
+	if (layout.showVoiceControls) {
+		VoiceControls::draw(layout.voiceX, layout.voiceY);
+	}
 
 	if (VoicePopup::getInstance().isOpen()) {
 		VoicePopup::getInstance().render();
@@ -3356,6 +3534,94 @@ void MessageScreen::fetchOlderMessages() {
 	    });
 }
 
+bool MessageScreen::sendMessageText(const std::string &rawText) {
+	std::string text = rawText;
+	size_t first = text.find_first_not_of(" \n\r\t");
+	if (first == std::string::npos) {
+		return false;
+	}
+	text = text.substr(first, text.find_last_not_of(" \n\r\t") - first + 1);
+
+	auto &client = Discord::DiscordClient::getInstance();
+	if (!client.canSendMessage(channelId)) {
+		ScreenManager::getInstance().showToast(TR("message.no_permission"));
+		return false;
+	}
+
+	channelDrafts.erase(channelId);
+	if (isReplying()) {
+		std::string targetMsgId = replyingToMessageId;
+		std::string targetAuthor = replyingToAuthorName;
+		clearReply();
+		Discord::Message replyMsg = createOptimisticMessage(text, 19, targetAuthor);
+		{
+			std::lock_guard<std::recursive_mutex> lock(messageMutex);
+			this->messages.push_back(replyMsg);
+			rebuildLayoutCache();
+			scrollToBottom();
+		}
+
+		client.sendReply(
+		    channelId, text, targetMsgId,
+		    [this, token = aliveToken, replyMsgId = replyMsg.id](const Discord::Message &sentMsg, bool success,
+		                                                         int errorCode) {
+			    if (!*token) {
+				    return;
+			    }
+			    this->handleMessageSendResult(replyMsgId, sentMsg, success, errorCode);
+		    },
+		    replyMsg.nonce);
+		return true;
+	}
+
+	Discord::Message optimisticMsg = createOptimisticMessage(text);
+	{
+		std::lock_guard<std::recursive_mutex> lock(messageMutex);
+		this->messages.push_back(optimisticMsg);
+		rebuildLayoutCache();
+		scrollToBottom();
+	}
+
+	client.sendMessage(
+	    channelId, text,
+	    [this, token = aliveToken, pendingId = optimisticMsg.id](const Discord::Message &sentMsg, bool success,
+	                                                             int errorCode) {
+		    if (!*token) {
+			    return;
+		    }
+		    this->handleMessageSendResult(pendingId, sentMsg, success, errorCode);
+	    },
+	    optimisticMsg.nonce);
+	return true;
+}
+
+void MessageScreen::openEmojiPicker(EmojiPicker::Mode mode) {
+	emojiPicker->setMode(mode);
+	bottomMode = BottomScreenMode::EMOJI_PICKER;
+}
+
+void MessageScreen::popLastDraftUnit() {
+	auto it = channelDrafts.find(channelId);
+	if (it == channelDrafts.end() || it->second.empty()) {
+		return;
+	}
+	std::string &draft = it->second;
+	size_t lastStart = 0;
+	size_t cursor = 0;
+	while (cursor < draft.size()) {
+		lastStart = cursor;
+		if (Utils::Utf8::isEmojiStart(draft, cursor)) {
+			Utils::Utf8::getEmojiSequence(draft, cursor);
+		} else {
+			Utils::Utf8::decodeNext(draft, cursor);
+		}
+	}
+	draft.erase(lastStart);
+	if (draft.empty()) {
+		channelDrafts.erase(it);
+	}
+}
+
 void MessageScreen::openKeyboard() {
 	auto &client = Discord::DiscordClient::getInstance();
 	if (!client.canSendMessage(channelId)) {
@@ -3365,40 +3631,25 @@ void MessageScreen::openKeyboard() {
 
 	client.triggerTypingIndicator(channelId);
 
-	auto res = runKeyboard(TR("common.message_hint"), channelDrafts[channelId]);
+	auto it = channelDrafts.find(channelId);
+	std::string initial = (it != channelDrafts.end()) ? it->second : std::string();
+	std::string hint = isReplying() ? TR("common.reply_hint") : TR("common.message_hint");
+	auto res = runKeyboard(hint, initial, true, -1, TR("common.confirm"), false);
 
-	if (res.button == SWKBD_BUTTON_RIGHT && !res.text.empty()) {
-		channelDrafts.erase(channelId);
-		Discord::Message optimisticMsg = createOptimisticMessage(res.text);
-		{
-			std::lock_guard<std::recursive_mutex> lock(messageMutex);
-			this->messages.push_back(optimisticMsg);
-			rebuildLayoutCache();
-			scrollToBottom();
+	if (res.button == SWKBD_BUTTON_RIGHT) {
+		if (!res.text.empty()) {
+			channelDrafts[channelId] = res.text;
+		} else {
+			channelDrafts.erase(channelId);
 		}
-
-		client.sendMessage(
-		    channelId, res.text,
-		    [this, token = aliveToken, pendingId = optimisticMsg.id](const Discord::Message &sentMsg, bool success,
-		                                                             int errorCode) {
-			    if (!*token) {
-				    return;
-			    }
-			    this->handleMessageSendResult(pendingId, sentMsg, success, errorCode);
-		    },
-		    optimisticMsg.nonce);
-	} else if (!res.text.empty()) {
-		channelDrafts[channelId] = res.text;
-	} else {
-		channelDrafts.erase(channelId);
 	}
 }
 
 MessageScreen::KeyboardResult MessageScreen::runKeyboard(const std::string &hint, const std::string &initialText,
-                                                         bool multiline, int maxLength,
-                                                         const std::string &confirmLabel) {
+                                                         bool multiline, int maxLength, const std::string &confirmLabel,
+                                                         bool trim) {
 	SwkbdState swkbd;
-	char mybuf[2000];
+	char mybuf[4096];
 	mybuf[0] = '\0';
 	swkbdInit(&swkbd, SWKBD_TYPE_NORMAL, 2, maxLength);
 	u32 features =
@@ -3408,8 +3659,16 @@ MessageScreen::KeyboardResult MessageScreen::runKeyboard(const std::string &hint
 	}
 	swkbdSetFeatures(&swkbd, features);
 
+	// 3DS swkbd handles BMP UTF-16 only; map each emoji sequence to one BMP PUA slot so it shows as one [?].
+	// Keep encodedInitial alive through swkbdInputText because swkbdSetInitialText stores only the raw pointer.
+	std::vector<std::string> emojiSlots;
+	std::string encodedInitial;
 	if (!initialText.empty()) {
-		swkbdSetInitialText(&swkbd, initialText.c_str());
+		encodedInitial = encodeEmojisForSwkbd(initialText, emojiSlots);
+		swkbdSetInitialText(&swkbd, encodedInitial.c_str());
+	}
+	if (!trim) {
+		swkbdSetValidation(&swkbd, SWKBD_ANYTHING, 0, 0);
 	}
 	swkbdSetHintText(&swkbd, hint.c_str());
 	swkbdSetButton(&swkbd, SWKBD_BUTTON_LEFT, TR("common.cancel").c_str(), true);
@@ -3417,9 +3676,9 @@ MessageScreen::KeyboardResult MessageScreen::runKeyboard(const std::string &hint
 	swkbdSetButton(&swkbd, SWKBD_BUTTON_RIGHT, rightLabel.c_str(), true);
 
 	SwkbdButton button = swkbdInputText(&swkbd, mybuf, sizeof(mybuf));
-	std::string content = mybuf;
+	std::string content = decodeEmojisFromSwkbd(mybuf, emojiSlots);
 
-	if (!content.empty()) {
+	if (trim && !content.empty()) {
 		size_t first = content.find_first_not_of(" \n\r\t");
 		if (first != std::string::npos) {
 			content = content.substr(first, content.find_last_not_of(" \n\r\t") - first + 1);
@@ -3473,12 +3732,7 @@ void MessageScreen::showMessageOptions() {
 	if (msg.isEphemeral()) {
 		addOption("Dismiss", "message.menu.dismiss");
 	} else {
-		// A takes over the message once it has controls, so reacting needs another way in.
-		const auto controls = selectedControls();
-		if (std::any_of(controls.begin(), controls.end(),
-		                [this](const Discord::MessageControl *control) { return canUseControl(*control); })) {
-			addOption("React", "message.menu.react");
-		}
+		addOption("React", "message.menu.react");
 
 		if (canSend) {
 			addOption("Reply", "message.menu.reply");
@@ -3671,6 +3925,9 @@ void MessageScreen::onMessageUpdate(const Discord::Message &msg) {
 
 void MessageScreen::onMessageDelete(const std::string &msgId) {
 	std::lock_guard<std::recursive_mutex> lock(messageMutex);
+	if (msgId == replyingToMessageId) {
+		clearReply();
+	}
 	for (auto it = this->messages.begin(); it != this->messages.end(); ++it) {
 		if (it->id == msgId) {
 			this->messages.erase(it);
@@ -4292,52 +4549,169 @@ float MessageScreen::renderEmbed(const Discord::Embed &embed, float x, float y, 
 
 	return currentY - y;
 }
-void MessageScreen::renderReactionIcon() {
-	if (bottomMode == BottomScreenMode::EMOJI_PICKER) {
+void MessageScreen::renderComposerBar(const BottomLayout &layout, bool canSend, bool emojiOpen) {
+	if (!layout.showInputBar) {
 		return;
 	}
 
-	float btnW = 30.0f;
-	float btnH = 30.0f;
-	float btnX = 320.0f - btnW - 10.0f;
-	float btnY = bottomButtonY();
+	if (canSend) {
+		if (!emojiOpen && layout.showReplyBar) {
+			drawRoundedRect(layout.replyX, layout.replyY, 0.54f, layout.replyW, layout.replyH, 8.0f,
+			                ScreenManager::colorBackgroundLight());
+			float textX = layout.replyX + 8.0f;
+			C3D_Tex *arrowTex = UI::ImageManager::getInstance().getLocalImage("romfs:/discord-icons/curve.png");
+			if (arrowTex) {
+				float arrowSize = 10.0f;
+				Tex3DS_SubTexture subtex = {(u16)arrowTex->width, (u16)arrowTex->height, 0.0f, 1.0f, 1.0f, 0.0f};
+				C2D_Image img = {arrowTex, &subtex};
+				C2D_ImageTint tint;
+				C2D_PlainImageTint(&tint, ScreenManager::colorTextMuted(), 1.0f);
+				C2D_DrawImageAt(img, textX, layout.replyY + 6.0f, 0.55f, &tint, arrowSize / arrowTex->width,
+				                arrowSize / arrowTex->height);
+				textX += arrowSize + 5.0f;
+			}
+			std::string replyLabel = Core::I18n::format(TR("message.replying_to"), replyingToAuthorName);
+			float maxLabelW = std::max(20.0f, layout.replyCancelX - textX - 4.0f);
+			drawRichText(textX, layout.replyY + 5.0f, 0.55f, 0.38f, 0.38f, ScreenManager::colorTextMuted(),
+			             getTruncatedRichText(replyLabel, maxLabelW, 0.38f, 0.38f));
 
-	const float SCREEN_HEIGHT = 240.0f;
-	float maxScroll = std::max(0.0f, totalContentHeight - SCREEN_HEIGHT);
-	bool isScrollBtnVisible = (targetScrollY < maxScroll - 10.0f);
+			std::string xGlyph = "\u00D7";
+			float xw = measureText(xGlyph, 0.44f, 0.44f);
+			float cx = layout.replyCancelX + layout.replyCancelW / 2.0f;
+			drawText(cx - xw / 2.0f, layout.replyY + 4.0f, 0.55f, 0.44f, 0.44f, ScreenManager::colorTextMuted(),
+			         xGlyph);
+		}
 
-	float reactBtnX = isScrollBtnVisible ? (btnX - btnW - 8.0f) : btnX;
+		drawRoundedRect(layout.inputX, layout.inputY, 0.54f, layout.inputW, layout.inputH, 14.0f,
+		                ScreenManager::colorInput());
+		auto draftIt = channelDrafts.find(channelId);
+		bool hasDraft = draftIt != channelDrafts.end() && !draftIt->second.empty();
+		if (hasDraft) {
+			std::string display = tailTruncateRichText(draftIt->second, layout.textMaxW, 0.42f);
+			drawRichText(layout.inputX + 10.0f, layout.inputY + 7.5f, 0.55f, 0.42f, 0.42f, ScreenManager::colorText(),
+			             display);
+		} else {
+			std::string hintKey = isReplying() ? TR("common.reply_hint") : TR("common.message_hint");
+			std::string hint = getTruncatedText(hintKey, layout.textMaxW, 0.42f, 0.42f);
+			drawText(layout.inputX + 10.0f, layout.inputY + 7.5f, 0.55f, 0.42f, 0.42f, ScreenManager::colorTextMuted(),
+			         hint);
+		}
 
-	drawRoundedRect(reactBtnX, btnY, 0.54f, btnW, btnH, 8.0f, ScreenManager::colorBackgroundLight());
+		if (layout.showEmojiToggle) {
+			float cx = layout.emojiX + layout.emojiW / 2.0f;
+			float cy = layout.emojiY + layout.emojiH / 2.0f;
+			if (emojiOpen) {
+				float badge = 22.0f;
+				drawRoundedRect(cx - badge / 2.0f, cy - badge / 2.0f, 0.55f, badge, badge, badge / 2.0f,
+				                ScreenManager::colorSelection());
+			}
+			C3D_Tex *tex = UI::ImageManager::getInstance().getLocalImage("romfs:/discord-icons/reaction.png");
+			if (tex) {
+				float iconSize = emojiOpen ? 15.0f : 17.0f;
+				Tex3DS_SubTexture subtex = {(u16)tex->width, (u16)tex->height, 0.0f, 1.0f, 1.0f, 0.0f};
+				C2D_Image img = {tex, &subtex};
+				C2D_ImageTint tint;
+				C2D_PlainImageTint(&tint, emojiOpen ? ScreenManager::colorWhite() : ScreenManager::colorTextMuted(),
+				                   1.0f);
+				C2D_DrawImageAt(img, cx - iconSize / 2.0f, cy - iconSize / 2.0f, emojiOpen ? 0.56f : 0.55f, &tint,
+				                iconSize / tex->width, iconSize / tex->height);
+			}
+		}
 
-	C3D_Tex *tex = UI::ImageManager::getInstance().getLocalImage("romfs:/discord-icons/reaction.png");
-	if (tex) {
-		float iconSize = 20.0f;
-		Tex3DS_SubTexture subtex = {(u16)tex->width, (u16)tex->height, 0.0f, 1.0f, 1.0f, 0.0f};
-		C2D_Image img = {tex, &subtex};
-		C2D_ImageTint tint;
-		C2D_PlainImageTint(&tint, ScreenManager::colorText(), 1.0f);
-		C2D_DrawImageAt(img, reactBtnX + (btnW - iconSize) / 2.0f, btnY + (btnH - iconSize) / 2.0f, 0.55f, &tint,
-		                iconSize / tex->width, iconSize / tex->height);
+		if (layout.showSendBtn) {
+			drawRoundedRect(layout.sendX, layout.sendY, 0.54f, layout.sendW, layout.sendH, 14.0f,
+			                ScreenManager::colorSelection());
+			C3D_Tex *sendTex = UI::ImageManager::getInstance().getLocalImage("romfs:/discord-icons/send.png");
+			if (sendTex) {
+				float iconSize = 14.0f;
+				Tex3DS_SubTexture subtex = {(u16)sendTex->width, (u16)sendTex->height, 0.0f, 1.0f, 1.0f, 0.0f};
+				C2D_Image img = {sendTex, &subtex};
+				C2D_ImageTint tint;
+				C2D_PlainImageTint(&tint, ScreenManager::colorWhite(), 1.0f);
+				C2D_DrawImageAt(img, layout.sendX + (layout.sendW - iconSize) / 2.0f - 0.5f,
+				                layout.sendY + (layout.sendH - iconSize) / 2.0f, 0.55f, &tint,
+				                iconSize / sendTex->width, iconSize / sendTex->height);
+			}
+		}
+	} else {
+		drawRoundedRect(layout.inputX, layout.inputY, 0.54f, layout.inputW, layout.inputH, 14.0f,
+		                ScreenManager::colorBackground());
+		std::string ro = getTruncatedText(TR("message.read_only"), layout.textMaxW, 0.40f, 0.40f);
+		drawText(layout.inputX + 10.0f, layout.inputY + 8.0f, 0.55f, 0.40f, 0.40f, ScreenManager::colorTextMuted(),
+		         ro);
+	}
+}
+
+bool MessageScreen::handleComposerTouch(const touchPosition &touch, const BottomLayout &layout, bool emojiOpen,
+                                        std::unique_lock<std::recursive_mutex> &clientLock,
+                                        std::unique_lock<std::recursive_mutex> &updateLock) {
+	if (!layout.showInputBar) {
+		return false;
+	}
+	auto isTouched = [&](float x, float y, float w, float h) {
+		return touch.px >= x && touch.px <= x + w && touch.py >= y && touch.py <= y + h;
+	};
+
+	if (!emojiOpen && layout.showReplyBar) {
+		if (isTouched(layout.replyCancelX, layout.replyCancelY, layout.replyCancelW, layout.replyCancelH)) {
+			clearReply();
+			return true;
+		}
+		if (isTouched(layout.replyX, layout.replyY, layout.replyW, layout.replyH)) {
+			return true;
+		}
 	}
 
-	if (!isCallableChannel() || isCallActive()) {
+	if (layout.showSendBtn && isTouched(layout.sendX, layout.sendY, layout.sendW, layout.sendH)) {
+		auto it = channelDrafts.find(channelId);
+		if (it != channelDrafts.end()) {
+			std::string draft = it->second;
+			if (sendMessageText(draft) && emojiOpen) {
+				bottomMode = BottomScreenMode::TOPIC;
+			}
+		}
+		return true;
+	}
+
+	if (layout.showEmojiToggle && isTouched(layout.emojiX, layout.emojiY, layout.emojiW, layout.emojiH)) {
+		if (emojiOpen) {
+			bottomMode = BottomScreenMode::TOPIC;
+		} else {
+			openEmojiPicker(EmojiPicker::Mode::INPUT);
+		}
+		return true;
+	}
+
+	if (canSendCached && isTouched(layout.inputX, layout.inputY, layout.inputW, layout.inputH)) {
+		updateLock.unlock();
+		clientLock.unlock();
+		openKeyboard();
+		clientLock.lock();
+		updateLock.lock();
+		return true;
+	}
+
+	return false;
+}
+
+void MessageScreen::renderHeaderCallButton(const BottomLayout &layout) {
+	if (!layout.showCallBtn) {
 		return;
 	}
 
-	float callBtnX = reactBtnX - btnW - 8.0f;
-
-	drawRoundedRect(callBtnX, btnY, 0.54f, btnW, btnH, 8.0f, ScreenManager::colorBackgroundLight());
+	drawRoundedRect(layout.callX, layout.callY, 0.50f, layout.callSize, layout.callSize, 8.0f,
+	                ScreenManager::colorBackgroundLight());
 
 	C3D_Tex *callTex = UI::ImageManager::getInstance().getLocalImage("romfs:/discord-icons/phone-call.png");
 	if (callTex) {
-		float iconSize = 20.0f;
+		float iconSize = 16.0f;
 		Tex3DS_SubTexture subtex = {(u16)callTex->width, (u16)callTex->height, 0.0f, 1.0f, 1.0f, 0.0f};
 		C2D_Image img = {callTex, &subtex};
 		C2D_ImageTint tint;
 		C2D_PlainImageTint(&tint, ScreenManager::colorText(), 1.0f);
-		C2D_DrawImageAt(img, callBtnX + (btnW - iconSize) / 2.0f, btnY + (btnH - iconSize) / 2.0f, 0.55f, &tint,
-		                iconSize / callTex->width, iconSize / callTex->height);
+		C2D_DrawImageAt(img, layout.callX + (layout.callSize - iconSize) / 2.0f,
+		                layout.callY + (layout.callSize - iconSize) / 2.0f, 0.51f, &tint, iconSize / callTex->width,
+		                iconSize / callTex->height);
 	}
 }
 
@@ -4345,7 +4719,7 @@ std::vector<Discord::VoiceParticipant> MessageScreen::callParticipants() const {
 	return VoiceControls::getActiveParticipants(channelId);
 }
 
-void MessageScreen::renderDmProfile(float y) {
+void MessageScreen::renderDmProfile(float y, float maxBottomY) {
 	Discord::DiscordClient &client = Discord::DiscordClient::getInstance();
 	Discord::Channel channel = client.getChannel(channelId);
 	if (channel.recipients.empty()) {
@@ -4364,6 +4738,19 @@ void MessageScreen::renderDmProfile(float y) {
 	}
 	infoY += 16.0f;
 
+	Discord::UserPresence presence = client.getUserPresence(user.id);
+	C3D_Tex *statTex = UI::ImageManager::getInstance().getLocalImage(dmStatusIconPath(presence));
+	float statusTextX = 10.0f;
+	if (statTex) {
+		float sSize = 10.0f;
+		Tex3DS_SubTexture sSub = {(u16)statTex->width, (u16)statTex->height, 0.0f, 1.0f, 1.0f, 0.0f};
+		C2D_Image sImg = {statTex, &sSub};
+		C2D_DrawImageAt(sImg, 10.0f, infoY + 1.0f, 0.5f, nullptr, sSize / statTex->width, sSize / statTex->height);
+		statusTextX += sSize + 5.0f;
+	}
+	drawText(statusTextX, infoY, 0.5f, 0.38f, 0.38f, ScreenManager::colorTextMuted(), dmStatusLabel(presence.status));
+	infoY += 15.0f;
+
 	if (!profile.pronouns.empty()) {
 		drawText(10.0f, infoY, 0.5f, 0.38f, 0.38f, ScreenManager::colorTextMuted(), profile.pronouns);
 		infoY += 15.0f;
@@ -4376,7 +4763,7 @@ void MessageScreen::renderDmProfile(float y) {
 		float contentHeight = UI::MarkdownRenderer::heightOf(*bioLayout, -1) + 8.0f;
 
 		float bioStartY = infoY;
-		float viewHeight = BOTTOM_SCREEN_HEIGHT - bioStartY - 43.0f;
+		float viewHeight = std::max(0.0f, maxBottomY - bioStartY);
 		float maxScroll = std::max(0.0f, contentHeight - viewHeight);
 		bottomScrollY = std::clamp(bottomScrollY, 0.0f, maxScroll);
 		UI::drawScrollbar(maxScroll, bottomScrollY, bioStartY, viewHeight);
@@ -4389,13 +4776,14 @@ void MessageScreen::renderDmProfile(float y) {
 	time_t created = MessageUtils::snowflakeToTimestamp(user.id);
 	if (created > 0) {
 		std::string since = MessageUtils::getLocalDateString(MessageUtils::getISOTimestamp(created));
-		drawText(10.0f, infoY, 0.5f, 0.35f, 0.35f, ScreenManager::colorTextMuted(),
+		drawText(10.0f, infoY, 0.4f, 0.35f, 0.35f, ScreenManager::colorTextMuted(),
 		         Core::I18n::format(TR("profile.member_since"), since));
 	}
 }
 
-void MessageScreen::renderCallParticipants(float y, const std::vector<Discord::VoiceParticipant> &participants) {
-	VoiceControls::drawParticipantList(y, participants);
+void MessageScreen::renderCallParticipants(float y, const std::vector<Discord::VoiceParticipant> &participants,
+                                           int maxRows) {
+	VoiceControls::drawParticipantList(y, participants, maxRows);
 }
 
 bool MessageScreen::isCallableChannel() const {
@@ -4448,18 +4836,29 @@ std::unordered_set<std::string> MessageScreen::getVisibleTwemojis() {
 		const auto &msg = messages[i];
 
 		for (size_t cursor = 0; cursor < msg.content.length();) {
-			size_t nextC = cursor;
-			uint32_t cp = Utils::Utf8::decodeNext(msg.content, nextC);
-			if (Utils::Utf8::isEmoji(cp)) {
+			if (Utils::Utf8::isEmojiStart(msg.content, cursor)) {
 				visible.insert(Utils::Utf8::utf8ToHex(Utils::Utf8::getEmojiSequence(msg.content, cursor)));
 			} else {
-				cursor = nextC;
+				Utils::Utf8::decodeNext(msg.content, cursor);
 			}
 		}
 
 		for (const auto &r : msg.reactions) {
 			if (r.emoji.id.empty()) {
 				visible.insert(Utils::Utf8::utf8ToHex(r.emoji.name));
+			}
+		}
+	}
+
+	// Keep draft Twemojis loaded while switching emoji picker categories.
+	auto draftIt = channelDrafts.find(channelId);
+	if (draftIt != channelDrafts.end()) {
+		const std::string &draft = draftIt->second;
+		for (size_t cursor = 0; cursor < draft.length();) {
+			if (Utils::Utf8::isEmojiStart(draft, cursor)) {
+				visible.insert(Utils::Utf8::utf8ToHex(Utils::Utf8::getEmojiSequence(draft, cursor)));
+			} else {
+				Utils::Utf8::decodeNext(draft, cursor);
 			}
 		}
 	}

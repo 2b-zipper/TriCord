@@ -1,3 +1,4 @@
+#include "core/i18n.h"
 #include "ui/emoji_picker.h"
 #include "ui/emoji_manager.h"
 #include "ui/image_manager.h"
@@ -12,6 +13,8 @@ namespace UI {
 const float EmojiPicker::CELL_SIZE = 28.0f;
 const float EmojiPicker::EMOJI_SIZE = 22.0f;
 const float EmojiPicker::HEADER_H = 35.0f;
+const float EmojiPicker::INPUT_FOOTER_H = 42.0f;
+const float EmojiPicker::REACTION_FOOTER_H = 22.0f;
 
 EmojiPicker::EmojiPicker() { reset(); }
 EmojiPicker::~EmojiPicker() {}
@@ -24,8 +27,29 @@ void EmojiPicker::reset() {
 	closed = false;
 	isDragging = false;
 	touchVelocityY = 0.0f;
+	dragDistance = 0.0f;
 	pendingTapIndex = -1;
 	keyRepeatTimer = 0;
+}
+
+void EmojiPicker::setMode(Mode newMode) {
+	mode = newMode;
+	pendingTapIndex = -1;
+	isDragging = false;
+	touchVelocityY = 0.0f;
+	dragDistance = 0.0f;
+
+	auto &emojiMgr = EmojiManager::getInstance();
+	const auto &categories = emojiMgr.getCategories();
+	if (!categories.empty()) {
+		const auto &currentCat = categories[currentCategoryIndex];
+		const float VISIBLE_H = visibleHeight();
+		int rowsCount = (currentCat.emojiIndices.size() + emojisPerRow - 1) / emojisPerRow;
+		float totalH = rowsCount * CELL_SIZE;
+		float maxScroll = std::max(0.0f, totalH - VISIBLE_H);
+		targetEmojiScrollY = std::clamp(targetEmojiScrollY, 0.0f, maxScroll);
+		emojiScrollY = std::clamp(emojiScrollY, 0.0f, maxScroll);
+	}
 }
 
 void EmojiPicker::handleCategoryChange(int delta) {
@@ -48,7 +72,9 @@ void EmojiPicker::update(u32 kDown, u32 kHeld, u32 kUp, circlePosition circle) {
 	}
 
 	const auto &currentCat = categories[currentCategoryIndex];
-	const float VISIBLE_H = 240.0f - HEADER_H;
+	const float footerH = footerHeight();
+	const float gridBottom = 240.0f - footerH;
+	const float VISIBLE_H = gridBottom - HEADER_H;
 	int rowsCount = (currentCat.emojiIndices.size() + emojisPerRow - 1) / emojisPerRow;
 	float totalH = rowsCount * CELL_SIZE;
 
@@ -65,25 +91,31 @@ void EmojiPicker::update(u32 kDown, u32 kHeld, u32 kUp, circlePosition circle) {
 				emojiScrollY = 0.0f;
 				pendingTapIndex = -1;
 			}
+		} else if (touch.py >= gridBottom) {
+			// Footer area is owned by MessageScreen in INPUT mode and non-interactive in REACTION mode.
 		} else {
 			isDragging = true;
+			lastTouchX = touch.px;
 			lastTouchY = touch.py;
 			touchStartX = touch.px;
 			touchStartY = touch.py;
+			dragDistance = 0.0f;
 			touchVelocityY = 0.0f;
 		}
 	} else if (kHeld & KEY_TOUCH) {
 		if (isDragging) {
 			float deltaY = touch.py - lastTouchY;
+			dragDistance += std::fabs(touch.px - lastTouchX) + std::fabs(deltaY);
 			targetEmojiScrollY -= deltaY;
 			touchVelocityY = deltaY;
+			lastTouchX = touch.px;
 			lastTouchY = touch.py;
 		}
 	} else if (kUp & KEY_TOUCH) {
 		if (isDragging) {
 			isDragging = false;
-			float totalDrag = std::abs(touchStartY - lastTouchY);
-			if (totalDrag < 30.0f) {
+			float maxTapDrag = (mode == Mode::INPUT) ? 14.0f : 20.0f;
+			if (dragDistance < maxTapDrag) {
 				touchVelocityY = 0.0f;
 				float gridW = emojisPerRow * CELL_SIZE;
 				float xOffset = (320.0f - gridW) / 2.0f;
@@ -92,7 +124,13 @@ void EmojiPicker::update(u32 kDown, u32 kHeld, u32 kUp, circlePosition circle) {
 				if (col >= 0 && col < emojisPerRow && row >= 0) {
 					int idx = row * emojisPerRow + col;
 					if (idx >= 0 && idx < (int)currentCat.emojiIndices.size()) {
-						if (idx == pendingTapIndex) {
+						if (mode == Mode::INPUT) {
+							emojiIndex = idx;
+							if (onEmojiSelected) {
+								const auto &allCodepoints = emojiMgr.getCodepoints();
+								onEmojiSelected(Utils::Utf8::hexToUtf8(allCodepoints[currentCat.emojiIndices[idx]]));
+							}
+						} else if (idx == pendingTapIndex) {
 							if (onEmojiSelected) {
 								const auto &allCodepoints = emojiMgr.getCodepoints();
 								onEmojiSelected(Utils::Utf8::hexToUtf8(allCodepoints[currentCat.emojiIndices[idx]]));
@@ -132,6 +170,16 @@ void EmojiPicker::update(u32 kDown, u32 kHeld, u32 kUp, circlePosition circle) {
 			onClosed();
 		}
 		return;
+	}
+
+	if (mode == Mode::INPUT) {
+		if ((kDown & KEY_Y) && onBackspace) {
+			onBackspace();
+		}
+		if ((kDown & KEY_X) && onSend) {
+			onSend();
+			return;
+		}
 	}
 
 	bool up = false, down = false, left = false, right = false;
@@ -214,7 +262,10 @@ void EmojiPicker::update(u32 kDown, u32 kHeld, u32 kUp, circlePosition circle) {
 		targetEmojiScrollY = 0;
 		touchVelocityY = 0.0f;
 	}
-	if (totalH > VISIBLE_H && targetEmojiScrollY > totalH - VISIBLE_H) {
+	if (totalH <= VISIBLE_H) {
+		targetEmojiScrollY = 0;
+		touchVelocityY = 0.0f;
+	} else if (targetEmojiScrollY > totalH - VISIBLE_H) {
 		targetEmojiScrollY = totalH - VISIBLE_H;
 		touchVelocityY = 0.0f;
 	}
@@ -227,7 +278,7 @@ void EmojiPicker::update(u32 kDown, u32 kHeld, u32 kUp, circlePosition circle) {
 
 void EmojiPicker::ensureSelectionVisible() {
 	int row = emojiIndex / emojisPerRow;
-	const float VISIBLE_H = 240.0f - HEADER_H;
+	const float VISIBLE_H = visibleHeight();
 	float yStart = row * CELL_SIZE;
 	float yEnd = yStart + CELL_SIZE;
 
@@ -246,6 +297,10 @@ void EmojiPicker::render(C3D_RenderTarget *target, const Discord::Message *activ
 	if (categories.empty()) {
 		return;
 	}
+
+	const float footerH = footerHeight();
+	const float gridBottom = 240.0f - footerH;
+	const float VISIBLE_H = gridBottom - HEADER_H;
 
 	drawRoundedRect(0, 0, 0.45f, 320, HEADER_H, 0.0f, ScreenManager::colorBackgroundLight());
 
@@ -275,7 +330,6 @@ void EmojiPicker::render(C3D_RenderTarget *target, const Discord::Message *activ
 	}
 
 	const auto &currentCat = categories[currentCategoryIndex];
-	const float VISIBLE_H = 240.0f - HEADER_H;
 	float gridW = emojisPerRow * CELL_SIZE;
 	float xOffset = (320.0f - gridW) / 2.0f;
 
@@ -285,7 +339,7 @@ void EmojiPicker::render(C3D_RenderTarget *target, const Discord::Message *activ
 	size_t endIndex = std::min(currentCat.emojiIndices.size(), (size_t)maxRow * emojisPerRow);
 
 	std::unordered_set<std::string> activeMsgReactedHexes;
-	if (activeMsg) {
+	if (mode == Mode::REACTION && activeMsg) {
 		for (const auto &r : activeMsg->reactions) {
 			if (r.me) {
 				if (r.emoji.hex.empty()) {
@@ -303,7 +357,7 @@ void EmojiPicker::render(C3D_RenderTarget *target, const Discord::Message *activ
 		float x = xOffset + (float)col * CELL_SIZE;
 		float y = HEADER_H + (float)row * CELL_SIZE - emojiScrollY;
 
-		if (y + CELL_SIZE < HEADER_H || y > 240) {
+		if (y + CELL_SIZE < HEADER_H || y > gridBottom) {
 			continue;
 		}
 
@@ -343,6 +397,22 @@ void EmojiPicker::render(C3D_RenderTarget *target, const Discord::Message *activ
 		float barH = std::max(10.0f, (VISIBLE_H / totalH) * VISIBLE_H);
 		float barY = HEADER_H + (emojiScrollY / (totalH - VISIBLE_H)) * (VISIBLE_H - barH);
 		drawRoundedRect(316, barY, 0.49f, 3, barH, 1.5f, C2D_Color32(150, 150, 150, 120));
+	}
+
+	C2D_DrawRectSolid(0, gridBottom, 0.45f, 320.0f, footerH, ScreenManager::colorBackgroundDark());
+	C2D_DrawRectSolid(0, gridBottom, 0.46f, 320.0f, 1.0f, ScreenManager::colorSeparator());
+
+	if (mode == Mode::REACTION) {
+		std::string leftLabel = TR("message.menu.react");
+		if (activeMsg) {
+			const std::string &authorName =
+			    activeMsg->author.global_name.empty() ? activeMsg->author.username : activeMsg->author.global_name;
+			if (!authorName.empty()) {
+				leftLabel = TR("message.hint.react") + ": " + authorName;
+			}
+		}
+		drawRichText(10.0f, 223.0f, 0.48f, 0.38f, 0.38f, ScreenManager::colorTextMuted(),
+		             getTruncatedRichText(leftLabel, 300.0f, 0.38f, 0.38f));
 	}
 }
 
