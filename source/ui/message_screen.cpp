@@ -725,6 +725,11 @@ void MessageScreen::update() {
 		hidTouchRead(&touch);
 
 		if (kDown & KEY_TOUCH) {
+			if (isMenuOpen) {
+				isMenuOpen = false;
+				menuDeleteConfirm = false;
+				return;
+			}
 			isDraggingBottom = false;
 			BottomLayout layout = computeBottomLayout(false);
 			if (layout.showVoiceControls && VoiceControls::handleTouch(touch, layout.voiceX, layout.voiceY)) {
@@ -861,28 +866,68 @@ void MessageScreen::update() {
 	}
 
 	if (isMenuOpen) {
-		if (kDown & KEY_DOWN) {
-			if (menuIndex < (int)menuOptions.size() - 1) {
-				menuIndex++;
+		int itemCount = (int)menuOptions.size();
+		circlePosition menuCircle;
+		hidCircleRead(&menuCircle);
+		bool downHeld = (kHeld & KEY_DOWN) || menuCircle.dy < -35;
+		bool upHeld = (kHeld & KEY_UP) || menuCircle.dy > 35;
+
+		if (kDown & (KEY_DOWN | KEY_UP)) {
+			menuRepeatTimer = 22;
+		} else if (!downHeld && !upHeld) {
+			menuRepeatTimer = 0;
+		}
+
+		int prevIndex = menuIndex;
+		if (itemCount > 0) {
+			if (kDown & KEY_DOWN) {
+				menuIndex = (menuIndex + 1) % itemCount;
+			} else if (kDown & KEY_UP) {
+				menuIndex = (menuIndex + itemCount - 1) % itemCount;
+			} else if (downHeld && (--menuRepeatTimer <= 0)) {
+				if (menuIndex < itemCount - 1) {
+					menuIndex++;
+				}
+				menuRepeatTimer = 6;
+			} else if (upHeld && (--menuRepeatTimer <= 0)) {
+				if (menuIndex > 0) {
+					menuIndex--;
+				}
+				menuRepeatTimer = 6;
 			}
 		}
-		if (kDown & KEY_UP) {
-			if (menuIndex > 0) {
-				menuIndex--;
-			}
+		if (menuIndex != prevIndex) {
+			menuDeleteConfirm = false;
+		}
+
+		if (kDown & KEY_X) {
+			isMenuOpen = false;
+			menuDeleteConfirm = false;
+			return;
 		}
 
 		if (kDown & KEY_B) {
-			isMenuOpen = false;
+			if (menuDeleteConfirm) {
+				menuDeleteConfirm = false;
+			} else {
+				isMenuOpen = false;
+			}
+			return;
 		}
 
 		if (kDown & KEY_A) {
 			if (menuIndex < 0 || menuIndex >= (int)menuActions.size()) {
 				isMenuOpen = false;
+				menuDeleteConfirm = false;
 				return;
 			}
 
 			std::string action = menuActions[menuIndex];
+			if (action == "Delete" && !menuDeleteConfirm) {
+				menuDeleteConfirm = true;
+				return;
+			}
+			menuDeleteConfirm = false;
 			isMenuOpen = false;
 
 			if (action == "ToggleSpoiler") {
@@ -919,6 +964,7 @@ void MessageScreen::update() {
 								break;
 							}
 						}
+						rebuildLayoutCache();
 					}
 				}
 			} else if (action == "Delete") {
@@ -3704,6 +3750,8 @@ void MessageScreen::showMessageOptions() {
 		return;
 	}
 
+	ensureSelectionVisible();
+
 	Discord::DiscordClient &client = Discord::DiscordClient::getInstance();
 	bool isMine = (msg.author.id == client.getCurrentUser().id);
 
@@ -3724,27 +3772,21 @@ void MessageScreen::showMessageOptions() {
 	for (const auto &attach : msg.attachments) {
 		hasSpoiler = hasSpoiler || attach.spoiler;
 	}
-	if (hasSpoiler) {
-		addOption("ToggleSpoiler",
-		          revealedSpoilers.count(msg.id) ? "message.menu.hide_spoiler" : "message.menu.reveal_spoiler");
-	}
 
-	if (msg.isEphemeral()) {
-		addOption("Dismiss", "message.menu.dismiss");
-	} else {
-		addOption("React", "message.menu.react");
-
+	if (!msg.isEphemeral()) {
+		// Place Reply first because pressing A on a message already opens reactions.
 		if (canSend) {
 			addOption("Reply", "message.menu.reply");
 		}
-
+		addOption("React", "message.menu.react");
 		if (isMine && canSend) {
 			addOption("Edit", "message.menu.edit");
 		}
+	}
 
-		if (isMine || client.canManageMessages(channelId)) {
-			addOption("Delete", "message.menu.delete");
-		}
+	if (hasSpoiler) {
+		addOption("ToggleSpoiler",
+		          revealedSpoilers.count(msg.id) ? "message.menu.hide_spoiler" : "message.menu.reveal_spoiler");
 	}
 
 	bool hasFailed = false;
@@ -3784,8 +3826,16 @@ void MessageScreen::showMessageOptions() {
 		addOption("Retry", "message.menu.retry");
 	}
 
+	if (msg.isEphemeral()) {
+		addOption("Dismiss", "message.menu.dismiss");
+	} else if (isMine || client.canManageMessages(channelId)) {
+		addOption("Delete", "message.menu.delete");
+	}
+
 	addOption("Cancel", "message.menu.cancel");
 
+	menuDeleteConfirm = false;
+	menuRepeatTimer = 0;
 	isMenuOpen = true;
 	menuIndex = 0;
 }
@@ -4261,32 +4311,87 @@ void MessageScreen::ensureSelectionVisible() {
 }
 
 void MessageScreen::renderMenu() {
-	if (!isMenuOpen) {
+	if (!isMenuOpen || menuOptions.empty()) {
 		return;
 	}
 
 	drawOverlay(0.98f);
 
-	float menuW = 200.0f;
-	float menuH = menuOptions.size() * 25.0f + 9.0f;
+	constexpr float ITEM_H = 26.0f;
+	constexpr float PAD_V = 6.0f;
+	constexpr float PAD_L = 12.0f;
+	constexpr float PAD_R = 14.0f;
+	constexpr float SEP_H = 1.0f;
+	constexpr float RADIUS = 10.0f;
+
+	u32 bg = ScreenManager::colorBackground();
+	u32 bgd = ScreenManager::colorBackgroundDark();
+	u32 sep = (ScreenManager::colorSeparator() & 0x00FFFFFFu) | (55u << 24);
+	u32 selCol = ScreenManager::colorSelection();
+	u32 errCol = ScreenManager::colorError();
+	u32 txtCol = ScreenManager::colorText();
+	u32 dimCol = ScreenManager::colorTextMuted();
+	u32 whiteCol = ScreenManager::colorWhite();
+
+	const std::string deleteConfirmLabel = TR("message.menu.delete_confirm");
+	float menuW = 190.0f;
+	for (size_t i = 0; i < menuOptions.size(); i++) {
+		const std::string &label =
+		    (menuActions[i] == "Delete" && menuDeleteConfirm) ? deleteConfirmLabel : menuOptions[i];
+		float need = PAD_L + measureRichText(label, 0.48f, 0.48f) + PAD_R;
+		if (need > menuW) {
+			menuW = need;
+		}
+	}
+	menuW = std::min(menuW, 260.0f);
+
+	auto needsSepBefore = [&](size_t i) {
+		if (i == 0) {
+			return false;
+		}
+		const std::string &a = menuActions[i];
+		return a == "Delete" || a == "Dismiss" || a == "Cancel";
+	};
+
+	float menuH = PAD_V * 2.0f;
+	for (size_t i = 0; i < menuOptions.size(); i++) {
+		if (needsSepBefore(i)) {
+			menuH += SEP_H;
+		}
+		menuH += ITEM_H;
+	}
+
 	float menuX = (400.0f - menuW) / 2.0f;
 	float menuY = (240.0f - menuH) / 2.0f;
 
-	drawPopupBackground(menuX, menuY, menuW, menuH, 0.99f);
+	drawRoundedRect(menuX - 1.0f, menuY - 1.0f, 0.989f, menuW + 2.0f, menuH + 2.0f, RADIUS + 1.0f, bgd);
+	drawRoundedRect(menuX, menuY, 0.99f, menuW, menuH, RADIUS, bg);
+
+	float curY = menuY + PAD_V;
 
 	for (size_t i = 0; i < menuOptions.size(); i++) {
-		float itemY = menuY + 6.0f + i * 25.0f;
-		u32 color = ScreenManager::colorText();
-
-		bool isSelected = (i == (size_t)menuIndex);
-		drawPopupMenuItem(menuX + 5.0f, itemY, menuW - 10.0f, 22.0f, 0.995f, isSelected,
-		                  ScreenManager::colorSelection());
-
-		if (isSelected) {
-			color = ScreenManager::colorWhite();
+		if (needsSepBefore(i)) {
+			C2D_DrawRectSolid(menuX + 10.0f, curY, 0.992f, menuW - 20.0f, SEP_H, sep);
+			curY += SEP_H;
 		}
 
-		drawCenteredRichText(itemY + 4.0f, 0.996f, 0.5f, 0.5f, color, menuOptions[i], 400.0f);
+		const std::string &action = menuActions[i];
+		bool isDestructive = (action == "Delete" || action == "Dismiss");
+		bool isCancel = (action == "Cancel");
+		bool isSelected = (i == (size_t)menuIndex);
+
+		if (isSelected) {
+			drawRoundedRect(menuX + 5.0f, curY + 1.0f, 0.993f, menuW - 10.0f, ITEM_H - 2.0f, 6.0f,
+			                isDestructive ? errCol : selCol);
+		}
+
+		const std::string &rawLabel =
+		    (action == "Delete" && menuDeleteConfirm) ? deleteConfirmLabel : menuOptions[i];
+		std::string label = getTruncatedRichText(rawLabel, menuW - PAD_L - PAD_R, 0.48f, 0.48f);
+		u32 textCol = isSelected ? whiteCol : (isDestructive ? errCol : (isCancel ? dimCol : txtCol));
+		drawRichText(menuX + PAD_L, curY + (ITEM_H - 13.0f) / 2.0f, 0.995f, 0.48f, 0.48f, textCol, label);
+
+		curY += ITEM_H;
 	}
 }
 

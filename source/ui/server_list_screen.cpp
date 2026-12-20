@@ -1160,10 +1160,17 @@ void ServerListScreen::update() {
 			muteMenuRepeatTimer = 6;
 		}
 
-		if ((menuMove & KEY_DOWN) && muteMenuIndex < (int)muteMenuOptions.size() - 1) {
-			muteMenuIndex++;
-		} else if ((menuMove & KEY_UP) && muteMenuIndex > 0) {
-			muteMenuIndex--;
+		int menuCount = (int)muteMenuOptions.size();
+		if (menuCount > 0) {
+			if (kDown & KEY_DOWN) {
+				muteMenuIndex = (muteMenuIndex + 1) % menuCount;
+			} else if (kDown & KEY_UP) {
+				muteMenuIndex = (muteMenuIndex + menuCount - 1) % menuCount;
+			} else if ((menuMove & KEY_DOWN) && muteMenuIndex < menuCount - 1) {
+				muteMenuIndex++;
+			} else if ((menuMove & KEY_UP) && muteMenuIndex > 0) {
+				muteMenuIndex--;
+			}
 		}
 
 		if (kDown & KEY_X) {

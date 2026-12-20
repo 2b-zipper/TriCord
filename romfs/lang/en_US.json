@@ -205,6 +205,7 @@
     "message.loading_sticker": "Loading Sticker...",
     "message.menu.cancel": "Cancel",
     "message.menu.delete": "Delete",
+    "message.menu.delete_confirm": "Confirm Delete",
     "message.menu.dismiss": "Dismiss Message",
     "message.menu.edit": "Edit",
     "message.menu.hide_spoiler": "Hide Spoiler",

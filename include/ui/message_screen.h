@@ -173,6 +173,8 @@ class MessageScreen : public Screen {
 	std::string lastMarkedMessageId;
 	std::vector<std::string> menuOptions;
 	std::vector<std::string> menuActions;
+	bool menuDeleteConfirm = false;
+	int menuRepeatTimer = 0;
 	std::set<std::string> pendingMemberFetches;
 	std::vector<std::string> queuedMemberFetches;
 	void flushMemberFetches();

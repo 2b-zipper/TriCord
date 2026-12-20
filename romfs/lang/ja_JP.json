@@ -205,6 +205,7 @@
     "message.loading_sticker": "スタンプ読み込み中...",
     "message.menu.cancel": "キャンセル",
     "message.menu.delete": "削除",
+    "message.menu.delete_confirm": "もう一度押して削除",
     "message.menu.dismiss": "Dismiss Message",
     "message.menu.edit": "編集",
     "message.menu.hide_spoiler": "スポイラーを隠す",

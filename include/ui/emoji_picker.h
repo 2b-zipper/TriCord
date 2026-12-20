@@ -37,7 +37,7 @@ class EmojiPicker {
   private:
 	void handleCategoryChange(int delta);
 	void ensureSelectionVisible();
-	float footerHeight() const { return mode == Mode::INPUT ? INPUT_FOOTER_H : REACTION_FOOTER_H; }
+	float footerHeight() const { return mode == Mode::INPUT ? INPUT_FOOTER_H : 0.0f; }
 	float visibleHeight() const { return 240.0f - HEADER_H - footerHeight(); }
 
 	Mode mode = Mode::REACTION;
@@ -70,7 +70,6 @@ class EmojiPicker {
 	static const float EMOJI_SIZE;
 	static const float HEADER_H;
 	static const float INPUT_FOOTER_H;
-	static const float REACTION_FOOTER_H;
 };
 
 } // namespace UI

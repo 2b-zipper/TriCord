@@ -14,7 +14,6 @@ const float EmojiPicker::CELL_SIZE = 28.0f;
 const float EmojiPicker::EMOJI_SIZE = 22.0f;
 const float EmojiPicker::HEADER_H = 35.0f;
 const float EmojiPicker::INPUT_FOOTER_H = 42.0f;
-const float EmojiPicker::REACTION_FOOTER_H = 22.0f;
 
 EmojiPicker::EmojiPicker() { reset(); }
 EmojiPicker::~EmojiPicker() {}
@@ -399,20 +398,9 @@ void EmojiPicker::render(C3D_RenderTarget *target, const Discord::Message *activ
 		drawRoundedRect(316, barY, 0.49f, 3, barH, 1.5f, C2D_Color32(150, 150, 150, 120));
 	}
 
-	C2D_DrawRectSolid(0, gridBottom, 0.45f, 320.0f, footerH, ScreenManager::colorBackgroundDark());
-	C2D_DrawRectSolid(0, gridBottom, 0.46f, 320.0f, 1.0f, ScreenManager::colorSeparator());
-
-	if (mode == Mode::REACTION) {
-		std::string leftLabel = TR("message.menu.react");
-		if (activeMsg) {
-			const std::string &authorName =
-			    activeMsg->author.global_name.empty() ? activeMsg->author.username : activeMsg->author.global_name;
-			if (!authorName.empty()) {
-				leftLabel = TR("message.hint.react") + ": " + authorName;
-			}
-		}
-		drawRichText(10.0f, 223.0f, 0.48f, 0.38f, 0.38f, ScreenManager::colorTextMuted(),
-		             getTruncatedRichText(leftLabel, 300.0f, 0.38f, 0.38f));
+	if (footerH > 0.0f) {
+		C2D_DrawRectSolid(0, gridBottom, 0.45f, 320.0f, footerH, ScreenManager::colorBackgroundDark());
+		C2D_DrawRectSolid(0, gridBottom, 0.46f, 320.0f, 1.0f, ScreenManager::colorSeparator());
 	}
 }
 
