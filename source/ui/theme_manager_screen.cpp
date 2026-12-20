@@ -352,7 +352,7 @@ void ThemeManagerScreen::renderBottom(C3D_RenderTarget *target) {
 		currentY += 18.0f;
 	}
 
-	float infoY = std::max(currentY + 10.0f, 135.0f);
+	float infoY = std::max(currentY + 10.0f, 178.0f);
 
 	drawText(10.0f, infoY, 0.6f, 0.45f, 0.45f, theme.accent, "Tip:");
 	drawText(10.0f, infoY + 15.0f, 0.6f, 0.45f, 0.45f, theme.text_muted, TR("theme.tip.desc"));

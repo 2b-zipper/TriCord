@@ -188,7 +188,7 @@ void AboutScreen::renderBottom(C3D_RenderTarget *target) {
 	              "own risk. The use of this application is entirely the user's "
 	              "own responsibility. The developers assume no responsibility "
 	              "for any damages, data loss, or violations of Discord's ToS.");
-	y += 30.0f;
+	y += 8.0f;
 
 	maxScroll = std::max(0.0f, (y + scrollOffset) - (BOTTOM_SCREEN_HEIGHT - 12.0f));
 

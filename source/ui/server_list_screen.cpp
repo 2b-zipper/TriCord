@@ -2267,14 +2267,12 @@ void ServerListScreen::renderBottom(C3D_RenderTarget *target) {
 				}
 
 				auto lines = MessageUtils::wrapText(desc, 300.0f, 0.4f);
-				int lineCount = 0;
 				for (const auto &line : lines) {
-					if (lineCount >= 10) {
+					if (overviewY + 13.0f > BOTTOM_SCREEN_HEIGHT - 10.0f) {
 						break;
 					}
 					drawRichText(10.0f, overviewY, 0.5f, 0.4f, 0.4f, ScreenManager::colorText(), line);
 					overviewY += 13.0f;
-					lineCount++;
 				}
 				infoDrawn = true;
 			}
