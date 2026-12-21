@@ -278,6 +278,7 @@ void ScreenManager::setScreen(ScreenType type) {
 
 	if (type == ScreenType::LOGIN || type == ScreenType::ADD_ACCOUNT || type == ScreenType::DISCLAIMER) {
 		hamburgerMenu.reset();
+		inAppNotification.clear();
 	}
 
 	switch (type) {
@@ -314,6 +315,7 @@ void ScreenManager::setScreen(ScreenType type) {
 			}
 		}
 	found:
+		inAppNotification.dismissForChannel(channelId);
 		currentScreen = std::make_unique<MessageScreen>(channelId, channelName);
 		break;
 	}
@@ -406,6 +408,7 @@ void ScreenManager::update() {
 
 	bool callWasVisible = incomingCall.isVisible();
 	incomingCall.update();
+	inAppNotification.update();
 
 	bool shouldBlockScreen = !hamburgerMenu.isClosed() || callWasVisible || incomingCall.isVisible();
 
@@ -420,9 +423,13 @@ void ScreenManager::update() {
 	}
 
 	if (!isMenuHidden() && !callWasVisible) {
+		bool notifHandled = !shouldBlockScreen && inAppNotification.handleTouch(kDown);
+		if (notifHandled) {
+			shouldBlockScreen = true;
+		}
 		touchPosition touch;
 		hidTouchRead(&touch);
-		if (kDown & KEY_TOUCH) {
+		if (!notifHandled && (kDown & KEY_TOUCH)) {
 			if (touch.px < 40 && touch.py < 40) {
 				if (shouldShowBackArrow()) {
 					UI::SettingsScreen *ss = (UI::SettingsScreen *)currentScreen.get();
@@ -432,7 +439,7 @@ void ScreenManager::update() {
 				}
 				shouldBlockScreen = true;
 			}
-		} else if (kDown & KEY_SELECT) {
+		} else if (!notifHandled && (kDown & KEY_SELECT)) {
 			hamburgerMenu.toggle();
 			shouldBlockScreen = !hamburgerMenu.isClosed();
 		}
@@ -465,8 +472,8 @@ void ScreenManager::update() {
 
 bool ScreenManager::shouldRender() {
 	bool requested = Utils::consumeRedrawRequest();
-	bool animating = (currentScreen && currentScreen->isAnimating()) || hamburgerMenu.isAnimating() || toastTimer > 0 ||
-	                 debugOverlayEnabled || statsOverlayEnabled;
+	bool animating = (currentScreen && currentScreen->isAnimating()) || hamburgerMenu.isAnimating() ||
+	                 inAppNotification.isAnimating() || toastTimer > 0 || debugOverlayEnabled || statsOverlayEnabled;
 	// The update that ends an animation leaves its final frame still to draw.
 	bool render = requested || inputActive || animating || wasAnimating || ++framesSinceRender >= IDLE_REDRAW_FRAMES;
 	wasAnimating = animating;
@@ -497,6 +504,8 @@ void ScreenManager::render() {
 		hamburgerMenu.render();
 	}
 
+	inAppNotification.renderTop();
+
 	if (debugOverlayEnabled) {
 		renderDebugOverlay();
 	}
@@ -518,6 +527,10 @@ void ScreenManager::render() {
 
 	if (toastTimer > 0) {
 		drawToast();
+	}
+
+	if (!isMenuHidden() && hamburgerMenu.isClosed() && !incomingCall.isVisible()) {
+		inAppNotification.renderBottom();
 	}
 
 	incomingCall.render();
@@ -708,6 +721,8 @@ void ScreenManager::showToast(const std::string &message) {
 	toastMessage = message;
 	toastTimer = 120;
 }
+
+void ScreenManager::showInAppNotification(const InAppNotificationItem &item) { inAppNotification.enqueue(item); }
 
 bool ScreenManager::isMenuHidden() const {
 	auto &client = Discord::DiscordClient::getInstance();

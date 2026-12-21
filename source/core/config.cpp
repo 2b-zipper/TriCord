@@ -23,8 +23,8 @@
 
 Config::Config()
     : currentAccountIndex(-1), timezoneOffset(0), language("en_US"), themeType(0), typingIndicatorEnabled(true),
-      notificationSound(true), fileLoggingEnabled(false), disclaimerAccepted(false), showAvatars(true),
-      showServerIcons(true), showHiddenChannels(false), micVolume(100), customThemeEnabled(false),
+      notificationSound(true), inAppNotifications(true), fileLoggingEnabled(false), disclaimerAccepted(false),
+      showAvatars(true), showServerIcons(true), showHiddenChannels(false), micVolume(100), customThemeEnabled(false),
       selectedThemeName("") {
 	customTheme = getDarkPreset();
 	customTheme.name = "Custom Theme";
@@ -221,6 +221,9 @@ void Config::loadSettings() {
 			if (doc.HasMember("notification_sound") && doc["notification_sound"].IsBool()) {
 				notificationSound = doc["notification_sound"].GetBool();
 			}
+			if (doc.HasMember("in_app_notifications") && doc["in_app_notifications"].IsBool()) {
+				inAppNotifications = doc["in_app_notifications"].GetBool();
+			}
 			if (doc.HasMember("file_logging") && doc["file_logging"].IsBool()) {
 				fileLoggingEnabled = doc["file_logging"].GetBool();
 			}
@@ -281,6 +284,8 @@ void Config::saveSettings() {
 	writer.Bool(typingIndicatorEnabled);
 	writer.Key("notification_sound");
 	writer.Bool(notificationSound);
+	writer.Key("in_app_notifications");
+	writer.Bool(inAppNotifications);
 	writer.Key("file_logging");
 	writer.Bool(fileLoggingEnabled);
 	writer.Key("disclaimer_accepted");
@@ -359,6 +364,11 @@ void Config::setTypingIndicatorEnabled(bool enabled) {
 
 void Config::setNotificationSoundEnabled(bool enabled) {
 	notificationSound = enabled;
+	saveSettings();
+}
+
+void Config::setInAppNotificationsEnabled(bool enabled) {
+	inAppNotifications = enabled;
 	saveSettings();
 }
 

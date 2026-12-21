@@ -276,6 +276,19 @@ void SettingsScreen::onEnter() {
 	notificationSound.onUpdate = [](int val) { Config::getInstance().setNotificationSoundEnabled(val == 1); };
 	allItems.push_back(notificationSound);
 
+	SettingItem inAppNotifications;
+	inAppNotifications.label = TR("settings.in_app_notifications");
+	inAppNotifications.description = TR("settings.desc.in_app_notifications");
+	inAppNotifications.type = SettingItemType::TOGGLE;
+	inAppNotifications.value = Config::getInstance().isInAppNotificationsEnabled() ? 1 : 0;
+	inAppNotifications.min = 0;
+	inAppNotifications.max = 1;
+	inAppNotifications.valueFormatter = [](int val) {
+		return (val == 1) ? TR("common.enabled") : TR("common.disabled");
+	};
+	inAppNotifications.onUpdate = [](int val) { Config::getInstance().setInAppNotificationsEnabled(val == 1); };
+	allItems.push_back(inAppNotifications);
+
 	// DEVELOPER
 	SettingItem devSection;
 	devSection.label = "Developer Options";

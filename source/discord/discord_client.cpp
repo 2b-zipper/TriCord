@@ -5,6 +5,7 @@
 #include "log.h"
 #include "network/http_client.h"
 #include "network/network_manager.h"
+#include "ui/screen_manager.h"
 #include "utils/gif_decoder.h"
 #include "utils/image_utils.h"
 #include "utils/json_utils.h"
@@ -47,6 +48,41 @@ constexpr size_t MAX_EPHEMERAL_PER_CHANNEL = 20;
 bool hasRoomForGuildData() { return Utils::System::heapFreeBytes() >= GUILD_DATA_RESERVE; }
 
 bool isStreamedEvent(const std::string &event) { return event == "READY" || event == "GUILD_CREATE"; }
+
+bool isMuteActive(bool muted, const std::string &endTime) {
+	if (!muted) {
+		return false;
+	}
+	if (endTime.empty()) {
+		return true;
+	}
+	time_t muteEnd = UI::MessageUtils::parseISO8601(endTime);
+	if (muteEnd == 0) {
+		return false;
+	}
+	return muteEnd > UI::MessageUtils::getUtcNow();
+}
+
+std::string collapseNotificationText(const std::string &src) {
+	std::string out;
+	out.reserve(src.size());
+	bool lastSpace = true;
+	for (unsigned char c : src) {
+		if (c == '\r' || c == '\n' || c == '\t' || c == ' ') {
+			if (!lastSpace) {
+				out.push_back(' ');
+				lastSpace = true;
+			}
+		} else {
+			out.push_back(static_cast<char>(c));
+			lastSpace = false;
+		}
+	}
+	if (!out.empty() && out.back() == ' ') {
+		out.pop_back();
+	}
+	return out;
+}
 
 // False when the text ends before "t", which for a prefix means it comes later.
 bool peekEventName(const char *json, size_t size, std::string &event) {
@@ -1672,6 +1708,11 @@ bool DiscordClient::parseGuildFields(JsonPull &p, Guild &guild, const std::strin
 			guild.approximatePresenceCount = (int)p.asInt64();
 			return read;
 		}
+		if (key == "default_message_notifications") {
+			bool read = p.readValue();
+			guild.defaultMessageNotifications = (int)p.asInt64();
+			return read;
+		}
 		if (key == "member_count") {
 			bool read = p.readValue();
 			memberCount = (int)p.asInt64();
@@ -1932,6 +1973,7 @@ void DiscordClient::applyGuildDetailsLocked(Guild &guild, Guild &details) {
 	guild.description = details.description;
 	guild.approximateMemberCount = details.approximateMemberCount;
 	guild.approximatePresenceCount = details.approximatePresenceCount;
+	guild.defaultMessageNotifications = details.defaultMessageNotifications;
 	if (!details.roles.empty()) {
 		guild.roles = std::move(details.roles);
 	}
@@ -2318,7 +2360,12 @@ void DiscordClient::handleMessageCreate(const rapidjson::Value &d) {
 		return;
 	}
 
-	std::string guildId = getGuildIdFromChannel(msg.channelId);
+	std::string payloadGuildId = Utils::Json::getString(d, "guild_id");
+	if (!payloadGuildId.empty() && !msg.channelId.empty()) {
+		channelToGuildCache[msg.channelId] = payloadGuildId;
+	}
+
+	std::string guildId = !payloadGuildId.empty() ? payloadGuildId : getGuildIdFromChannel(msg.channelId);
 	bool isPrivate = guildId.empty() || guildId == "DM";
 
 	bool mentioned = isUserMentioned(msg);
@@ -2331,36 +2378,137 @@ void DiscordClient::handleMessageCreate(const rapidjson::Value &d) {
 		}
 	}
 
-	bool playSound = false;
+	bool isMuted = false;
+	int notifyLevel = 0;
+	bool shouldNotify = false;
 	if (isPrivate) {
-		playSound = true;
+		auto gsIt = notificationSettings.find("");
+		if (gsIt != notificationSettings.end()) {
+			auto chIt = gsIt->second.channelOverrides.find(msg.channelId);
+			if (chIt != gsIt->second.channelOverrides.end()) {
+				isMuted = isMuteActive(chIt->second.muted, chIt->second.muteEndTime);
+			}
+		}
+		shouldNotify = !isMuted;
 	} else {
-		bool isMuted = gs ? gs->muted : false;
-		int notifyLevel = gs ? gs->messageNotifications : 0;
+		const Guild *guildPtr = findGuildLocked(guildId);
+		notifyLevel = guildPtr ? guildPtr->defaultMessageNotifications : 0;
+		isMuted = gs ? isMuteActive(gs->muted, gs->muteEndTime) : false;
 
 		if (gs) {
+			if (gs->flags & (1 << 11)) {
+				notifyLevel = 0;
+			} else if (gs->flags & (1 << 12)) {
+				notifyLevel = 1;
+			} else if (gs->messageNotifications != 3) {
+				notifyLevel = gs->messageNotifications;
+			}
+
 			auto chIt = gs->channelOverrides.find(msg.channelId);
 			if (chIt != gs->channelOverrides.end()) {
-				if (chIt->second.muted) {
+				const auto &co = chIt->second;
+				if (isMuteActive(co.muted, co.muteEndTime)) {
 					isMuted = true;
 				}
-				if (chIt->second.messageNotifications != 3) {
-					notifyLevel = chIt->second.messageNotifications;
+				if (co.flags & (1 << 10)) {
+					notifyLevel = 0;
+				} else if (co.flags & (1 << 9)) {
+					notifyLevel = 1;
+				} else if (co.messageNotifications != 3) {
+					notifyLevel = co.messageNotifications;
 				}
 			}
 		}
 
-		if (!isMuted) {
-			if (notifyLevel == 0) {
-				playSound = true;
-			} else if (notifyLevel == 1 && mentioned) {
-				playSound = true;
-			}
+		if (!isMuted && (notifyLevel == 0 || (notifyLevel == 1 && mentioned))) {
+			shouldNotify = true;
 		}
 	}
 
-	if (playSound && Config::getInstance().isNotificationSoundEnabled()) {
+	bool showBanner = shouldNotify && Config::getInstance().isInAppNotificationsEnabled();
+	Logger::log("[Notify] ch=%s guild=%s dm=%d muted=%d level=%d mention=%d show=%d", msg.channelId.c_str(),
+	            guildId.c_str(), isPrivate ? 1 : 0, isMuted ? 1 : 0, notifyLevel, mentioned ? 1 : 0,
+	            showBanner ? 1 : 0);
+
+	if (shouldNotify && Config::getInstance().isNotificationSoundEnabled()) {
 		Utils::SoundPlayer::getInstance().play(Utils::Sound::NOTIFICATION);
+	}
+
+	if (showBanner) {
+		UI::InAppNotificationItem item;
+		item.channelId = msg.channelId;
+		item.guildId = isPrivate ? "DM" : guildId;
+		item.authorId = msg.author.id;
+		item.authorAvatar = msg.author.avatar;
+		item.authorDiscriminator = msg.author.discriminator;
+		item.authorName = getMemberDisplayName(guildId, msg.author.id, msg.author);
+		if (item.authorName.empty()) {
+			item.authorName = !msg.author.global_name.empty() ? msg.author.global_name : msg.author.username;
+		}
+		item.isMention = mentioned;
+		item.isDm = isPrivate;
+
+		if (!isPrivate) {
+			std::string guildName;
+			std::string chName;
+			for (const auto &g : guilds) {
+				if (g.id != guildId) {
+					continue;
+				}
+				guildName = g.name;
+				for (const auto &ch : g.channels) {
+					if (ch.id == msg.channelId) {
+						chName = ch.name;
+						break;
+					}
+				}
+				break;
+			}
+			if (!chName.empty()) {
+				item.contextLabel = "#" + chName;
+				if (!guildName.empty()) {
+					item.contextLabel += " • " + guildName;
+				}
+			} else if (!guildName.empty()) {
+				item.contextLabel = guildName;
+			}
+		} else {
+			item.contextLabel = TR("notify.dm");
+			for (const auto &ch : privateChannels) {
+				if (ch.id == msg.channelId) {
+					if (ch.type == 3 && !ch.name.empty()) {
+						item.contextLabel = ch.name;
+					}
+					break;
+				}
+			}
+		}
+
+		item.previewText = collapseNotificationText(!msg.displayContent.empty() ? msg.displayContent : msg.content);
+		if (item.previewText.empty()) {
+			if (msg.isForwarded) {
+				item.previewText = TR("notify.forwarded");
+			} else if (!msg.stickers.empty()) {
+				item.previewText = TR("notify.sticker");
+			} else if (!msg.attachments.empty()) {
+				if (msg.attachments[0].content_type.rfind("image/", 0) == 0) {
+					item.previewText = TR("notify.image");
+				} else {
+					item.previewText = TR("notify.attachment");
+				}
+			} else if (msg.hasPoll) {
+				std::string question = collapseNotificationText(msg.poll.question);
+				item.previewText = question.empty() ? TR("notify.poll") : (TR("notify.poll") + " " + question);
+			} else if (!msg.embeds.empty()) {
+				std::string embedText = collapseNotificationText(
+				    !msg.embeds[0].title.empty() ? msg.embeds[0].title : msg.embeds[0].description);
+				item.previewText = embedText.empty() ? TR("notify.embed") : embedText;
+			} else {
+				item.previewText = "...";
+			}
+		}
+
+		UI::ScreenManager::getInstance().showInAppNotification(item);
 	}
 
 	// Any message in an unmuted private channel counts towards the badge.
