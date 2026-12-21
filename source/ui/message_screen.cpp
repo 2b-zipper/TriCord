@@ -480,6 +480,11 @@ MessageScreen::~MessageScreen() {
 void MessageScreen::onEnter() {
 	isLoading = true;
 	newMessageCount = 0;
+	viewingHistory = false;
+	isFetchingNewer = false;
+	isJumping = false;
+	highlightedMessageId.clear();
+	highlightTimer = 0;
 
 	Discord::DiscordClient &client = Discord::DiscordClient::getInstance();
 	std::lock_guard<std::recursive_mutex> lock(client.getMutex());
@@ -651,6 +656,9 @@ bool MessageScreen::isAnimating() const {
 	if (VoiceControls::visible()) {
 		return true;
 	}
+	if (highlightTimer > 0) {
+		return true;
+	}
 	return currentScrollY != targetScrollY;
 }
 
@@ -703,6 +711,12 @@ void MessageScreen::update() {
 		ScreenManager::getInstance().showToast(Core::I18n::getInstance().get(interactionToast));
 		interactionToast.clear();
 	}
+	if (highlightTimer > 0) {
+		highlightTimer--;
+		if (highlightTimer == 0) {
+			highlightedMessageId.clear();
+		}
+	}
 
 	u32 kDown = hidKeysDown();
 	u32 kHeld = hidKeysHeld();
@@ -746,7 +760,11 @@ void MessageScreen::update() {
 					return;
 				} else if (layout.showScrollBtn &&
 				           isTouched(layout.scrollX, layout.scrollY, layout.scrollSize, layout.scrollSize)) {
-					scrollToBottom();
+					if (viewingHistory) {
+						jumpToLatest();
+					} else {
+						scrollToBottom();
+					}
 					handled = true;
 				} else if (layout.showCallBtn &&
 				           isTouched(layout.callX, layout.callY, layout.callSize, layout.callSize)) {
@@ -945,6 +963,11 @@ void MessageScreen::update() {
 					replyingToAuthorName = messages[selectedIndex].author.global_name.empty()
 					                           ? messages[selectedIndex].author.username
 					                           : messages[selectedIndex].author.global_name;
+				}
+			} else if (action == "JumpToReply") {
+				if (selectedIndex >= 0 && selectedIndex < (int)messages.size()) {
+					std::string targetId = messages[selectedIndex].referencedMessageId;
+					jumpToMessage(targetId);
 				}
 			} else if (action == "Edit") {
 				if (selectedIndex >= 0 && selectedIndex < (int)messages.size()) {
@@ -1224,16 +1247,24 @@ void MessageScreen::update() {
 		}
 	}
 
-	if (currentScrollY < 40.0f && !isFetchingHistory && hasMoreHistory && !this->messages.empty()) {
+	if (currentScrollY < 40.0f && !isFetchingHistory && !isJumping && hasMoreHistory && !this->messages.empty()) {
 		isFetchingHistory = true;
 		fetchOlderMessages();
+	}
+
+	if (viewingHistory && !isFetchingNewer && !isJumping && !this->messages.empty()) {
+		float maxScroll = std::max(0.0f, totalContentHeight - 240.0f);
+		if (currentScrollY > maxScroll - 40.0f) {
+			isFetchingNewer = true;
+			fetchNewerMessages();
+		}
 	}
 
 	if (!isLoading && !isForumView && !messages.empty()) {
 		const float SCREEN_HEIGHT = 240.0f;
 		float maxScroll = std::max(0.0f, totalContentHeight - SCREEN_HEIGHT);
 		bool atBottom = (targetScrollY >= maxScroll - 5.0f);
-		if (atBottom) {
+		if (atBottom && !viewingHistory) {
 			checkAndMarkChannelRead();
 		}
 		wasAtBottom = atBottom;
@@ -3013,6 +3044,14 @@ float MessageScreen::drawMessage(const Discord::Message &msg, float y, float max
 		drawRoundedRect(4.0f, highlightY, 0.1f, 392.0f, highlightH, 6.0f, ScreenManager::colorBackgroundLight());
 	}
 
+	if (highlightTimer > 0 && msg.id == highlightedMessageId) {
+		float highlightY = y + topMargin;
+		float highlightH = height - topMargin;
+		u8 alpha = static_cast<u8>(std::min(90, highlightTimer));
+		u32 flashCol = (ScreenManager::colorSelection() & 0x00FFFFFFu) | (static_cast<u32>(alpha) << 24);
+		drawRoundedRect(4.0f, highlightY, 0.105f, 392.0f, highlightH, 6.0f, flashCol);
+	}
+
 	for (const auto &react : msg.reactions) {
 		if (!react.emoji.id.empty()) {
 			EmojiManager::getInstance().prefetchEmoji(react.emoji.id, react.emoji.animated);
@@ -3289,7 +3328,7 @@ MessageScreen::BottomLayout MessageScreen::computeBottomLayout(bool hasTyping) c
 	l.showVoiceControls = VoiceControls::visible();
 
 	const float maxScroll = std::max(0.0f, totalContentHeight - 240.0f);
-	l.showScrollBtn = (targetScrollY < maxScroll - 10.0f);
+	l.showScrollBtn = viewingHistory || (targetScrollY < maxScroll - 10.0f);
 
 	l.scrollSize = scrollSize;
 
@@ -3580,6 +3619,134 @@ void MessageScreen::fetchOlderMessages() {
 	    });
 }
 
+void MessageScreen::fetchNewerMessages() {
+	std::string afterId = getLatestRealMessageId();
+	if (afterId.empty()) {
+		isFetchingNewer = false;
+		viewingHistory = false;
+		return;
+	}
+
+	Discord::DiscordClient &client = Discord::DiscordClient::getInstance();
+	client.fetchMessagesAfterAsync(
+	    channelId, afterId, 25, [this, token = aliveToken](const std::vector<Discord::Message> &fetched) {
+		    std::lock_guard<std::recursive_mutex> lock(messageMutex);
+		    if (!*token) {
+			    return;
+		    }
+		    if (!fetched.empty()) {
+			    std::unordered_set<std::string> existingIds;
+			    existingIds.reserve(messages.size());
+			    for (const auto &m : messages) {
+				    existingIds.insert(m.id);
+			    }
+			    bool added = false;
+			    for (auto it = fetched.rbegin(); it != fetched.rend(); ++it) {
+				    if (existingIds.insert(it->id).second) {
+					    messages.push_back(*it);
+					    added = true;
+				    }
+			    }
+			    if (added) {
+				    rebuildLayoutCache();
+			    }
+		    }
+		    if (fetched.size() < 25) {
+			    viewingHistory = false;
+			    showNewMessageIndicator = false;
+			    newMessageCount = 0;
+		    }
+		    isFetchingNewer = false;
+		    Utils::requestRedraw();
+	    });
+}
+
+void MessageScreen::jumpToMessage(const std::string &targetMsgId) {
+	if (targetMsgId.empty() || isJumping) {
+		return;
+	}
+	for (size_t i = 0; i < messages.size(); i++) {
+		if (messages[i].id == targetMsgId) {
+			selectedIndex = (int)i;
+			centerSelectionInView(false);
+			highlightedMessageId = targetMsgId;
+			highlightTimer = 90;
+			Utils::requestRedraw();
+			return;
+		}
+	}
+
+	isJumping = true;
+	Discord::DiscordClient::getInstance().fetchMessagesAsync(
+	    channelId, 50,
+	    [this, token = aliveToken, targetMsgId](const std::vector<Discord::Message> &fetched) {
+		    std::lock_guard<std::recursive_mutex> lock(messageMutex);
+		    if (!*token) {
+			    return;
+		    }
+		    isJumping = false;
+		    bool found = false;
+		    for (const auto &m : fetched) {
+			    if (m.id == targetMsgId) {
+				    found = true;
+				    break;
+			    }
+		    }
+		    if (!found) {
+			    interactionToast = "message.jump_not_found";
+			    Utils::requestRedraw();
+			    return;
+		    }
+
+		    std::string latestReal = getLatestRealMessageId();
+		    viewingHistory =
+		        !latestReal.empty() && !fetched.empty() && MessageUtils::isNewerSnowflake(latestReal, fetched.front().id);
+		    replaceHistory(fetched);
+		    hasMoreHistory = true;
+		    isFetchingHistory = false;
+		    isFetchingNewer = false;
+		    for (size_t i = 0; i < messages.size(); i++) {
+			    if (messages[i].id == targetMsgId) {
+				    selectedIndex = (int)i;
+				    break;
+			    }
+		    }
+		    rebuildLayoutCache();
+		    centerSelectionInView(true);
+		    highlightedMessageId = targetMsgId;
+		    highlightTimer = 90;
+		    Utils::requestRedraw();
+	    },
+	    targetMsgId);
+}
+
+void MessageScreen::jumpToLatest() {
+	if (isJumping) {
+		return;
+	}
+	isJumping = true;
+	Discord::DiscordClient::getInstance().fetchMessagesAsync(
+	    channelId, 50, [this, token = aliveToken](const std::vector<Discord::Message> &fetched) {
+		    std::lock_guard<std::recursive_mutex> lock(messageMutex);
+		    if (!*token) {
+			    return;
+		    }
+		    isJumping = false;
+		    viewingHistory = false;
+		    hasMoreHistory = true;
+		    isFetchingHistory = false;
+		    isFetchingNewer = false;
+		    showNewMessageIndicator = false;
+		    newMessageCount = 0;
+		    if (!fetched.empty()) {
+			    replaceHistory(fetched);
+			    rebuildLayoutCache();
+			    scrollToBottom();
+		    }
+		    Utils::requestRedraw();
+	    });
+}
+
 bool MessageScreen::sendMessageText(const std::string &rawText) {
 	std::string text = rawText;
 	size_t first = text.find_first_not_of(" \n\r\t");
@@ -3599,7 +3766,18 @@ bool MessageScreen::sendMessageText(const std::string &rawText) {
 		std::string targetMsgId = replyingToMessageId;
 		std::string targetAuthor = replyingToAuthorName;
 		clearReply();
-		Discord::Message replyMsg = createOptimisticMessage(text, 19, targetAuthor);
+		if (viewingHistory) {
+			client.sendReply(channelId, text, targetMsgId,
+			                 [this, token = aliveToken](const Discord::Message &, bool, int) {
+				                 if (!*token) {
+					                 return;
+				                 }
+				                 jumpToLatest();
+			                 });
+			jumpToLatest();
+			return true;
+		}
+		Discord::Message replyMsg = createOptimisticMessage(text, 19, targetAuthor, targetMsgId);
 		{
 			std::lock_guard<std::recursive_mutex> lock(messageMutex);
 			this->messages.push_back(replyMsg);
@@ -3617,6 +3795,17 @@ bool MessageScreen::sendMessageText(const std::string &rawText) {
 			    this->handleMessageSendResult(replyMsgId, sentMsg, success, errorCode);
 		    },
 		    replyMsg.nonce);
+		return true;
+	}
+
+	if (viewingHistory) {
+		client.sendMessage(channelId, text, [this, token = aliveToken](const Discord::Message &, bool, int) {
+			if (!*token) {
+				return;
+			}
+			jumpToLatest();
+		});
+		jumpToLatest();
 		return true;
 	}
 
@@ -3778,6 +3967,9 @@ void MessageScreen::showMessageOptions() {
 		if (canSend) {
 			addOption("Reply", "message.menu.reply");
 		}
+		if (!msg.referencedMessageId.empty()) {
+			addOption("JumpToReply", "message.menu.jump_to_reply");
+		}
 		addOption("React", "message.menu.react");
 		if (isMine && canSend) {
 			addOption("Edit", "message.menu.edit");
@@ -3885,7 +4077,8 @@ void MessageScreen::checkAndMarkChannelRead() {
 }
 
 Discord::Message MessageScreen::createOptimisticMessage(const std::string &content, int type,
-                                                        const std::string &referencedAuthor) {
+                                                        const std::string &referencedAuthor,
+                                                        const std::string &referencedId) {
 	Discord::Message msg;
 	msg.id = "pending_" + std::to_string(osGetTime());
 	msg.nonce = msg.id;
@@ -3896,6 +4089,7 @@ Discord::Message MessageScreen::createOptimisticMessage(const std::string &conte
 	msg.timestamp = TR("message.status.sending");
 	msg.type = type;
 	msg.referencedAuthorName = referencedAuthor;
+	msg.referencedMessageId = referencedId;
 	return msg;
 }
 
@@ -3944,6 +4138,11 @@ void MessageScreen::onMessageCreate(const Discord::Message &msg) {
 		}
 	}
 	if (!found) {
+		if (viewingHistory && !msg.isEphemeral()) {
+			showNewMessageIndicator = true;
+			newMessageCount++;
+			return;
+		}
 		this->messages.push_back(msg);
 		bool following = followsNewMessages();
 		rebuildLayoutCache();
@@ -4278,6 +4477,20 @@ void MessageScreen::rebuildLayoutCache() {
 	}
 	if (currentScrollY > maxScroll) {
 		currentScrollY = maxScroll;
+	}
+}
+
+void MessageScreen::centerSelectionInView(bool snap) {
+	if (selectedIndex < 0 || selectedIndex >= (int)this->messages.size() || messagePositions.empty()) {
+		return;
+	}
+	const float SCREEN_HEIGHT = 240.0f;
+	float msgY = messagePositions[selectedIndex];
+	float msgH = messageHeights[selectedIndex];
+	float maxScroll = std::max(0.0f, totalContentHeight - SCREEN_HEIGHT);
+	targetScrollY = std::clamp(msgY + msgH / 2.0f - SCREEN_HEIGHT / 2.0f, 0.0f, maxScroll);
+	if (snap) {
+		currentScrollY = targetScrollY;
 	}
 }
 

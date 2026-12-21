@@ -3559,7 +3559,10 @@ Message DiscordClient::parseSingleMessage(const rapidjson::Value &d) {
 
 	if (d.HasMember("referenced_message") && d["referenced_message"].IsObject()) {
 		const rapidjson::Value &refMsg = d["referenced_message"];
-		msg.referencedMessageId = Utils::Json::getString(refMsg, "id");
+		std::string refChannelId = Utils::Json::getString(refMsg, "channel_id");
+		if (refChannelId.empty() || refChannelId == msg.channelId) {
+			msg.referencedMessageId = Utils::Json::getString(refMsg, "id");
+		}
 		msg.referencedContent = Utils::Json::getString(refMsg, "content");
 		if (refMsg.HasMember("author") && refMsg["author"].IsObject()) {
 			const rapidjson::Value &refAuthor = refMsg["author"];
@@ -3792,6 +3795,34 @@ void DiscordClient::fetchMessagesBeforeAsync(const std::string &channelId, const
 			    messages = parseMessages(resp.body);
 		    } else {
 			    Logger::log("Failed to fetch older messages for %s: Status %d", channelId.c_str(), resp.statusCode);
+		    }
+		    if (cb) {
+			    cb(messages);
+		    }
+	    },
+	    {{"Authorization", token}});
+}
+
+void DiscordClient::fetchMessagesAfterAsync(const std::string &channelId, const std::string &afterId, int limit,
+                                            MessagesCallback cb) {
+	if (channelId.empty() || token.empty() || afterId.empty()) {
+		if (cb) {
+			cb({});
+		}
+		return;
+	}
+
+	std::string url = "https://discord.com/api/v10/channels/" + channelId + "/messages?limit=" + std::to_string(limit) +
+	                  "&after=" + afterId;
+
+	Network::NetworkManager::getInstance().enqueue(
+	    url, "GET", "", Network::RequestPriority::BACKGROUND,
+	    [this, cb, channelId](const Network::HttpResponse &resp) {
+		    std::vector<Message> messages;
+		    if (resp.success && resp.statusCode == 200) {
+			    messages = parseMessages(resp.body);
+		    } else {
+			    Logger::log("Failed to fetch newer messages for %s: Status %d", channelId.c_str(), resp.statusCode);
 		    }
 		    if (cb) {
 			    cb(messages);

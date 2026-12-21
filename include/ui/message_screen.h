@@ -175,6 +175,12 @@ class MessageScreen : public Screen {
 	std::vector<std::string> menuActions;
 	bool menuDeleteConfirm = false;
 	int menuRepeatTimer = 0;
+
+	bool viewingHistory = false;
+	bool isFetchingNewer = false;
+	bool isJumping = false;
+	std::string highlightedMessageId;
+	int highlightTimer = 0;
 	std::set<std::string> pendingMemberFetches;
 	std::vector<std::string> queuedMemberFetches;
 	void flushMemberFetches();
@@ -191,6 +197,10 @@ class MessageScreen : public Screen {
 
 	void fetchMessages();
 	void fetchOlderMessages();
+	void fetchNewerMessages();
+	void jumpToMessage(const std::string &targetMsgId);
+	void jumpToLatest();
+	void centerSelectionInView(bool snap);
 	float drawMessage(const Discord::Message &msg, float y, float maxWidth, bool isSelected, bool showHeader,
 	                  bool prevGroupedHighlight = false, bool nextGroupedHighlight = false,
 	                  const MessageRenderCache *renderCache = nullptr);
@@ -260,7 +270,8 @@ class MessageScreen : public Screen {
 	void syncScrollAfterRebuild(bool wasAtBottom, bool updateSelection = false);
 
 	Discord::Message createOptimisticMessage(const std::string &content, int type = 0,
-	                                         const std::string &referencedAuthor = "");
+	                                         const std::string &referencedAuthor = "",
+	                                         const std::string &referencedId = "");
 	void handleMessageSendResult(const std::string &pendingId, const Discord::Message &sentMsg, bool success,
 	                             int errorCode);
 	void onMessageCreate(const Discord::Message &msg);

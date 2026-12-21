@@ -200,6 +200,8 @@ class DiscordClient {
 	                        const std::string &around = "");
 	void fetchMessagesBeforeAsync(const std::string &channelId, const std::string &beforeId, int limit,
 	                              MessagesCallback cb);
+	void fetchMessagesAfterAsync(const std::string &channelId, const std::string &afterId, int limit,
+	                             MessagesCallback cb);
 	void fetchMessage(const std::string &channelId, const std::string &messageId, SingleMessageCallback cb);
 	void sendMessage(const std::string &channelId, const std::string &content, SendMessageCallback cb = nullptr,
 	                 const std::string &nonce = "");
