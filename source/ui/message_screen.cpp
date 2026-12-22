@@ -362,6 +362,127 @@ std::string tailTruncateRichText(const std::string &text, float maxW, float scal
 	return "..." + clean.substr(offsets[best]);
 }
 
+constexpr float COMPOSER_TEXT_SCALE = 0.42f;
+constexpr float COMPOSER_LINE_H = 14.5f;
+constexpr float COMPOSER_PAD_Y = 7.0f;
+constexpr int COMPOSER_MAX_LINES = 5;
+constexpr float COMPOSER_EXPANDED_MIN_H = 54.0f;
+
+bool draftOverflowsSingleLine(const std::string &text, float maxW, float scale) {
+	if (text.find('\n') != std::string::npos || text.find('\r') != std::string::npos) {
+		return true;
+	}
+	return measureRichText(text, scale, scale) > maxW;
+}
+
+std::string flattenSingleLine(const std::string &text, size_t from) {
+	std::string out;
+	out.reserve(text.size() - std::min(from, text.size()));
+	for (size_t i = from; i < text.size(); i++) {
+		char c = text[i];
+		if (c == '\r') {
+			continue;
+		}
+		out.push_back(c == '\n' ? ' ' : c);
+	}
+	return out;
+}
+
+std::vector<std::string> wrapDraftRichText(const std::string &text, float maxW, float scale, int maxLines) {
+	std::vector<std::string> lines;
+	if (maxLines <= 0) {
+		return lines;
+	}
+
+	size_t paraStart = 0;
+	while (paraStart <= text.size()) {
+		size_t nl = text.find('\n', paraStart);
+		size_t paraEnd = (nl == std::string::npos) ? text.size() : nl;
+		std::string para;
+		para.reserve(paraEnd - paraStart);
+		for (size_t i = paraStart; i < paraEnd; i++) {
+			if (text[i] != '\r') {
+				para.push_back(text[i]);
+			}
+		}
+
+		std::string current;
+		size_t lastSpaceInCurrent = std::string::npos;
+		size_t cursor = 0;
+
+		while (cursor < para.size()) {
+			size_t unitStart = cursor;
+			if (Utils::Utf8::isEmojiStart(para, cursor)) {
+				Utils::Utf8::getEmojiSequence(para, cursor);
+			} else {
+				Utils::Utf8::decodeNext(para, cursor);
+			}
+			std::string unit = para.substr(unitStart, cursor - unitStart);
+			std::string candidate = current + unit;
+
+			if (!current.empty() && measureRichText(candidate, scale, scale) > maxW) {
+				if ((int)lines.size() == maxLines - 1) {
+					std::string rest = flattenSingleLine(para, unitStart);
+					if (nl != std::string::npos) {
+						rest += " " + flattenSingleLine(text, nl + 1);
+					}
+					lines.push_back(getTruncatedRichText(current + rest, maxW, scale, scale));
+					return lines;
+				}
+
+				if (lastSpaceInCurrent != std::string::npos) {
+					lines.push_back(current.substr(0, lastSpaceInCurrent));
+					current = current.substr(lastSpaceInCurrent + 1);
+					if (unit == " " && current.empty()) {
+						lastSpaceInCurrent = std::string::npos;
+						continue;
+					}
+					current += unit;
+					lastSpaceInCurrent = (unit == " ") ? current.size() - 1 : current.rfind(' ');
+				} else {
+					lines.push_back(current);
+					current = (unit == " ") ? "" : unit;
+					lastSpaceInCurrent = std::string::npos;
+				}
+				continue;
+			}
+
+			current = std::move(candidate);
+			if (unit == " ") {
+				lastSpaceInCurrent = current.size() - 1;
+			}
+		}
+
+		lines.push_back(current);
+		if (nl == std::string::npos) {
+			break;
+		}
+		if ((int)lines.size() >= maxLines) {
+			if (nl + 1 < text.size()) {
+				std::string rest = flattenSingleLine(text, nl + 1);
+				lines.back() = getTruncatedRichText(lines.back() + " " + rest, maxW, scale, scale);
+			}
+			return lines;
+		}
+		paraStart = nl + 1;
+	}
+
+	if (lines.empty()) {
+		lines.push_back("");
+	}
+	return lines;
+}
+
+void drawComposerChevron(float cx, float cy, float z, bool pointUp, u32 color) {
+	constexpr float halfW = 3.8f;
+	constexpr float halfH = 2.2f;
+	float dir = pointUp ? -1.0f : 1.0f;
+	float tipY = cy + dir * halfH;
+	float sideY = cy - dir * halfH;
+	C2D_DrawLine(cx - halfW, sideY, color, cx, tipY, color, 1.5f, z);
+	C2D_DrawLine(cx, tipY, color, cx + halfW, sideY, color, 1.5f, z);
+}
+
 constexpr uint32_t SWKBD_EMOJI_SLOT_BASE = 0xE100;
 constexpr size_t SWKBD_EMOJI_SLOT_MAX = 1800;
 
@@ -1087,7 +1208,7 @@ void MessageScreen::update() {
 			touchPosition touch;
 			hidTouchRead(&touch);
 			if (touch.py >= 198) {
-				BottomLayout layout = computeBottomLayout(false);
+				BottomLayout layout = computeBottomLayout(false, true);
 				if (handleComposerTouch(touch, layout, true, clientLock, updateLock)) {
 					return;
 				}
@@ -3309,16 +3430,19 @@ void MessageScreen::renderTop(C3D_RenderTarget *target) {
 	renderLinkPopup();
 }
 
-MessageScreen::BottomLayout MessageScreen::computeBottomLayout(bool hasTyping) const {
+MessageScreen::BottomLayout MessageScreen::computeBottomLayout(bool hasTyping, bool emojiOpen) const {
 	BottomLayout l;
 	constexpr float marginX = 8.0f;
 	constexpr float btnGap = 6.0f;
 	constexpr float barY = 204.0f;
 	constexpr float barH = 28.0f;
+	constexpr float barBottom = barY + barH;
 	constexpr float scrollSize = 26.0f;
 
 	auto draftIt = channelDrafts.find(channelId);
 	bool hasDraft = draftIt != channelDrafts.end() && !draftIt->second.empty();
+	const std::string emptyDraft;
+	const std::string &draft = hasDraft ? draftIt->second : emptyDraft;
 
 	l.showInputBar = !isForumView;
 	l.showReplyBar = l.showInputBar && canSendCached && isReplying();
@@ -3331,21 +3455,7 @@ MessageScreen::BottomLayout MessageScreen::computeBottomLayout(bool hasTyping) c
 	l.showScrollBtn = viewingHistory || (targetScrollY < maxScroll - 10.0f);
 
 	l.scrollSize = scrollSize;
-
 	l.inputX = marginX;
-	l.inputY = barY;
-	l.inputH = barH;
-
-	if (l.showReplyBar) {
-		l.replyH = 22.0f;
-		l.replyY = barY - l.replyH - 4.0f;
-		l.replyX = marginX;
-		l.replyW = BOTTOM_SCREEN_WIDTH - marginX * 2.0f;
-		l.replyCancelW = 24.0f;
-		l.replyCancelH = l.replyH;
-		l.replyCancelX = l.replyX + l.replyW - l.replyCancelW;
-		l.replyCancelY = l.replyY;
-	}
 
 	if (l.showSendBtn) {
 		l.sendW = barH;
@@ -3357,15 +3467,60 @@ MessageScreen::BottomLayout MessageScreen::computeBottomLayout(bool hasTyping) c
 		l.inputW = BOTTOM_SCREEN_WIDTH - marginX * 2.0f;
 	}
 
-	float innerRight = l.inputX + l.inputW;
-	if (l.showEmojiToggle) {
-		l.emojiW = 28.0f;
-		l.emojiH = barH;
-		l.emojiX = innerRight - l.emojiW;
-		l.emojiY = barY;
-		innerRight = l.emojiX;
+	float baseTextMaxW = std::max(40.0f, l.inputW - 10.0f - (l.showEmojiToggle ? 28.0f + 2.0f : 10.0f));
+	bool overflows = hasDraft && draftOverflowsSingleLine(draft, baseTextMaxW, COMPOSER_TEXT_SCALE);
+	l.showExpandBtn = l.showInputBar && canSendCached && !emojiOpen && overflows;
+	l.expanded = l.showExpandBtn && composerExpanded;
+
+	if (l.expanded) {
+		float rightColW = l.showEmojiToggle ? 28.0f : 26.0f;
+		l.textMaxW = std::max(40.0f, l.inputW - 10.0f - rightColW - 4.0f);
+		l.wrappedDraftLines = wrapDraftRichText(draft, l.textMaxW, COMPOSER_TEXT_SCALE, COMPOSER_MAX_LINES);
+		int lineCount = std::max(2, (int)l.wrappedDraftLines.size());
+		l.inputH = std::max(COMPOSER_EXPANDED_MIN_H, lineCount * COMPOSER_LINE_H + COMPOSER_PAD_Y * 2.0f);
+		l.inputY = barBottom - l.inputH;
+
+		l.expandW = 28.0f;
+		l.expandH = 24.0f;
+		l.expandX = l.inputX + l.inputW - l.expandW;
+		l.expandY = l.inputY + 2.0f;
+
+		if (l.showEmojiToggle) {
+			l.emojiW = 28.0f;
+			l.emojiH = barH;
+			l.emojiX = l.inputX + l.inputW - l.emojiW;
+			l.emojiY = barY;
+		}
+	} else {
+		l.inputH = barH;
+		l.inputY = barY;
+
+		if (l.showEmojiToggle) {
+			l.emojiW = 28.0f;
+			l.emojiH = barH;
+			l.emojiX = l.inputX + l.inputW - l.emojiW;
+			l.emojiY = barY;
+		}
+		if (l.showExpandBtn) {
+			l.expandW = 22.0f;
+			l.expandH = barH;
+			l.expandX = (l.showEmojiToggle ? l.emojiX : (l.inputX + l.inputW)) - l.expandW;
+			l.expandY = barY;
+		}
+		float textRight = l.showExpandBtn ? l.expandX : (l.showEmojiToggle ? l.emojiX : (l.inputX + l.inputW - 8.0f));
+		l.textMaxW = std::max(40.0f, textRight - (l.inputX + 10.0f) - 2.0f);
 	}
-	l.textMaxW = std::max(40.0f, innerRight - (l.inputX + 10.0f) - (l.showEmojiToggle ? 2.0f : 10.0f));
+
+	if (l.showReplyBar) {
+		l.replyH = 22.0f;
+		l.replyY = l.inputY - l.replyH - 4.0f;
+		l.replyX = marginX;
+		l.replyW = BOTTOM_SCREEN_WIDTH - marginX * 2.0f;
+		l.replyCancelW = 24.0f;
+		l.replyCancelH = l.replyH;
+		l.replyCancelX = l.replyX + l.replyW - l.replyCancelW;
+		l.replyCancelY = l.replyY;
+	}
 
 	if (l.showCallBtn) {
 		l.callSize = 26.0f;
@@ -3410,7 +3565,7 @@ void MessageScreen::renderBottom(C3D_RenderTarget *target) {
 		}
 		emojiPicker->render(target, activeMsg);
 		if (!reactionMode) {
-			renderComposerBar(computeBottomLayout(false), canSendCached, true);
+			renderComposerBar(computeBottomLayout(false, true), canSendCached, true);
 		}
 		return;
 	}
@@ -3762,6 +3917,7 @@ bool MessageScreen::sendMessageText(const std::string &rawText) {
 	}
 
 	channelDrafts.erase(channelId);
+	composerExpanded = false;
 	if (isReplying()) {
 		std::string targetMsgId = replyingToMessageId;
 		std::string targetAuthor = replyingToAuthorName;
@@ -3831,6 +3987,7 @@ bool MessageScreen::sendMessageText(const std::string &rawText) {
 }
 
 void MessageScreen::openEmojiPicker(EmojiPicker::Mode mode) {
+	composerExpanded = false;
 	emojiPicker->setMode(mode);
 	bottomMode = BottomScreenMode::EMOJI_PICKER;
 }
@@ -3854,6 +4011,7 @@ void MessageScreen::popLastDraftUnit() {
 	draft.erase(lastStart);
 	if (draft.empty()) {
 		channelDrafts.erase(it);
+		composerExpanded = false;
 	}
 }
 
@@ -3876,6 +4034,7 @@ void MessageScreen::openKeyboard() {
 			channelDrafts[channelId] = res.text;
 		} else {
 			channelDrafts.erase(channelId);
+			composerExpanded = false;
 		}
 	}
 }
@@ -4905,14 +5064,27 @@ void MessageScreen::renderComposerBar(const BottomLayout &layout, bool canSend, 
 		auto draftIt = channelDrafts.find(channelId);
 		bool hasDraft = draftIt != channelDrafts.end() && !draftIt->second.empty();
 		if (hasDraft) {
-			std::string display = tailTruncateRichText(draftIt->second, layout.textMaxW, 0.42f);
-			drawRichText(layout.inputX + 10.0f, layout.inputY + 7.5f, 0.55f, 0.42f, 0.42f, ScreenManager::colorText(),
-			             display);
+			if (layout.expanded && !layout.wrappedDraftLines.empty()) {
+				for (size_t i = 0; i < layout.wrappedDraftLines.size(); i++) {
+					drawRichText(layout.inputX + 10.0f, layout.inputY + COMPOSER_PAD_Y + i * COMPOSER_LINE_H, 0.55f,
+					             COMPOSER_TEXT_SCALE, COMPOSER_TEXT_SCALE, ScreenManager::colorText(),
+					             layout.wrappedDraftLines[i]);
+				}
+			} else {
+				std::string display = tailTruncateRichText(draftIt->second, layout.textMaxW, COMPOSER_TEXT_SCALE);
+				drawRichText(layout.inputX + 10.0f, layout.inputY + 7.5f, 0.55f, COMPOSER_TEXT_SCALE,
+				             COMPOSER_TEXT_SCALE, ScreenManager::colorText(), display);
+			}
 		} else {
 			std::string hintKey = isReplying() ? TR("common.reply_hint") : TR("common.message_hint");
-			std::string hint = getTruncatedText(hintKey, layout.textMaxW, 0.42f, 0.42f);
-			drawText(layout.inputX + 10.0f, layout.inputY + 7.5f, 0.55f, 0.42f, 0.42f, ScreenManager::colorTextMuted(),
-			         hint);
+			std::string hint = getTruncatedText(hintKey, layout.textMaxW, COMPOSER_TEXT_SCALE, COMPOSER_TEXT_SCALE);
+			drawText(layout.inputX + 10.0f, layout.inputY + 7.5f, 0.55f, COMPOSER_TEXT_SCALE, COMPOSER_TEXT_SCALE,
+			         ScreenManager::colorTextMuted(), hint);
+		}
+
+		if (layout.showExpandBtn) {
+			drawComposerChevron(layout.expandX + layout.expandW * 0.5f, layout.expandY + layout.expandH * 0.5f, 0.55f,
+			                    !layout.expanded, ScreenManager::colorTextMuted());
 		}
 
 		if (layout.showEmojiToggle) {
@@ -4997,6 +5169,12 @@ bool MessageScreen::handleComposerTouch(const touchPosition &touch, const Bottom
 		} else {
 			openEmojiPicker(EmojiPicker::Mode::INPUT);
 		}
+		return true;
+	}
+
+	if (layout.showExpandBtn && isTouched(layout.expandX, layout.expandY, layout.expandW, layout.expandH)) {
+		composerExpanded = !composerExpanded;
+		Utils::requestRedraw();
 		return true;
 	}
 

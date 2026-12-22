@@ -290,6 +290,8 @@ class MessageScreen : public Screen {
 		bool showInputBar = false;
 		bool showReplyBar = false;
 		bool showEmojiToggle = false;
+		bool showExpandBtn = false;
+		bool expanded = false;
 		bool showSendBtn = false;
 		bool showCallBtn = false;
 		bool showScrollBtn = false;
@@ -309,6 +311,11 @@ class MessageScreen : public Screen {
 		float inputW = 0.0f;
 		float inputH = 0.0f;
 		float textMaxW = 0.0f;
+
+		float expandX = 0.0f;
+		float expandY = 0.0f;
+		float expandW = 0.0f;
+		float expandH = 0.0f;
 
 		float emojiX = 0.0f;
 		float emojiY = 0.0f;
@@ -333,8 +340,10 @@ class MessageScreen : public Screen {
 
 		float typingY = 0.0f;
 		float footerTop = 0.0f;
+
+		std::vector<std::string> wrappedDraftLines;
 	};
-	BottomLayout computeBottomLayout(bool hasTyping) const;
+	BottomLayout computeBottomLayout(bool hasTyping, bool emojiOpen = false) const;
 
 	void renderComposerBar(const BottomLayout &layout, bool canSend, bool emojiOpen);
 	bool handleComposerTouch(const touchPosition &touch, const BottomLayout &layout, bool emojiOpen,
@@ -342,6 +351,7 @@ class MessageScreen : public Screen {
 	                         std::unique_lock<std::recursive_mutex> &updateLock);
 	void renderHeaderCallButton(const BottomLayout &layout);
 
+	bool composerExpanded = false;
 	std::string replyingToMessageId;
 	std::string replyingToAuthorName;
 	bool isReplying() const { return !replyingToMessageId.empty(); }
