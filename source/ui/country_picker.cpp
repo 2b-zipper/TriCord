@@ -250,9 +250,9 @@ const Country COUNTRIES[] = {
 constexpr int COUNTRY_COUNT = (int)std::size(COUNTRIES);
 
 constexpr float ROW_H = 24.0f;
-constexpr int VISIBLE_ROWS = 6;
+constexpr int VISIBLE_ROWS = 7;
 constexpr float HEADER_H = 34.0f;
-constexpr float FOOTER_H = 26.0f;
+constexpr float FOOTER_H = 10.0f;
 constexpr float LIST_H = ROW_H * VISIBLE_ROWS;
 constexpr float POPUP_W = 280.0f;
 constexpr float POPUP_H = HEADER_H + LIST_H + FOOTER_H;
@@ -396,26 +396,33 @@ void CountryPicker::render() {
 	const int last = std::min(COUNTRY_COUNT - 1, (int)((scroll + LIST_H) / ROW_H));
 	for (int i = first; i <= last; i++) {
 		const float y = LIST_TOP + i * ROW_H - scroll;
+		if (y >= LIST_BOTTOM) {
+			continue;
+		}
 		const bool isCursor = i == cursor;
-		drawPopupMenuItem(POPUP_X + 5.0f, y + 1.0f, rowRight - POPUP_X - 5.0f, ROW_H - 2.0f, 0.55f, isCursor,
-		                  ScreenManager::colorSelection());
+		const float itemTop = y + 1.0f;
+		const float itemBottom = std::min(y + ROW_H - 1.0f, LIST_BOTTOM);
+		if (itemBottom > itemTop) {
+			drawPopupMenuItem(POPUP_X + 5.0f, itemTop, rowRight - POPUP_X - 5.0f, itemBottom - itemTop, 0.55f, isCursor,
+			                  ScreenManager::colorSelection());
+		}
 
-		const std::string code = std::string("+") + COUNTRIES[i].dialCode;
-		const float codeW = measureText(code, 0.45f, 0.45f);
-		const float nameX = POPUP_X + 12.0f;
-		const float codeX = rowRight - 6.0f - codeW;
-		const u32 nameColor = isCursor ? ScreenManager::colorWhite() : ScreenManager::colorText();
-		const u32 codeColor = isCursor ? ScreenManager::colorWhite() : ScreenManager::colorTextMuted();
-		drawText(codeX, y + 5.0f, 0.6f, 0.45f, 0.45f, codeColor, code);
-		drawText(nameX, y + 5.0f, 0.6f, 0.45f, 0.45f, nameColor,
-		         getTruncatedText(COUNTRIES[i].name, codeX - nameX - 8.0f, 0.45f, 0.45f));
+		if (y + 18.0f <= LIST_BOTTOM) {
+			const std::string code = std::string("+") + COUNTRIES[i].dialCode;
+			const float codeW = measureText(code, 0.45f, 0.45f);
+			const float nameX = POPUP_X + 12.0f;
+			const float codeX = rowRight - 6.0f - codeW;
+			const u32 nameColor = isCursor ? ScreenManager::colorWhite() : ScreenManager::colorText();
+			const u32 codeColor = isCursor ? ScreenManager::colorWhite() : ScreenManager::colorTextMuted();
+			drawText(codeX, y + 5.0f, 0.6f, 0.45f, 0.45f, codeColor, code);
+			drawText(nameX, y + 5.0f, 0.6f, 0.45f, 0.45f, nameColor,
+			         getTruncatedText(COUNTRIES[i].name, codeX - nameX - 8.0f, 0.45f, 0.45f));
+		}
 	}
 
-	// Rows scroll underneath the header and footer, which are painted back over them.
+	// Rows scroll underneath the header, which is painted back over them.
 	drawRoundedRect(POPUP_X, POPUP_Y, 0.65f, POPUP_W, HEADER_H, POPUP_RADIUS, background);
 	C2D_DrawRectSolid(POPUP_X, POPUP_Y + POPUP_RADIUS, 0.65f, POPUP_W, HEADER_H - POPUP_RADIUS, background);
-	drawRoundedRect(POPUP_X, LIST_BOTTOM, 0.65f, POPUP_W, FOOTER_H, POPUP_RADIUS, background);
-	C2D_DrawRectSolid(POPUP_X, LIST_BOTTOM, 0.65f, POPUP_W, FOOTER_H - POPUP_RADIUS, background);
 
 	drawCenteredText(POPUP_Y + 10.0f, 0.7f, 0.55f, 0.55f, ScreenManager::colorText(), TR("login.country.title"),
 	                 BOTTOM_SCREEN_WIDTH);
@@ -424,9 +431,6 @@ void CountryPicker::render() {
 	const float thumbH = std::max(10.0f, LIST_H * LIST_H / (COUNTRY_COUNT * ROW_H));
 	const float thumbY = LIST_TOP + (LIST_H - thumbH) * (scroll / MAX_SCROLL);
 	drawRoundedRect(POPUP_X + POPUP_W - 10.0f, thumbY, 0.7f, 4.0f, thumbH, 2.0f, ScreenManager::colorTextMuted());
-
-	drawCenteredText(LIST_BOTTOM + 7.0f, 0.7f, 0.4f, 0.4f, ScreenManager::colorTextMuted(),
-	                 "\uE000: " + TR("common.select") + "  \uE001: " + TR("common.cancel"), BOTTOM_SCREEN_WIDTH);
 }
 
 } // namespace UI

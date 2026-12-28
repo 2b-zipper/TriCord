@@ -116,6 +116,8 @@ class Config {
 	void setTypingIndicatorEnabled(bool enabled);
 	bool isNotificationSoundEnabled() const { return notificationSound; }
 	void setNotificationSoundEnabled(bool enabled);
+	bool isInAppNotificationsEnabled() const { return inAppNotifications; }
+	void setInAppNotificationsEnabled(bool enabled);
 	bool isFileLoggingEnabled() const { return fileLoggingEnabled; }
 	void setFileLoggingEnabled(bool enabled);
 
@@ -150,6 +152,7 @@ class Config {
 	int themeType;
 	bool typingIndicatorEnabled;
 	bool notificationSound;
+	bool inAppNotifications;
 	bool fileLoggingEnabled;
 	bool disclaimerAccepted;
 	bool showAvatars;

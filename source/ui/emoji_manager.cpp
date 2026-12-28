@@ -21,6 +21,14 @@ std::string emojiUrl(const std::string &emojiId, const char *extension) {
 	return "https://media.discordapp.net/emojis/" + emojiId + extension + "?size=32";
 }
 
+std::string stripFe0f(std::string s) {
+	size_t p = 0;
+	while ((p = s.find("-fe0f", p)) != std::string::npos) {
+		s.erase(p, 5);
+	}
+	return s;
+}
+
 } // namespace
 
 EmojiManager &EmojiManager::getInstance() {
@@ -67,6 +75,7 @@ void EmojiManager::loadEmojiData() {
 		return a.order < b.order;
 	});
 
+	strippedTwemojiNames.clear();
 	std::unordered_set<std::string> availableFiles;
 	DIR *dir = opendir("romfs:/twemoji17/");
 	if (dir) {
@@ -74,7 +83,11 @@ void EmojiManager::loadEmojiData() {
 		while ((ent = readdir(dir)) != NULL) {
 			std::string fname = ent->d_name;
 			if (fname.size() > 4 && fname.substr(fname.size() - 4) == ".png") {
-				availableFiles.insert(fname.substr(0, fname.size() - 4));
+				std::string baseName = fname.substr(0, fname.size() - 4);
+				availableFiles.insert(baseName);
+				if (baseName.find("-fe0f") != std::string::npos) {
+					strippedTwemojiNames[stripFe0f(baseName)] = baseName;
+				}
 			}
 		}
 		closedir(dir);
@@ -198,6 +211,7 @@ void EmojiManager::shutdown() {
 	priorityQueue.clear();
 	backgroundQueue.clear();
 	inQueue.clear();
+	strippedTwemojiNames.clear();
 	dataLoaded = false;
 }
 
@@ -224,20 +238,23 @@ void EmojiManager::loaderWorker() {
 		if (it == twemojiCache.end() || !it->second.isLoading) {
 			continue;
 		}
+		std::string stripped = stripFe0f(hex);
+		std::string resolvedName;
+		auto nameIt = strippedTwemojiNames.find(stripped);
+		if (nameIt != strippedTwemojiNames.end()) {
+			resolvedName = nameIt->second;
+		}
 		lock.unlock();
 
 		std::string path = "romfs:/twemoji17/" + hex + ".png";
 		FILE *f = fopen(path.c_str(), "rb");
-		if (!f) {
-			std::string s = hex;
-			size_t p = 0;
-			while ((p = s.find("-fe0f")) != std::string::npos) {
-				s.erase(p, 5);
-			}
-			if (s != hex) {
-				path = "romfs:/twemoji17/" + s + ".png";
-				f = fopen(path.c_str(), "rb");
-			}
+		if (!f && stripped != hex) {
+			path = "romfs:/twemoji17/" + stripped + ".png";
+			f = fopen(path.c_str(), "rb");
+		}
+		if (!f && !resolvedName.empty() && resolvedName != hex && resolvedName != stripped) {
+			path = "romfs:/twemoji17/" + resolvedName + ".png";
+			f = fopen(path.c_str(), "rb");
 		}
 
 		Utils::Image::TiledData tiled;

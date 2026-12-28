@@ -83,6 +83,7 @@ class EmojiManager {
 
 	std::vector<EmojiCategory> categories;
 	std::vector<std::string> allCodepoints;
+	std::unordered_map<std::string, std::string> strippedTwemojiNames;
 	bool dataLoaded = false;
 
 	std::shared_mutex cacheMutex;

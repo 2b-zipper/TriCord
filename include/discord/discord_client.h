@@ -18,6 +18,8 @@
 #include <string>
 #include <string_view>
 #include <thread>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace Network {
@@ -87,6 +89,9 @@ class DiscordClient {
 
 	bool connect(const std::string &token);
 	void disconnect();
+	// Drops the gateway connection and resumes on a new one, for when it may have died
+	// without an error, such as while the console was asleep.
+	void requestReconnect();
 
 	bool isConnected() const {
 		return state != ConnectionState::DISCONNECTED && state != ConnectionState::DISCONNECTED_ERROR;
@@ -195,6 +200,8 @@ class DiscordClient {
 	                        const std::string &around = "");
 	void fetchMessagesBeforeAsync(const std::string &channelId, const std::string &beforeId, int limit,
 	                              MessagesCallback cb);
+	void fetchMessagesAfterAsync(const std::string &channelId, const std::string &afterId, int limit,
+	                             MessagesCallback cb);
 	void fetchMessage(const std::string &channelId, const std::string &messageId, SingleMessageCallback cb);
 	void sendMessage(const std::string &channelId, const std::string &content, SendMessageCallback cb = nullptr,
 	                 const std::string &nonce = "");
@@ -214,6 +221,7 @@ class DiscordClient {
 	void fetchGuildDetails(const std::string &guildId, std::function<void(bool)> cb = nullptr);
 	void fetchUserProfile(const std::string &userId);
 	UserProfile getUserProfile(const std::string &userId);
+	UserPresence getUserPresence(const std::string &userId);
 	void exchangeTicketForToken(const std::string &ticket, TokenCallback cb);
 	// Replies arrive as Guild Members Chunk, not to the caller.
 	void requestMembers(const std::string &guildId, const std::vector<std::string> &userIds);
@@ -308,7 +316,8 @@ class DiscordClient {
 	bool parseReady(JsonPull &p, ReadyData &ready, rapidjson::Document &voiceStates);
 	bool parseReadyGuilds(JsonPull &p, ReadyData &ready, rapidjson::Document &voiceStates);
 	bool parseGuildFields(JsonPull &p, Guild &guild, const std::string &userId, rapidjson::Document *voiceStates,
-	                      bool keepDetails, bool *unavailable = nullptr);
+	                      bool keepDetails, bool *unavailable = nullptr,
+	                      std::unordered_map<std::string, UserPresence> *presences = nullptr);
 	bool parseChannelArray(JsonPull &p, rapidjson::Document &item, std::vector<Channel> &out, bool &fits);
 	void finishParsedGuild(Guild &guild, const std::string &userId);
 	void computeViewable(Guild &guild, const std::string &userId);
@@ -339,6 +348,10 @@ class DiscordClient {
 	                                      const std::vector<std::string> &values, const std::string &nonce);
 	std::string buildModalSubmit(const Modal &modal, const std::string &nonce);
 	void handlePresenceUpdate(const rapidjson::Value &d);
+	void handlePresencesReplace(const rapidjson::Value &d);
+	void handleGuildMemberListUpdate(const rapidjson::Value &d);
+	void subscribeUserPresence(const std::vector<std::string> &guildIds, const std::string &userId);
+	void sendGuildSubscriptionLocked(const std::string &guildId);
 	void handleUserSettingsUpdate(const rapidjson::Value &d);
 	void handleUserGuildSettingsUpdate(const rapidjson::Value &d);
 	void handleSessionsReplace(const rapidjson::Value &d);
@@ -397,6 +410,10 @@ class DiscordClient {
 	std::map<std::string, std::string> channelToGuildCache;
 	std::map<std::string, ReadState> readStates;
 	std::map<std::string, GuildNotificationSettings> notificationSettings;
+	std::unordered_map<std::string, UserPresence> userPresences;
+	std::unordered_map<std::string, std::vector<std::string>> subscribedMembersByGuild;
+	std::unordered_map<std::string, std::string> lastSubscribedChannelByGuild;
+	std::unordered_set<std::string> subscribedPresenceUsers;
 
 	std::string token;
 	std::atomic<ConnectionState> state;
@@ -410,6 +427,8 @@ class DiscordClient {
 	std::atomic<uint64_t> lastSequence;
 	std::atomic<bool> reconnectRequested{false};
 	std::atomic<bool> reconnectLater{false};
+	// Until then a resume host that cannot be reached is retried rather than giving up the session.
+	std::atomic<uint64_t> resumeRetryUntil{0};
 
 	bool isConnecting;
 	bool stopWorker;
@@ -481,6 +500,7 @@ class DiscordClient {
 	uint64_t reactionRetryAt = 0;
 
 	std::map<std::string, std::vector<TypingUser>> typingUsers;
+	std::unordered_map<std::string, uint64_t> lastTypingSentAt;
 	// The gateway is the only source of these: REST history never returns them.
 	std::map<std::string, std::vector<Message>> ephemeralMessages;
 	std::map<std::string, UserProfile> profileCache;

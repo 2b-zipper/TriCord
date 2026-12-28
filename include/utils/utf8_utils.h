@@ -14,6 +14,7 @@ std::string hexToUtf8(const std::string &hex);
 std::string utf8ToHex(const std::string &utf8);
 
 bool isEmoji(uint32_t cp);
+bool isEmojiStart(const std::string &text, size_t cursor);
 bool isEmojiModifier(uint32_t cp);
 bool isEmojiJoiner(uint32_t cp);
 

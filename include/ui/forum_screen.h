@@ -29,15 +29,22 @@ class ForumScreen : public Screen {
 	std::string guildId;
 	struct ThreadInfo {
 		Discord::Channel channel;
+		mutable std::string cachedDisplayName;
+		mutable u32 cachedNameColor = 0;
+		mutable bool authorResolved = false;
 		mutable std::string truncatedTitle;
+		mutable float cachedTitleW = -1.0f;
 		mutable std::string truncatedPreview;
-		mutable bool titleProcessed = false;
-		mutable bool previewProcessed = false;
+		mutable float cachedPreviewW = -1.0f;
 	};
 	std::vector<ThreadInfo> threads;
+	std::vector<float> cardYs;
+	std::vector<float> cardHeights;
 	int activeThreadCount;
 	int selectedIndex;
-	int scrollOffset;
+	float scrollY = 0.0f;
+	float contentHeight = 0.0f;
+	float archiveHeaderY = -1.0f;
 
 	int repeatTimer;
 	u32 lastKey;
@@ -52,11 +59,16 @@ class ForumScreen : public Screen {
 	bool isDraggingBottom = false;
 
 	void fetchThreads();
-	void renderThreadCard(int index, float y);
+	void rebuildLayout();
+	void ensureSelectionVisible();
+	void renderThreadCard(int index, float y, float h);
 
-	static constexpr float CARD_HEIGHT = 80.0f;
-	static constexpr float CARD_WIDTH = 360.0f;
-	static constexpr float MARGIN = 10.0f;
+	static constexpr float HEADER_H = 26.0f;
+	static constexpr float CARD_X = 10.0f;
+	static constexpr float CARD_WIDTH = 374.0f;
+	static constexpr float CARD_HEIGHT_FULL = 62.0f;
+	static constexpr float CARD_HEIGHT_COMPACT = 44.0f;
+	static constexpr float CARD_GAP = 6.0f;
 };
 
 } // namespace UI

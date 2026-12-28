@@ -5,6 +5,7 @@
 #include "log.h"
 #include "network/http_client.h"
 #include "network/network_manager.h"
+#include "ui/screen_manager.h"
 #include "utils/gif_decoder.h"
 #include "utils/image_utils.h"
 #include "utils/json_utils.h"
@@ -36,6 +37,8 @@ namespace {
 // Closing with anything but 1000 or 1001 keeps the session alive for a resume.
 constexpr int RESUMABLE_CLOSE_CODE = 4000;
 constexpr int RECONNECT_LATER_SECONDS = 60;
+// After a requested reconnect, such as on waking from sleep, Wi-Fi can take a while to come back.
+constexpr uint64_t RESUME_RETRY_WINDOW_MS = 30000;
 // Heap kept free for everything the app does after login.
 constexpr size_t GUILD_DATA_RESERVE = 4 * 1024 * 1024;
 constexpr int INTERACTION_MESSAGE_COMPONENT = 3;
@@ -45,6 +48,41 @@ constexpr size_t MAX_EPHEMERAL_PER_CHANNEL = 20;
 bool hasRoomForGuildData() { return Utils::System::heapFreeBytes() >= GUILD_DATA_RESERVE; }
 
 bool isStreamedEvent(const std::string &event) { return event == "READY" || event == "GUILD_CREATE"; }
+
+bool isMuteActive(bool muted, const std::string &endTime) {
+	if (!muted) {
+		return false;
+	}
+	if (endTime.empty()) {
+		return true;
+	}
+	time_t muteEnd = UI::MessageUtils::parseISO8601(endTime);
+	if (muteEnd == 0) {
+		return false;
+	}
+	return muteEnd > UI::MessageUtils::getUtcNow();
+}
+
+std::string collapseNotificationText(const std::string &src) {
+	std::string out;
+	out.reserve(src.size());
+	bool lastSpace = true;
+	for (unsigned char c : src) {
+		if (c == '\r' || c == '\n' || c == '\t' || c == ' ') {
+			if (!lastSpace) {
+				out.push_back(' ');
+				lastSpace = true;
+			}
+		} else {
+			out.push_back(static_cast<char>(c));
+			lastSpace = false;
+		}
+	}
+	if (!out.empty() && out.back() == ' ') {
+		out.pop_back();
+	}
+	return out;
+}
 
 // False when the text ends before "t", which for a prefix means it comes later.
 bool peekEventName(const char *json, size_t size, std::string &event) {
@@ -103,6 +141,48 @@ UserStatus stringToStatus(const std::string &s) {
 		return UserStatus::OFFLINE;
 	}
 	return UserStatus::UNKNOWN;
+}
+
+bool parsePresenceEntry(const rapidjson::Value &entry, std::unordered_map<std::string, UserPresence> &out) {
+	if (!entry.IsObject()) {
+		return false;
+	}
+	std::string userId;
+	auto userIt = entry.FindMember("user");
+	if (userIt != entry.MemberEnd() && userIt->value.IsObject()) {
+		userId = Utils::Json::getString(userIt->value, "id");
+	} else {
+		userId = Utils::Json::getString(entry, "user_id");
+	}
+	if (userId.empty()) {
+		return false;
+	}
+
+	UserStatus status = stringToStatus(Utils::Json::getString(entry, "status"));
+	if (status == UserStatus::UNKNOWN) {
+		return false;
+	}
+	if (status == UserStatus::OFFLINE || status == UserStatus::INVISIBLE) {
+		return out.erase(userId) > 0;
+	}
+
+	bool mobileOnly = false;
+	if (status == UserStatus::ONLINE) {
+		auto cs = entry.FindMember("client_status");
+		if (cs != entry.MemberEnd() && cs->value.IsObject()) {
+			std::string mob = Utils::Json::getString(cs->value, "mobile");
+			std::string desk = Utils::Json::getString(cs->value, "desktop");
+			std::string web = Utils::Json::getString(cs->value, "web");
+			mobileOnly = !mob.empty() && desk.empty() && web.empty();
+		}
+	}
+
+	auto it = out.find(userId);
+	if (it != out.end() && it->second.status == status && it->second.mobileOnly == mobileOnly) {
+		return false;
+	}
+	out[userId] = {status, mobileOnly};
+	return true;
 }
 
 std::string urlEncode(const std::string &value) {
@@ -261,6 +341,12 @@ void DiscordClient::disconnect() {
 
 	std::lock_guard<std::recursive_mutex> lock(clientMutex);
 	isConnecting = false;
+	userPresences.clear();
+	subscribedMembersByGuild.clear();
+	lastSubscribedChannelByGuild.clear();
+	subscribedPresenceUsers.clear();
+	typingUsers.clear();
+	lastTypingSentAt.clear();
 
 	{
 		std::lock_guard<std::mutex> qLock(queueMutex);
@@ -334,7 +420,10 @@ void DiscordClient::runNetworkThread(const std::string &token) {
 		setStatus(Core::I18n::getInstance().get("login.status.connecting"));
 		if (!ws.connect(gatewayUrl)) {
 			setStatus(Core::I18n::getInstance().get("login.status.connect_failed"));
-			if (resuming) {
+			if (resuming && osGetTime() < resumeRetryUntil) {
+				// The network may not be back yet, and a new session would lose what was missed.
+				svcSleepThread(1ULL * 1000 * 1000 * 1000);
+			} else if (resuming) {
 				Logger::log("[Gateway] Resume host unreachable, starting a new session");
 				invalidateSession();
 			} else {
@@ -351,7 +440,7 @@ void DiscordClient::runNetworkThread(const std::string &token) {
 
 		while (ws.isConnected() && state != ConnectionState::DISCONNECTED) {
 			if (reconnectRequested.exchange(false)) {
-				Logger::log("[Gateway] Reconnecting at the server's request");
+				Logger::log("[Gateway] Reconnecting as requested");
 				ws.disconnect(RESUMABLE_CLOSE_CODE);
 				break;
 			}
@@ -475,12 +564,28 @@ void DiscordClient::triggerTypingIndicator(const std::string &channelId) {
 	if (!Config::getInstance().isTypingIndicatorEnabled()) {
 		return;
 	}
-	if (channelId.empty()) {
+	if (channelId.empty() || token.empty()) {
 		return;
 	}
+	const uint64_t now = osGetTime();
+	{
+		std::lock_guard<std::recursive_mutex> lock(clientMutex);
+		auto it = lastTypingSentAt.find(channelId);
+		if (it != lastTypingSentAt.end() && now - it->second < 8000) {
+			return;
+		}
+		lastTypingSentAt[channelId] = now;
+	}
 	std::string url = "https://discord.com/api/v10/channels/" + channelId + "/typing";
-	Network::NetworkManager::getInstance().enqueue(url, "POST", "", Network::RequestPriority::INTERACTIVE,
-	                                               [](const Network::HttpResponse &) {}, {{"Authorization", token}});
+	// HttpClient sets Content-Type: application/json by default, so send "{}" instead of an empty body.
+	Network::NetworkManager::getInstance().enqueue(
+	    url, "POST", "{}", Network::RequestPriority::INTERACTIVE,
+	    [](const Network::HttpResponse &resp) {
+		    if (!resp.success || resp.statusCode >= 400) {
+			    Logger::log("[Typing] Failed to send typing indicator: %d (%s)", resp.statusCode, resp.error.c_str());
+		    }
+	    },
+	    {{"Authorization", token}});
 }
 
 void DiscordClient::ringCall(const std::string &channelId) {
@@ -784,6 +889,8 @@ std::string DiscordClient::buildModalSubmit(const Modal &modal, const std::strin
 		writer.EndObject();
 	}
 	writer.EndArray();
+	writer.Key("presences");
+	writer.Bool(true);
 	writer.EndObject();
 	writer.EndObject();
 	return s.GetString();
@@ -906,6 +1013,7 @@ void DiscordClient::processStreamedMessage(Network::JsonInputStream &stream, con
 	bool unavailable = false;
 	bool hasSequence = false;
 	uint64_t sequence = 0;
+	std::unordered_map<std::string, UserPresence> guildPresences;
 
 	bool parsed = p.next() && p.token() == Token::START_OBJECT;
 	std::string key;
@@ -923,7 +1031,8 @@ void DiscordClient::processStreamedMessage(Network::JsonInputStream &stream, con
 			guild = std::make_unique<Guild>();
 			std::string userId = getCurrentUser().id;
 			parsed = p.next() && p.token() == Token::START_OBJECT &&
-			         parseGuildFields(p, *guild, userId, &voiceStates, hasRoomForGuildData(), &unavailable);
+			         parseGuildFields(p, *guild, userId, &voiceStates, hasRoomForGuildData(), &unavailable,
+			                          &guildPresences);
 		} else {
 			parsed = p.skipValue();
 		}
@@ -943,6 +1052,13 @@ void DiscordClient::processStreamedMessage(Network::JsonInputStream &stream, con
 	} else if (guild) {
 		// An outage sends the guild as unavailable, which must not wipe what is cached.
 		if (!unavailable) {
+			if (!guildPresences.empty()) {
+				std::lock_guard<std::recursive_mutex> lock(clientMutex);
+				for (const auto &entry : guildPresences) {
+					userPresences[entry.first] = entry.second;
+				}
+				Utils::requestRedraw();
+			}
 			applyGuildCreate(*guild, voiceStates);
 		}
 	} else if (!voiceStates.Empty()) {
@@ -1041,6 +1157,15 @@ void DiscordClient::handleDispatch(const rapidjson::Document &doc) {
 
 	if (t == "RESUMED") {
 		handleResumed();
+		return;
+	}
+
+	if (t == "PRESENCES_REPLACE" && doc.HasMember("d") && doc["d"].IsArray()) {
+		handlePresencesReplace(doc["d"]);
+		return;
+	}
+	if (t == "SESSIONS_REPLACE" && doc.HasMember("d") && doc["d"].IsArray()) {
+		handleSessionsReplace(doc["d"]);
 		return;
 	}
 
@@ -1171,14 +1296,38 @@ void DiscordClient::handleDispatch(const rapidjson::Document &doc) {
 		handleInteractionResult(d, InteractionResult::MODAL);
 	} else if (t == "PRESENCE_UPDATE") {
 		handlePresenceUpdate(d);
+	} else if (t == "GUILD_MEMBER_LIST_UPDATE") {
+		handleGuildMemberListUpdate(d);
+	} else if (t == "READY_SUPPLEMENTAL") {
+		if (d.HasMember("merged_presences") && d["merged_presences"].IsObject()) {
+			const rapidjson::Value &mp = d["merged_presences"];
+			bool changed = false;
+			std::lock_guard<std::recursive_mutex> lock(clientMutex);
+			if (mp.HasMember("friends") && mp["friends"].IsArray()) {
+				for (const auto &entry : mp["friends"].GetArray()) {
+					changed = parsePresenceEntry(entry, userPresences) || changed;
+				}
+			}
+			if (mp.HasMember("guilds") && mp["guilds"].IsArray()) {
+				for (const auto &arr : mp["guilds"].GetArray()) {
+					if (!arr.IsArray()) {
+						continue;
+					}
+					for (const auto &entry : arr.GetArray()) {
+						changed = parsePresenceEntry(entry, userPresences) || changed;
+					}
+				}
+			}
+			if (changed) {
+				Utils::requestRedraw();
+			}
+		}
 	} else if (t == "USER_SETTINGS_UPDATE") {
 		handleUserSettingsUpdate(d);
 	} else if (t == "MESSAGE_ACK") {
 		handleMessageAck(d);
 	} else if (t == "USER_GUILD_SETTINGS_UPDATE") {
 		handleUserGuildSettingsUpdate(d);
-	} else if (t == "SESSIONS_REPLACE") {
-		handleSessionsReplace(d);
 	} else if (t == "THREAD_CREATE" || t == "THREAD_UPDATE") {
 		handleChannelCreateUpdate(d);
 	} else if (t == "THREAD_LIST_SYNC") {
@@ -1326,6 +1475,7 @@ struct DiscordClient::ReadyData {
 	std::vector<GuildFolder> folders;
 	std::map<std::string, GuildNotificationSettings> notificationSettings;
 	std::map<std::string, ReadState> readStates;
+	std::unordered_map<std::string, UserPresence> presences;
 	std::string resumeGatewayUrl;
 };
 
@@ -1347,6 +1497,7 @@ bool DiscordClient::parseReady(JsonPull &p, ReadyData &ready, rapidjson::Documen
 	rapidjson::Document &item = scratch.get();
 	bool keepPrivateChannels = true;
 	bool keepReadStates = true;
+	bool keepPresences = true;
 
 	return forEachMember(p, [&](const std::string &key) {
 		if (key == "session_id") {
@@ -1400,6 +1551,59 @@ bool DiscordClient::parseReady(JsonPull &p, ReadyData &ready, rapidjson::Documen
 				parseUserGuildSettings(entry, ready.notificationSettings);
 			});
 		}
+		if (key == "presences") {
+			return forEachElement(p, item, [&](const rapidjson::Value &entry) {
+				if (!keepPresences) {
+					return;
+				}
+				if (ready.presences.size() % 256 == 255 && !hasRoomForGuildData()) {
+					keepPresences = false;
+					return;
+				}
+				parsePresenceEntry(entry, ready.presences);
+			});
+		}
+		if (key == "merged_presences") {
+			JsonPull::Token opened = openValue(p);
+			if (opened != JsonPull::Token::START_OBJECT) {
+				return opened == JsonPull::Token::START_ARRAY ? p.skipRest() : opened != JsonPull::Token::NONE;
+			}
+			auto addPresence = [&](const rapidjson::Value &entry) {
+				if (!keepPresences) {
+					return;
+				}
+				if (ready.presences.size() % 256 == 255 && !hasRoomForGuildData()) {
+					keepPresences = false;
+					return;
+				}
+				parsePresenceEntry(entry, ready.presences);
+			};
+			return forEachMember(p, [&](const std::string &mpKey) {
+				if (mpKey == "friends") {
+					return forEachElement(p, item, addPresence);
+				}
+				if (mpKey == "guilds") {
+					JsonPull::Token gOpened = openValue(p);
+					if (gOpened != JsonPull::Token::START_ARRAY) {
+						return gOpened == JsonPull::Token::START_OBJECT ? p.skipRest()
+						                                                : gOpened != JsonPull::Token::NONE;
+					}
+					while (p.next() && p.token() != JsonPull::Token::END_ARRAY) {
+						if (p.token() == JsonPull::Token::START_ARRAY) {
+							if (!captureObjects(p, item, addPresence)) {
+								return false;
+							}
+						} else if (p.token() == JsonPull::Token::START_OBJECT) {
+							if (!p.skipRest()) {
+								return false;
+							}
+						}
+					}
+					return p.ok();
+				}
+				return p.skipValue();
+			});
+		}
 		if (key == "read_state") {
 			return forEachEntry(p, item, [&](const rapidjson::Value &entry) {
 				if (!keepReadStates) {
@@ -1438,7 +1642,7 @@ bool DiscordClient::parseReadyGuilds(JsonPull &p, ReadyData &ready, rapidjson::D
 		keepDetails = keepDetails && hasRoomForGuildData();
 
 		Guild guild;
-		if (!parseGuildFields(p, guild, ready.user.id, &voiceStates, keepDetails)) {
+		if (!parseGuildFields(p, guild, ready.user.id, &voiceStates, keepDetails, nullptr, &ready.presences)) {
 			return false;
 		}
 		keepDetails = keepDetails && guild.channelsLoaded;
@@ -1468,7 +1672,8 @@ void DiscordClient::invalidateSession() {
 
 // Expects the opening brace consumed; without keepDetails the guild is left to load on demand.
 bool DiscordClient::parseGuildFields(JsonPull &p, Guild &guild, const std::string &userId,
-                                     rapidjson::Document *voiceStates, bool keepDetails, bool *unavailable) {
+                                     rapidjson::Document *voiceStates, bool keepDetails, bool *unavailable,
+                                     std::unordered_map<std::string, UserPresence> *presences) {
 	Utils::Json::ScratchDocument scratch;
 	rapidjson::Document &item = scratch.get();
 	rapidjson::SizeType firstVoiceState = voiceStates ? voiceStates->Size() : 0;
@@ -1501,6 +1706,11 @@ bool DiscordClient::parseGuildFields(JsonPull &p, Guild &guild, const std::strin
 		if (key == "approximate_presence_count") {
 			bool read = p.readValue();
 			guild.approximatePresenceCount = (int)p.asInt64();
+			return read;
+		}
+		if (key == "default_message_notifications") {
+			bool read = p.readValue();
+			guild.defaultMessageNotifications = (int)p.asInt64();
 			return read;
 		}
 		if (key == "member_count") {
@@ -1551,6 +1761,10 @@ bool DiscordClient::parseGuildFields(JsonPull &p, Guild &guild, const std::strin
 		if (key == "channels" && keepDetails) {
 			guild.channels.clear();
 			return parseChannelArray(p, item, guild.channels, keepDetails);
+		}
+		if (key == "presences" && keepDetails && presences) {
+			return forEachElement(p, item,
+			                      [&](const rapidjson::Value &entry) { parsePresenceEntry(entry, *presences); });
 		}
 		if (key == "voice_states" && voiceStates) {
 			return forEachElement(p, item, [&](const rapidjson::Value &state) {
@@ -1660,9 +1874,10 @@ void DiscordClient::applyReady(ReadyData &ready, rapidjson::Document &voiceState
 		connectionCallback();
 	}
 
-	Logger::log("[Gateway] Parsed %zu guilds, %zu private channels, %zu notification settings, %zu read states",
+	Logger::log("[Gateway] Parsed %zu guilds, %zu private channels, %zu notification settings, %zu read states, "
+	            "%zu presences",
 	            ready.guilds.size(), ready.privateChannels.size(), ready.notificationSettings.size(),
-	            ready.readStates.size());
+	            ready.readStates.size(), ready.presences.size());
 
 	setStatus(Core::I18n::getInstance().get("login.status.processing_settings"));
 	for (auto &guild : ready.guilds) {
@@ -1704,6 +1919,12 @@ void DiscordClient::applyReady(ReadyData &ready, rapidjson::Document &voiceState
 	folders = std::move(ready.folders);
 	readStates = std::move(ready.readStates);
 	notificationSettings = std::move(ready.notificationSettings);
+	userPresences = std::move(ready.presences);
+	subscribedMembersByGuild.clear();
+	lastSubscribedChannelByGuild.clear();
+	subscribedPresenceUsers.clear();
+	typingUsers.clear();
+	lastTypingSentAt.clear();
 	guildLoadFailed.clear();
 
 	voiceParticipants.clear();
@@ -1752,6 +1973,7 @@ void DiscordClient::applyGuildDetailsLocked(Guild &guild, Guild &details) {
 	guild.description = details.description;
 	guild.approximateMemberCount = details.approximateMemberCount;
 	guild.approximatePresenceCount = details.approximatePresenceCount;
+	guild.defaultMessageNotifications = details.defaultMessageNotifications;
 	if (!details.roles.empty()) {
 		guild.roles = std::move(details.roles);
 	}
@@ -1952,14 +2174,15 @@ void DiscordClient::handleTypingStart(const rapidjson::Value &d) {
 
 	std::string channelId = Utils::Json::getString(d, "channel_id");
 	std::string userId = Utils::Json::getString(d, "user_id");
+	std::string guildId = Utils::Json::getString(d, "guild_id");
 
 	Logger::log("TYPING_START: channel=%s user=%s (me=%s)", channelId.c_str(), userId.c_str(), currentUser.id.c_str());
 
-	if (userId == currentUser.id) {
+	if (channelId.empty() || userId.empty() || userId == currentUser.id) {
 		return;
 	}
 
-	std::string displayName = userId;
+	std::string displayName;
 	if (d.HasMember("member") && d["member"].IsObject()) {
 		const rapidjson::Value &member = d["member"];
 		std::string nick = Utils::Json::getString(member, "nick");
@@ -1968,12 +2191,63 @@ void DiscordClient::handleTypingStart(const rapidjson::Value &d) {
 		} else if (member.HasMember("user") && member["user"].IsObject()) {
 			const rapidjson::Value &user = member["user"];
 			std::string globalName = Utils::Json::getString(user, "global_name");
-			if (!globalName.empty()) {
-				displayName = globalName;
-			} else {
-				displayName = Utils::Json::getString(user, "username");
+			displayName = !globalName.empty() ? globalName : Utils::Json::getString(user, "username");
+		}
+	}
+
+	if (displayName.empty()) {
+		for (const auto &pc : privateChannels) {
+			if (pc.id != channelId) {
+				continue;
+			}
+			for (const auto &r : pc.recipients) {
+				if (r.id == userId) {
+					displayName = !r.global_name.empty() ? r.global_name : r.username;
+					break;
+				}
+			}
+			break;
+		}
+	}
+	if (displayName.empty()) {
+		for (const auto &pc : privateChannels) {
+			for (const auto &r : pc.recipients) {
+				if (r.id == userId) {
+					displayName = !r.global_name.empty() ? r.global_name : r.username;
+					break;
+				}
+			}
+			if (!displayName.empty()) {
+				break;
 			}
 		}
+	}
+	if (displayName.empty() && !guildId.empty()) {
+		const Guild *g = findGuildLocked(guildId);
+		if (g) {
+			for (const auto &m : g->members) {
+				if (m.user_id == userId) {
+					displayName = !m.nickname.empty() ? m.nickname : (!m.globalName.empty() ? m.globalName : m.username);
+					break;
+				}
+			}
+		}
+	}
+	if (displayName.empty()) {
+		for (const auto &g : guilds) {
+			for (const auto &m : g.members) {
+				if (m.user_id == userId) {
+					displayName = !m.nickname.empty() ? m.nickname : (!m.globalName.empty() ? m.globalName : m.username);
+					break;
+				}
+			}
+			if (!displayName.empty()) {
+				break;
+			}
+		}
+	}
+	if (displayName.empty()) {
+		displayName = userId;
 	}
 
 	TypingUser user;
@@ -1987,6 +2261,9 @@ void DiscordClient::handleTypingStart(const rapidjson::Value &d) {
 	for (auto &u : users) {
 		if (u.userId == userId) {
 			u.timestamp = user.timestamp;
+			if (!user.displayName.empty()) {
+				u.displayName = user.displayName;
+			}
 			found = true;
 			Logger::log("Updated typing timestamp for user %s", userId.c_str());
 			break;
@@ -1994,8 +2271,9 @@ void DiscordClient::handleTypingStart(const rapidjson::Value &d) {
 	}
 	if (!found) {
 		users.push_back(user);
-		Logger::log("Added typing user %s to channel %s", userId.c_str(), channelId.c_str());
+		Logger::log("Added typing user %s (%s) to channel %s", userId.c_str(), displayName.c_str(), channelId.c_str());
 	}
+	Utils::requestRedraw();
 }
 
 void DiscordClient::handleMessageCreate(const rapidjson::Value &d) {
@@ -2006,14 +2284,23 @@ void DiscordClient::handleMessageCreate(const rapidjson::Value &d) {
 		messageCallback(msg);
 	}
 
-	if (typingUsers.find(msg.channelId) != typingUsers.end()) {
-		auto &users = typingUsers[msg.channelId];
+	auto typingIt = typingUsers.find(msg.channelId);
+	if (typingIt != typingUsers.end()) {
+		auto &users = typingIt->second;
+		bool erased = false;
 		for (auto it = users.begin(); it != users.end();) {
 			if (it->userId == msg.author.id) {
 				it = users.erase(it);
+				erased = true;
 			} else {
 				++it;
 			}
+		}
+		if (users.empty()) {
+			typingUsers.erase(typingIt);
+		}
+		if (erased) {
+			Utils::requestRedraw();
 		}
 	}
 
@@ -2073,7 +2360,12 @@ void DiscordClient::handleMessageCreate(const rapidjson::Value &d) {
 		return;
 	}
 
-	std::string guildId = getGuildIdFromChannel(msg.channelId);
+	std::string payloadGuildId = Utils::Json::getString(d, "guild_id");
+	if (!payloadGuildId.empty() && !msg.channelId.empty()) {
+		channelToGuildCache[msg.channelId] = payloadGuildId;
+	}
+
+	std::string guildId = !payloadGuildId.empty() ? payloadGuildId : getGuildIdFromChannel(msg.channelId);
 	bool isPrivate = guildId.empty() || guildId == "DM";
 
 	bool mentioned = isUserMentioned(msg);
@@ -2086,36 +2378,137 @@ void DiscordClient::handleMessageCreate(const rapidjson::Value &d) {
 		}
 	}
 
-	bool playSound = false;
+	bool isMuted = false;
+	int notifyLevel = 0;
+	bool shouldNotify = false;
 	if (isPrivate) {
-		playSound = true;
+		auto gsIt = notificationSettings.find("");
+		if (gsIt != notificationSettings.end()) {
+			auto chIt = gsIt->second.channelOverrides.find(msg.channelId);
+			if (chIt != gsIt->second.channelOverrides.end()) {
+				isMuted = isMuteActive(chIt->second.muted, chIt->second.muteEndTime);
+			}
+		}
+		shouldNotify = !isMuted;
 	} else {
-		bool isMuted = gs ? gs->muted : false;
-		int notifyLevel = gs ? gs->messageNotifications : 0;
+		const Guild *guildPtr = findGuildLocked(guildId);
+		notifyLevel = guildPtr ? guildPtr->defaultMessageNotifications : 0;
+		isMuted = gs ? isMuteActive(gs->muted, gs->muteEndTime) : false;
 
 		if (gs) {
+			if (gs->flags & (1 << 11)) {
+				notifyLevel = 0;
+			} else if (gs->flags & (1 << 12)) {
+				notifyLevel = 1;
+			} else if (gs->messageNotifications != 3) {
+				notifyLevel = gs->messageNotifications;
+			}
+
 			auto chIt = gs->channelOverrides.find(msg.channelId);
 			if (chIt != gs->channelOverrides.end()) {
-				if (chIt->second.muted) {
+				const auto &co = chIt->second;
+				if (isMuteActive(co.muted, co.muteEndTime)) {
 					isMuted = true;
 				}
-				if (chIt->second.messageNotifications != 3) {
-					notifyLevel = chIt->second.messageNotifications;
+				if (co.flags & (1 << 10)) {
+					notifyLevel = 0;
+				} else if (co.flags & (1 << 9)) {
+					notifyLevel = 1;
+				} else if (co.messageNotifications != 3) {
+					notifyLevel = co.messageNotifications;
 				}
 			}
 		}
 
-		if (!isMuted) {
-			if (notifyLevel == 0) {
-				playSound = true;
-			} else if (notifyLevel == 1 && mentioned) {
-				playSound = true;
-			}
+		if (!isMuted && (notifyLevel == 0 || (notifyLevel == 1 && mentioned))) {
+			shouldNotify = true;
 		}
 	}
 
-	if (playSound && Config::getInstance().isNotificationSoundEnabled()) {
+	bool showBanner = shouldNotify && Config::getInstance().isInAppNotificationsEnabled();
+	Logger::log("[Notify] ch=%s guild=%s dm=%d muted=%d level=%d mention=%d show=%d", msg.channelId.c_str(),
+	            guildId.c_str(), isPrivate ? 1 : 0, isMuted ? 1 : 0, notifyLevel, mentioned ? 1 : 0,
+	            showBanner ? 1 : 0);
+
+	if (shouldNotify && Config::getInstance().isNotificationSoundEnabled()) {
 		Utils::SoundPlayer::getInstance().play(Utils::Sound::NOTIFICATION);
+	}
+
+	if (showBanner) {
+		UI::InAppNotificationItem item;
+		item.channelId = msg.channelId;
+		item.guildId = isPrivate ? "DM" : guildId;
+		item.authorId = msg.author.id;
+		item.authorAvatar = msg.author.avatar;
+		item.authorDiscriminator = msg.author.discriminator;
+		item.authorName = getMemberDisplayName(guildId, msg.author.id, msg.author);
+		if (item.authorName.empty()) {
+			item.authorName = !msg.author.global_name.empty() ? msg.author.global_name : msg.author.username;
+		}
+		item.isMention = mentioned;
+		item.isDm = isPrivate;
+
+		if (!isPrivate) {
+			std::string guildName;
+			std::string chName;
+			for (const auto &g : guilds) {
+				if (g.id != guildId) {
+					continue;
+				}
+				guildName = g.name;
+				for (const auto &ch : g.channels) {
+					if (ch.id == msg.channelId) {
+						chName = ch.name;
+						break;
+					}
+				}
+				break;
+			}
+			if (!chName.empty()) {
+				item.contextLabel = "#" + chName;
+				if (!guildName.empty()) {
+					item.contextLabel += " • " + guildName;
+				}
+			} else if (!guildName.empty()) {
+				item.contextLabel = guildName;
+			}
+		} else {
+			item.contextLabel = TR("notify.dm");
+			for (const auto &ch : privateChannels) {
+				if (ch.id == msg.channelId) {
+					if (ch.type == 3 && !ch.name.empty()) {
+						item.contextLabel = ch.name;
+					}
+					break;
+				}
+			}
+		}
+
+		item.previewText = collapseNotificationText(!msg.displayContent.empty() ? msg.displayContent : msg.content);
+		if (item.previewText.empty()) {
+			if (msg.isForwarded) {
+				item.previewText = TR("notify.forwarded");
+			} else if (!msg.stickers.empty()) {
+				item.previewText = TR("notify.sticker");
+			} else if (!msg.attachments.empty()) {
+				if (msg.attachments[0].content_type.rfind("image/", 0) == 0) {
+					item.previewText = TR("notify.image");
+				} else {
+					item.previewText = TR("notify.attachment");
+				}
+			} else if (msg.hasPoll) {
+				std::string question = collapseNotificationText(msg.poll.question);
+				item.previewText = question.empty() ? TR("notify.poll") : (TR("notify.poll") + " " + question);
+			} else if (!msg.embeds.empty()) {
+				std::string embedText = collapseNotificationText(
+				    !msg.embeds[0].title.empty() ? msg.embeds[0].title : msg.embeds[0].description);
+				item.previewText = embedText.empty() ? TR("notify.embed") : embedText;
+			} else {
+				item.previewText = "...";
+			}
+		}
+
+		UI::ScreenManager::getInstance().showInAppNotification(item);
 	}
 
 	// Any message in an unmuted private channel counts towards the badge.
@@ -2277,16 +2670,176 @@ void DiscordClient::handlePollVote(const rapidjson::Value &d, bool added) {
 
 void DiscordClient::handlePresenceUpdate(const rapidjson::Value &d) {
 	std::lock_guard<std::recursive_mutex> lock(clientMutex);
-	if (!d.HasMember("user") || !d["user"].IsObject()) {
+	std::string userId;
+	if (d.HasMember("user") && d["user"].IsObject()) {
+		userId = Utils::Json::getString(d["user"], "id");
+	} else {
+		userId = Utils::Json::getString(d, "user_id");
+	}
+	if (userId.empty()) {
 		return;
 	}
-	std::string userId = Utils::Json::getString(d["user"], "id");
 
 	if (userId == currentUser.id) {
 		std::string statusStr = Utils::Json::getString(d, "status");
 		currentUser.status = stringToStatus(statusStr);
 		Logger::log("[Gateway] Own presence updated via PRESENCE_UPDATE to %s", statusStr.c_str());
 	}
+
+	if (parsePresenceEntry(d, userPresences)) {
+		Utils::requestRedraw();
+	}
+}
+
+void DiscordClient::handlePresencesReplace(const rapidjson::Value &d) {
+	if (!d.IsArray()) {
+		return;
+	}
+	bool changed = false;
+	std::lock_guard<std::recursive_mutex> lock(clientMutex);
+	for (const auto &entry : d.GetArray()) {
+		if (!entry.IsObject()) {
+			continue;
+		}
+		std::string userId;
+		if (entry.HasMember("user") && entry["user"].IsObject()) {
+			userId = Utils::Json::getString(entry["user"], "id");
+		} else {
+			userId = Utils::Json::getString(entry, "user_id");
+		}
+		if (!userId.empty() && userId == currentUser.id) {
+			std::string statusStr = Utils::Json::getString(entry, "status");
+			if (!statusStr.empty()) {
+				currentUser.status = stringToStatus(statusStr);
+			}
+		}
+		changed = parsePresenceEntry(entry, userPresences) || changed;
+	}
+	if (changed) {
+		Utils::requestRedraw();
+	}
+}
+
+void DiscordClient::handleGuildMemberListUpdate(const rapidjson::Value &d) {
+	if (!d.HasMember("ops") || !d["ops"].IsArray()) {
+		return;
+	}
+	bool changed = false;
+	std::lock_guard<std::recursive_mutex> lock(clientMutex);
+	for (const auto &opObj : d["ops"].GetArray()) {
+		if (!opObj.IsObject()) {
+			continue;
+		}
+		std::string op = Utils::Json::getString(opObj, "op");
+		if (op == "SYNC" && opObj.HasMember("items") && opObj["items"].IsArray()) {
+			for (const auto &item : opObj["items"].GetArray()) {
+				if (item.IsObject() && item.HasMember("member") && item["member"].IsObject() &&
+				    item["member"].HasMember("presence") && item["member"]["presence"].IsObject()) {
+					changed = parsePresenceEntry(item["member"]["presence"], userPresences) || changed;
+				}
+			}
+		} else if ((op == "INSERT" || op == "UPDATE") && opObj.HasMember("item") && opObj["item"].IsObject()) {
+			const auto &item = opObj["item"];
+			if (item.HasMember("member") && item["member"].IsObject() && item["member"].HasMember("presence") &&
+			    item["member"]["presence"].IsObject()) {
+				changed = parsePresenceEntry(item["member"]["presence"], userPresences) || changed;
+			}
+		}
+	}
+	if (changed) {
+		Utils::requestRedraw();
+	}
+}
+
+void DiscordClient::subscribeUserPresence(const std::vector<std::string> &guildIds, const std::string &userId) {
+	if (userId.empty() || guildIds.empty()) {
+		return;
+	}
+	std::string targetGuild;
+	{
+		std::lock_guard<std::recursive_mutex> lock(clientMutex);
+		if (subscribedPresenceUsers.count(userId)) {
+			return;
+		}
+		for (const auto &gid : guildIds) {
+			if (findGuildLocked(gid)) {
+				targetGuild = gid;
+				break;
+			}
+		}
+		if (targetGuild.empty()) {
+			targetGuild = guildIds.front();
+		}
+		auto &members = subscribedMembersByGuild[targetGuild];
+		if (members.size() >= 50) {
+			return;
+		}
+		subscribedPresenceUsers.insert(userId);
+		members.push_back(userId);
+		sendGuildSubscriptionLocked(targetGuild);
+	}
+	requestMembers(targetGuild, {userId});
+}
+
+void DiscordClient::sendGuildSubscriptionLocked(const std::string &guildId) {
+	if (guildId.empty() || guildId == "DM") {
+		return;
+	}
+
+	rapidjson::StringBuffer s;
+	rapidjson::Writer<rapidjson::StringBuffer> writer(s);
+	writer.StartObject();
+	writer.Key("op");
+	writer.Int(14);
+	writer.Key("d");
+	writer.StartObject();
+
+	writer.Key("guild_id");
+	writer.String(guildId.c_str());
+	writer.Key("typing");
+	writer.Bool(true);
+	writer.Key("threads");
+	writer.Bool(true);
+	writer.Key("activities");
+	writer.Bool(true);
+
+	writer.Key("members");
+	writer.StartArray();
+	auto mIt = subscribedMembersByGuild.find(guildId);
+	if (mIt != subscribedMembersByGuild.end()) {
+		for (const auto &uid : mIt->second) {
+			writer.String(uid.c_str());
+		}
+	}
+	writer.EndArray();
+
+	auto chIt = lastSubscribedChannelByGuild.find(guildId);
+	if (chIt != lastSubscribedChannelByGuild.end() && !chIt->second.empty()) {
+		writer.Key("channels");
+		writer.StartObject();
+		writer.Key(chIt->second.c_str());
+		writer.StartArray();
+		writer.StartArray();
+		writer.Int(0);
+		writer.Int(99);
+		writer.EndArray();
+		writer.EndArray();
+		writer.EndObject();
+	}
+
+	writer.EndObject();
+	writer.EndObject();
+
+	queueSend(s.GetString());
+}
+
+UserPresence DiscordClient::getUserPresence(const std::string &userId) {
+	std::lock_guard<std::recursive_mutex> lock(clientMutex);
+	auto it = userPresences.find(userId);
+	if (it != userPresences.end()) {
+		return it->second;
+	}
+	return {};
 }
 
 static std::string parseMuteEndTime(const rapidjson::Value &obj) {
@@ -2400,6 +2953,14 @@ void DiscordClient::handleSessionsReplace(const rapidjson::Value &d) {
 
 void DiscordClient::handleResumed() {
 	Logger::log("[Gateway] Session Resumed");
+	{
+		std::lock_guard<std::recursive_mutex> lock(clientMutex);
+		for (const auto &entry : subscribedMembersByGuild) {
+			if (!entry.second.empty()) {
+				sendGuildSubscriptionLocked(entry.first);
+			}
+		}
+	}
 	if (connectionCallback) {
 		connectionCallback();
 	}
@@ -3146,7 +3707,10 @@ Message DiscordClient::parseSingleMessage(const rapidjson::Value &d) {
 
 	if (d.HasMember("referenced_message") && d["referenced_message"].IsObject()) {
 		const rapidjson::Value &refMsg = d["referenced_message"];
-		msg.referencedMessageId = Utils::Json::getString(refMsg, "id");
+		std::string refChannelId = Utils::Json::getString(refMsg, "channel_id");
+		if (refChannelId.empty() || refChannelId == msg.channelId) {
+			msg.referencedMessageId = Utils::Json::getString(refMsg, "id");
+		}
 		msg.referencedContent = Utils::Json::getString(refMsg, "content");
 		if (refMsg.HasMember("author") && refMsg["author"].IsObject()) {
 			const rapidjson::Value &refAuthor = refMsg["author"];
@@ -3313,6 +3877,16 @@ void DiscordClient::handleReconnect() {
 	reconnectRequested = true;
 }
 
+void DiscordClient::requestReconnect() {
+	// No network thread is running, or it is stopping.
+	if (state == ConnectionState::DISCONNECTED) {
+		return;
+	}
+	resumeRetryUntil = osGetTime() + RESUME_RETRY_WINDOW_MS;
+	// The socket belongs to the network thread.
+	reconnectRequested = true;
+}
+
 void DiscordClient::fetchMessagesAsync(const std::string &channelId, int limit, MessagesCallback cb,
                                        const std::string &aroundId) {
 	if (channelId.empty() || token.empty()) {
@@ -3369,6 +3943,34 @@ void DiscordClient::fetchMessagesBeforeAsync(const std::string &channelId, const
 			    messages = parseMessages(resp.body);
 		    } else {
 			    Logger::log("Failed to fetch older messages for %s: Status %d", channelId.c_str(), resp.statusCode);
+		    }
+		    if (cb) {
+			    cb(messages);
+		    }
+	    },
+	    {{"Authorization", token}});
+}
+
+void DiscordClient::fetchMessagesAfterAsync(const std::string &channelId, const std::string &afterId, int limit,
+                                            MessagesCallback cb) {
+	if (channelId.empty() || token.empty() || afterId.empty()) {
+		if (cb) {
+			cb({});
+		}
+		return;
+	}
+
+	std::string url = "https://discord.com/api/v10/channels/" + channelId + "/messages?limit=" + std::to_string(limit) +
+	                  "&after=" + afterId;
+
+	Network::NetworkManager::getInstance().enqueue(
+	    url, "GET", "", Network::RequestPriority::BACKGROUND,
+	    [this, cb, channelId](const Network::HttpResponse &resp) {
+		    std::vector<Message> messages;
+		    if (resp.success && resp.statusCode == 200) {
+			    messages = parseMessages(resp.body);
+		    } else {
+			    Logger::log("Failed to fetch newer messages for %s: Status %d", channelId.c_str(), resp.statusCode);
 		    }
 		    if (cb) {
 			    cb(messages);
@@ -3612,14 +4214,27 @@ void DiscordClient::fetchUserProfile(const std::string &userId) {
 		return;
 	}
 	{
-		std::lock_guard<std::recursive_mutex> lock(clientMutex);
-		if (profileCache.count(userId)) {
+		std::vector<std::string> mutualGuilds;
+		{
+			std::lock_guard<std::recursive_mutex> lock(clientMutex);
+			auto it = profileCache.find(userId);
+			if (it != profileCache.end()) {
+				if (it->second.loaded && !it->second.mutualGuildIds.empty()) {
+					mutualGuilds = it->second.mutualGuildIds;
+				} else {
+					return;
+				}
+			} else {
+				profileCache[userId].userId = userId;
+			}
+		}
+		if (!mutualGuilds.empty()) {
+			subscribeUserPresence(mutualGuilds, userId);
 			return;
 		}
-		profileCache[userId].userId = userId;
 	}
 
-	std::string url = "https://discord.com/api/v10/users/" + userId + "/profile?with_mutual_guilds=false";
+	std::string url = "https://discord.com/api/v10/users/" + userId + "/profile?with_mutual_guilds=true";
 	Network::NetworkManager::getInstance().enqueue(url, "GET", "", Network::RequestPriority::BACKGROUND,
 	                                               [this, userId](const Network::HttpResponse &resp) {
 		                                               if (!resp.success) {
@@ -3645,9 +4260,26 @@ void DiscordClient::fetchUserProfile(const std::string &userId) {
 				                                               profile.bio = Utils::Json::getString(up, "bio");
 			                                               }
 		                                               }
+		                                               if (doc.HasMember("mutual_guilds") &&
+		                                                   doc["mutual_guilds"].IsArray()) {
+			                                               for (const auto &mg : doc["mutual_guilds"].GetArray()) {
+				                                               if (mg.IsObject()) {
+					                                               std::string gid = Utils::Json::getString(mg, "id");
+					                                               if (!gid.empty()) {
+						                                               profile.mutualGuildIds.push_back(std::move(gid));
+					                                               }
+				                                               }
+			                                               }
+		                                               }
 
-		                                               std::lock_guard<std::recursive_mutex> lock(clientMutex);
-		                                               profileCache[userId] = profile;
+		                                               {
+			                                               std::lock_guard<std::recursive_mutex> lock(clientMutex);
+			                                               profileCache[userId] = profile;
+		                                               }
+		                                               Utils::requestRedraw();
+		                                               if (!profile.mutualGuildIds.empty()) {
+			                                               subscribeUserPresence(profile.mutualGuildIds, userId);
+		                                               }
 	                                               },
 	                                               {{"Authorization", token}});
 }
@@ -3811,6 +4443,10 @@ void DiscordClient::postMessage(const std::string &channelId, const std::string 
                                 const std::string &replyId, SendMessageCallback cb) {
 	if (token.empty() || channelId.empty() || content.empty()) {
 		return;
+	}
+	{
+		std::lock_guard<std::recursive_mutex> lock(clientMutex);
+		lastTypingSentAt.erase(channelId);
 	}
 
 	std::string url = "https://discord.com/api/v10/channels/" + channelId + "/messages";
@@ -4257,6 +4893,8 @@ void DiscordClient::requestMembers(const std::string &guildId, const std::vector
 		writer.String(userIds[i].c_str());
 	}
 	writer.EndArray();
+	writer.Key("presences");
+	writer.Bool(true);
 	writer.EndObject();
 	writer.EndObject();
 
@@ -4289,44 +4927,59 @@ void DiscordClient::applyVoiceMemberName(const std::string &userId, const Member
 
 void DiscordClient::handleGuildMembersChunk(const rapidjson::Value &d) {
 	std::string guildId = Utils::Json::getString(d, "guild_id");
-	if (guildId.empty() || !d.HasMember("members") || !d["members"].IsArray()) {
+	if (guildId.empty()) {
+		return;
+	}
+	bool hasMembers = d.HasMember("members") && d["members"].IsArray();
+	bool hasPresences = d.HasMember("presences") && d["presences"].IsArray();
+	if (!hasMembers && !hasPresences) {
 		return;
 	}
 
+	bool presenceChanged = false;
 	std::lock_guard<std::recursive_mutex> lock(clientMutex);
-	for (auto &g : guilds) {
-		if (g.id != guildId) {
-			continue;
+	if (hasPresences) {
+		for (const auto &entry : d["presences"].GetArray()) {
+			presenceChanged = parsePresenceEntry(entry, userPresences) || presenceChanged;
 		}
-
-		for (const auto &mObj : d["members"].GetArray()) {
-			if (!mObj.IsObject() || !mObj.HasMember("user") || !mObj["user"].IsObject()) {
-				continue;
-			}
-			std::string uid = Utils::Json::getString(mObj["user"], "id");
-			if (uid.empty()) {
-				continue;
-			}
-
-			Member member = parseMemberObject(mObj, uid);
-			bool found = false;
-			for (auto &m : g.members) {
-				if (m.user_id == uid) {
-					m = member;
-					found = true;
-					break;
-				}
-			}
-			if (!found) {
-				g.members.push_back(member);
-			}
-
-			applyVoiceMemberName(uid, member);
-		}
-		break;
 	}
+	if (hasMembers) {
+		for (auto &g : guilds) {
+			if (g.id != guildId) {
+				continue;
+			}
 
-	guildDataDirty.store(true);
+			for (const auto &mObj : d["members"].GetArray()) {
+				if (!mObj.IsObject() || !mObj.HasMember("user") || !mObj["user"].IsObject()) {
+					continue;
+				}
+				std::string uid = Utils::Json::getString(mObj["user"], "id");
+				if (uid.empty()) {
+					continue;
+				}
+
+				Member member = parseMemberObject(mObj, uid);
+				bool found = false;
+				for (auto &m : g.members) {
+					if (m.user_id == uid) {
+						m = member;
+						found = true;
+						break;
+					}
+				}
+				if (!found) {
+					g.members.push_back(member);
+				}
+
+				applyVoiceMemberName(uid, member);
+			}
+			break;
+		}
+		guildDataDirty.store(true);
+	}
+	if (presenceChanged) {
+		Utils::requestRedraw();
+	}
 }
 
 void DiscordClient::performLogin(const std::string &login, const std::string &password, bool undelete,
@@ -4479,44 +5132,9 @@ void DiscordClient::sendLazyRequest(const std::string &guildId, const std::strin
 		return;
 	}
 
-	rapidjson::StringBuffer s;
-	rapidjson::Writer<rapidjson::StringBuffer> writer(s);
-	writer.StartObject();
-	writer.Key("op");
-	writer.Int(14);
-	writer.Key("d");
-	writer.StartObject();
-
-	writer.Key("guild_id");
-	writer.String(guildId.c_str());
-
-	writer.Key("typing");
-	writer.Bool(true);
-	writer.Key("threads");
-	writer.Bool(true);
-	writer.Key("activities");
-	writer.Bool(true);
-
-	writer.Key("members");
-	writer.StartArray();
-	writer.EndArray();
-
-	writer.Key("channels");
-	writer.StartObject();
-	writer.Key(channelId.c_str());
-	writer.StartArray();
-	writer.StartArray();
-	writer.Int(0);
-	writer.Int(99);
-	writer.EndArray();
-	writer.EndArray();
-	writer.EndObject();
-
-	writer.EndObject();
-	writer.EndObject();
-
-	std::string json = s.GetString();
-	queueSend(json);
+	std::lock_guard<std::recursive_mutex> lock(clientMutex);
+	lastSubscribedChannelByGuild[guildId] = channelId;
+	sendGuildSubscriptionLocked(guildId);
 	Logger::log("[Gateway] Sent Lazy Request (Op 14) for Guild %s Channel %s", guildId.c_str(), channelId.c_str());
 }
 

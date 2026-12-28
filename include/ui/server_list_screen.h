@@ -114,6 +114,7 @@ class ServerListScreen : public Screen {
 	int muteMenuLevel = 0; // 0=top, 1=submenu
 	int muteMenuParentIdx = -1;
 	int muteMenuIndex = 0;
+	int muteMenuRepeatTimer = 0;
 	std::vector<std::string> muteMenuOptions;
 	std::vector<int> muteMenuTimeWindows;
 	std::vector<std::string> muteMenuL0Options;

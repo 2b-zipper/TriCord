@@ -14,9 +14,9 @@ struct SettingItem {
 	std::string label;
 	std::string description;
 	SettingItemType type;
-	int value;
-	int min;
-	int max;
+	int value = 0;
+	int min = 0;
+	int max = 0;
 	std::function<std::string(int)> valueFormatter;
 	std::function<void(int)> onUpdate;
 	std::function<void()> action;
@@ -36,11 +36,30 @@ class SettingsScreen : public Screen {
 	void saveAndExit();
 
   private:
+	struct RowLayout {
+		float y = 0.0f;
+		float height = 0.0f;
+		int groupIndex = -1;
+		bool isFirstInGroup = false;
+		bool isLastInGroup = false;
+	};
+
+	struct CardGroup {
+		std::string title;
+		bool hasTitle = false;
+		float headerY = 0.0f;
+		float cardY = 0.0f;
+		float cardH = 0.0f;
+	};
+
 	std::vector<SettingItem> allItems;
 	std::vector<SettingItem *> visibleItems;
+	std::vector<RowLayout> rowLayouts;
+	std::vector<CardGroup> cardGroups;
 
 	int selectedIndex;
-	float scrollOffset;
+	float scrollY;
+	float contentHeight;
 	int repeatTimer;
 	u32 lastKey;
 
@@ -50,11 +69,15 @@ class SettingsScreen : public Screen {
 	bool popupActive;
 	int popupSelectedIndex;
 	SettingItem *activePopupItem;
-	float popupScrollOffset;
+	int popupScrollOffset;
 
 	bool scheduleRefresh = false;
 
 	void refreshVisibleItems();
+	void rebuildLayout();
+	void ensureSelectionVisible();
+	void openSearchKeyboard();
+	void clearSearch();
 };
 
 } // namespace UI

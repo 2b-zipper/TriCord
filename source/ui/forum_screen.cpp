@@ -1,4 +1,5 @@
 #include "ui/forum_screen.h"
+#include "core/config.h"
 #include "core/i18n.h"
 #include "discord/discord_client.h"
 #include "log.h"
@@ -6,21 +7,30 @@
 #include "ui/markdown_renderer.h"
 #include "ui/screen_manager.h"
 #include "utils/message_utils.h"
+#include "utils/redraw.h"
 #include <algorithm>
-#include <set>
 
 namespace UI {
 
-static std::set<std::string> forumPendingMemberFetches;
+namespace {
+
+constexpr float LIST_TOP_PAD = 8.0f;
+constexpr float LIST_BOTTOM_PAD = 10.0f;
+constexpr float ARCHIVE_HEADER_H = 22.0f;
+constexpr float CARD_RADIUS = 8.0f;
+
+u32 forumWithAlpha(u32 color, u8 alpha) { return (color & 0x00FFFFFFu) | (static_cast<u32>(alpha) << 24); }
+
+} // namespace
 
 ForumScreen::ForumScreen(const std::string &channelId, const std::string &channelName)
-    : channelId(channelId), channelName(channelName), guildId(""), threads({}), activeThreadCount(0), repeatTimer(0),
-      lastKey(0), isLoading(true), aliveToken(std::make_shared<bool>(true)) {
+    : channelId(channelId), channelName(channelName), guildId(""), activeThreadCount(0), repeatTimer(0), lastKey(0),
+      isLoading(true), aliveToken(std::make_shared<bool>(true)) {
 	auto &sm = ScreenManager::getInstance();
 	selectedIndex = sm.getLastForumIndex(channelId);
-	scrollOffset = sm.getLastForumScroll(channelId);
+	scrollY = static_cast<float>(sm.getLastForumScroll(channelId));
 
-	truncatedChannelName = getTruncatedRichText(channelName, 380.0f, 0.52f, 0.52f);
+	truncatedChannelName = getTruncatedRichText(channelName, 310.0f, 0.52f, 0.52f);
 }
 
 ForumScreen::~ForumScreen() { *aliveToken = false; }
@@ -35,7 +45,7 @@ void ForumScreen::onEnter() {
 	channelTopic = channel.topic;
 	channelType = channel.type;
 
-	truncatedChannelName = getTruncatedRichText(channelName, 380.0f, 0.52f, 0.52f);
+	truncatedChannelName = getTruncatedRichText(channelName, 310.0f, 0.52f, 0.52f);
 
 	fetchThreads();
 }
@@ -77,29 +87,91 @@ void ForumScreen::fetchThreads() {
 		    std::sort(active.begin(), active.end(), sortThreads);
 		    std::sort(archived.begin(), archived.end(), sortThreads);
 
-		    this->activeThreadCount = (int)active.size();
+		    activeThreadCount = static_cast<int>(active.size());
 
 		    std::vector<Discord::Channel> allChannels = std::move(active);
 		    allChannels.insert(allChannels.end(), archived.begin(), archived.end());
 
-		    this->threads.clear();
+		    threads.clear();
+		    threads.reserve(allChannels.size());
 		    for (const auto &ch : allChannels) {
 			    ThreadInfo info;
 			    info.channel = ch;
-			    this->threads.push_back(info);
+			    threads.push_back(std::move(info));
 		    }
 
-		    this->isLoading = false;
+		    if (threads.empty()) {
+			    selectedIndex = -1;
+		    } else {
+			    selectedIndex = std::clamp(selectedIndex, 0, static_cast<int>(threads.size()) - 1);
+		    }
+
+		    rebuildLayout();
+		    ensureSelectionVisible();
+		    isLoading = false;
+		    Utils::requestRedraw();
 	    });
 }
 
+void ForumScreen::rebuildLayout() {
+	cardYs.assign(threads.size(), 0.0f);
+	cardHeights.assign(threads.size(), CARD_HEIGHT_COMPACT);
+	archiveHeaderY = -1.0f;
+
+	float y = HEADER_H + LIST_TOP_PAD;
+	for (size_t i = 0; i < threads.size(); i++) {
+		if (static_cast<int>(i) == activeThreadCount && activeThreadCount > 0 &&
+		    activeThreadCount < static_cast<int>(threads.size())) {
+			y += 4.0f;
+			archiveHeaderY = y;
+			y += ARCHIVE_HEADER_H;
+		}
+		float h = threads[i].channel.op_content.empty() ? CARD_HEIGHT_COMPACT : CARD_HEIGHT_FULL;
+		cardYs[i] = y;
+		cardHeights[i] = h;
+		y += h + CARD_GAP;
+	}
+
+	contentHeight = threads.empty() ? 0.0f : (y - CARD_GAP + LIST_BOTTOM_PAD - HEADER_H);
+	float viewH = TOP_SCREEN_HEIGHT - HEADER_H;
+	float maxScroll = std::max(0.0f, contentHeight - viewH);
+	scrollY = std::clamp(scrollY, 0.0f, maxScroll);
+}
+
+void ForumScreen::ensureSelectionVisible() {
+	if (selectedIndex < 0 || selectedIndex >= static_cast<int>(cardYs.size())) {
+		return;
+	}
+	float topBound = cardYs[selectedIndex] - 6.0f;
+	if (selectedIndex == activeThreadCount && archiveHeaderY >= 0.0f) {
+		topBound = archiveHeaderY - 4.0f;
+	}
+	float bottomBound = cardYs[selectedIndex] + cardHeights[selectedIndex] + 8.0f;
+	float viewTop = HEADER_H + scrollY;
+	float viewBottom = TOP_SCREEN_HEIGHT + scrollY;
+
+	if (topBound < viewTop) {
+		scrollY = topBound - HEADER_H;
+	} else if (bottomBound > viewBottom) {
+		scrollY = bottomBound - TOP_SCREEN_HEIGHT;
+	}
+
+	float maxScroll = std::max(0.0f, contentHeight - (TOP_SCREEN_HEIGHT - HEADER_H));
+	scrollY = std::clamp(scrollY, 0.0f, maxScroll);
+}
+
 void ForumScreen::update() {
-	if (isLoading) {
+	u32 kDown = hidKeysDown();
+	u32 kHeld = hidKeysHeld();
+
+	if (kDown & KEY_B) {
+		ScreenManager::getInstance().returnToPreviousScreen();
 		return;
 	}
 
-	u32 kDown = hidKeysDown();
-	u32 kHeld = hidKeysHeld();
+	if (isLoading) {
+		return;
+	}
 
 	if ((kDown | kHeld) & KEY_TOUCH) {
 		touchPosition touch;
@@ -122,10 +194,10 @@ void ForumScreen::update() {
 		moveDir = KEY_DOWN;
 	} else if (kDown & KEY_UP) {
 		moveDir = KEY_UP;
-	} else if (kHeld & KEY_DOWN && (--repeatTimer <= 0)) {
+	} else if ((kHeld & KEY_DOWN) && (--repeatTimer <= 0)) {
 		moveDir = KEY_DOWN;
 		repeatTimer = REPEAT_DELAY_CONTINUOUS;
-	} else if (kHeld & KEY_UP && (--repeatTimer <= 0)) {
+	} else if ((kHeld & KEY_UP) && (--repeatTimer <= 0)) {
 		moveDir = KEY_UP;
 		repeatTimer = REPEAT_DELAY_CONTINUOUS;
 	}
@@ -138,44 +210,30 @@ void ForumScreen::update() {
 		lastKey = 0;
 	}
 
-	if (moveDir & KEY_DOWN) {
-		if (selectedIndex < (int)threads.size() - 1) {
-			selectedIndex++;
-
-			float fullItemHeight = CARD_HEIGHT + 5.0f;
-
-			int visibleItems = (int)(240.0f / fullItemHeight);
-			if (selectedIndex >= scrollOffset + visibleItems) {
-				scrollOffset++;
-			}
-
-			auto &sm = ScreenManager::getInstance();
-			sm.setLastForumIndex(channelId, selectedIndex);
-			sm.setLastForumScroll(channelId, scrollOffset);
-		}
-	} else if (moveDir & KEY_UP) {
-		if (selectedIndex > 0) {
-			selectedIndex--;
-			if (selectedIndex < scrollOffset) {
-				scrollOffset = selectedIndex;
-			}
-
-			auto &sm = ScreenManager::getInstance();
-			sm.setLastForumIndex(channelId, selectedIndex);
-			sm.setLastForumScroll(channelId, scrollOffset);
+	int prevIndex = selectedIndex;
+	if (!threads.empty()) {
+		if (moveDir & KEY_DOWN) {
+			selectedIndex = std::min(static_cast<int>(threads.size()) - 1, selectedIndex + 1);
+		} else if (moveDir & KEY_UP) {
+			selectedIndex = std::max(0, selectedIndex - 1);
+		} else if (kDown & KEY_R) {
+			selectedIndex = std::min(static_cast<int>(threads.size()) - 1, selectedIndex + 3);
+		} else if (kDown & KEY_L) {
+			selectedIndex = std::max(0, selectedIndex - 3);
 		}
 	}
 
-	if (kDown & KEY_A) {
-		if (selectedIndex >= 0 && selectedIndex < (int)threads.size()) {
-			const auto &thread = threads[selectedIndex].channel;
-			Discord::DiscordClient::getInstance().setSelectedChannelId(thread.id);
-			ScreenManager::getInstance().pushScreen(ScreenType::MESSAGES);
-		}
+	if (selectedIndex != prevIndex) {
+		ensureSelectionVisible();
+		auto &sm = ScreenManager::getInstance();
+		sm.setLastForumIndex(channelId, selectedIndex);
+		sm.setLastForumScroll(channelId, static_cast<int>(scrollY));
 	}
 
-	if (kDown & KEY_B) {
-		ScreenManager::getInstance().returnToPreviousScreen();
+	if ((kDown & KEY_A) && selectedIndex >= 0 && selectedIndex < static_cast<int>(threads.size())) {
+		const auto &thread = threads[selectedIndex].channel;
+		Discord::DiscordClient::getInstance().setSelectedChannelId(thread.id);
+		ScreenManager::getInstance().pushScreen(ScreenType::MESSAGES);
 	}
 }
 
@@ -183,42 +241,54 @@ void ForumScreen::renderTop(C3D_RenderTarget *target) {
 	C2D_SceneBegin(target);
 	C2D_TargetClear(target, ScreenManager::colorBackground());
 
-	const float headerH = 26.0f;
+	u32 textCol = ScreenManager::colorText();
+	u32 mutedCol = ScreenManager::colorTextMuted();
+	u32 sepCol = forumWithAlpha(ScreenManager::colorSeparator(), 55);
 
 	if (isLoading) {
-		drawCenteredText(120.0f, 0.5f, 0.6f, 0.6f, ScreenManager::colorTextMuted(), TR("forum.loading"), 400.0f);
-		return;
-	}
-
-	if (threads.empty()) {
-		drawCenteredText(120.0f, 0.5f, 0.6f, 0.6f, ScreenManager::colorTextMuted(), TR("forum.no_threads"), 400.0f);
-		return;
-	}
-
-	float startY = headerH + 5.0f;
-	float currentY = startY;
-	float fullItemHeight = CARD_HEIGHT + 5.0f;
-	float sepHeight = 25.0f;
-
-	u32 glassCol = ScreenManager::colorHeaderGlass();
-	C2D_DrawRectSolid(0, 0, 0.9f, 400.0f, headerH, glassCol);
-	drawRoundedRect(0, headerH - 1.0f, 0.91f, 400.0f, 1.0f, 0.5f, ScreenManager::colorHeaderBorder());
-	drawCenteredRichText(4.0f, 0.95f, 0.52f, 0.52f, ScreenManager::colorText(), truncatedChannelName, 400.0f);
-
-	for (int i = scrollOffset; i < (int)threads.size(); ++i) {
-		if (i == activeThreadCount && activeThreadCount > 0 && activeThreadCount < (int)threads.size()) {
-			u32 sepColor = ScreenManager::colorSeparator();
-			C2D_DrawRectSolid(10.0f, currentY + 14.0f, 0.5f, 380.0f, 1.0f, sepColor);
-			drawText(15.0f, currentY + 4.0f, 0.5f, 0.4f, 0.4f, sepColor, TR("forum.archived"));
-			currentY += sepHeight;
+		drawCenteredText(120.0f, 0.5f, 0.55f, 0.55f, mutedCol, TR("forum.loading"), TOP_SCREEN_WIDTH);
+	} else if (threads.empty()) {
+		drawCenteredText(120.0f, 0.5f, 0.55f, 0.55f, mutedCol, TR("forum.no_threads"), TOP_SCREEN_WIDTH);
+	} else {
+		if (archiveHeaderY >= 0.0f) {
+			float ay = archiveHeaderY - scrollY;
+			if (ay + ARCHIVE_HEADER_H > HEADER_H && ay < TOP_SCREEN_HEIGHT) {
+				C2D_DrawRectSolid(CARD_X + 2.0f, ay + 2.0f, 0.30f, CARD_WIDTH - 4.0f, 1.0f, sepCol);
+				drawText(CARD_X + 4.0f, ay + 6.0f, 0.32f, 0.38f, 0.38f, mutedCol, TR("forum.archived"));
+			}
 		}
 
-		renderThreadCard(i, currentY);
-		currentY += fullItemHeight;
-
-		if (currentY > 240.0f) {
-			break;
+		for (size_t i = 0; i < threads.size(); ++i) {
+			float cy = cardYs[i] - scrollY;
+			float ch = cardHeights[i];
+			if (cy + ch <= HEADER_H) {
+				continue;
+			}
+			if (cy >= TOP_SCREEN_HEIGHT) {
+				break;
+			}
+			renderThreadCard(static_cast<int>(i), cy, ch);
 		}
+
+		float viewH = TOP_SCREEN_HEIGHT - HEADER_H;
+		if (contentHeight > viewH + 1.0f) {
+			float maxScroll = contentHeight - viewH;
+			float trackY = HEADER_H + 6.0f;
+			float trackH = viewH - 12.0f;
+			float thumbH = std::max(18.0f, trackH * (viewH / contentHeight));
+			float thumbY = trackY + (trackH - thumbH) * std::clamp(scrollY / maxScroll, 0.0f, 1.0f);
+			drawRoundedRect(391.0f, thumbY, 0.50f, 3.0f, thumbH, 1.5f, forumWithAlpha(mutedCol, 150));
+		}
+	}
+
+	C2D_DrawRectSolid(0.0f, 0.0f, 0.75f, TOP_SCREEN_WIDTH, HEADER_H, ScreenManager::colorHeaderGlass());
+	C2D_DrawRectSolid(0.0f, HEADER_H - 1.0f, 0.76f, TOP_SCREEN_WIDTH, 1.0f, ScreenManager::colorHeaderBorder());
+	drawCenteredRichText(4.0f, 0.80f, 0.52f, 0.52f, textCol, truncatedChannelName, TOP_SCREEN_WIDTH);
+
+	if (!isLoading && !threads.empty()) {
+		std::string countStr = std::to_string(threads.size());
+		float cw = measureText(countStr, 0.38f, 0.38f);
+		drawText(TOP_SCREEN_WIDTH - cw - 12.0f, 7.0f, 0.80f, 0.38f, 0.38f, mutedCol, countStr);
 	}
 }
 
@@ -257,7 +327,7 @@ void ForumScreen::renderBottom(C3D_RenderTarget *target) {
 
 	auto topicLayout = UI::MarkdownRenderer::get(displayTopic, 300.0f, 0.4f, 13.0f / 0.4f);
 	float contentHeight = 15.0f + UI::MarkdownRenderer::heightOf(*topicLayout, -1);
-	float viewHeight = 240.0f - 40.0f - 25.0f;
+	float viewHeight = 240.0f - 40.0f - 10.0f;
 	float maxScroll = std::max(0.0f, contentHeight - viewHeight);
 	bottomScrollY = std::clamp(bottomScrollY, 0.0f, maxScroll);
 	UI::drawScrollbar(maxScroll, bottomScrollY, 40.0f, viewHeight);
@@ -271,137 +341,115 @@ void ForumScreen::renderBottom(C3D_RenderTarget *target) {
 	topicY += UI::MarkdownRenderer::heightOf(*topicLayout, -1);
 
 	C2D_DrawRectSolid(0, 0, 0.45f, 320, 33, ScreenManager::colorBackgroundDark());
-	C2D_DrawRectSolid(0, 240.0f - 25.0f, 0.45f, 320, 25.0f, ScreenManager::colorBackgroundDark());
-
-	float controlsY = 240.0f - 25.0f;
-
-	drawText(10.0f, controlsY, 0.5f, 0.4f, 0.4f, ScreenManager::colorTextMuted(),
-	         "\uE079\uE07A: " + TR("common.navigate") + "  \uE000: " + TR("common.open") +
-	             "  \uE001: " + TR("common.back"));
+	C2D_DrawRectSolid(0, 240.0f - 10.0f, 0.45f, 320, 10.0f, ScreenManager::colorBackgroundDark());
 }
 
-void ForumScreen::renderThreadCard(int index, float y) {
+void ForumScreen::renderThreadCard(int index, float y, float h) {
 	bool isSelected = (index == selectedIndex);
 	const auto &info = threads[index];
 	const auto &thread = info.channel;
 
-	float x = (400.0f - CARD_WIDTH) / 2.0f;
-
 	u32 bgColor = isSelected ? ScreenManager::colorBackgroundLight() : ScreenManager::colorBackgroundDark();
+	u32 textCol = ScreenManager::colorText();
+	u32 mutedCol = ScreenManager::colorTextMuted();
+	u32 selCol = ScreenManager::colorSelection();
 
-	drawRoundedRect(x, y, 0.5f, CARD_WIDTH, CARD_HEIGHT, 10.0f, bgColor);
+	drawRoundedRect(CARD_X, y, 0.30f, CARD_WIDTH, h, CARD_RADIUS, bgColor);
 
-	if (isSelected) {
-		drawRoundedRect(x + 2, y + 8, 0.6f, 3.0f, CARD_HEIGHT - 16, 1.5f, ScreenManager::colorSelection());
+	float padX = 12.0f;
+	float rightEdge = CARD_X + CARD_WIDTH - padX;
+	float row1Y = y + 7.0f;
+
+	std::string timeStr;
+	if (!thread.last_message_id.empty()) {
+		time_t timestampSec = MessageUtils::snowflakeToTimestamp(thread.last_message_id);
+		if (timestampSec > 0) {
+			timeStr = MessageUtils::getRelativeTime(timestampSec);
+		}
+	}
+	float timeW = timeStr.empty() ? 0.0f : measureText(timeStr, 0.36f, 0.36f);
+	if (!timeStr.empty()) {
+		drawText(rightEdge - timeW, row1Y + 2.0f, 0.38f, 0.36f, 0.36f, mutedCol, timeStr);
 	}
 
-	float textX = x + 12.0f;
-	float currentY = y + 8.0f;
-
-	bool isPinned = (thread.flags & 2);
+	float titleX = CARD_X + padX;
+	bool isPinned = (thread.flags & 2) != 0;
 	if (isPinned) {
-		std::string pinPath = "romfs:/discord-icons/pin.png";
-		C3D_Tex *pinIcon = UI::ImageManager::getInstance().getLocalImage(pinPath);
+		C3D_Tex *pinIcon = UI::ImageManager::getInstance().getLocalImage("romfs:/discord-icons/pin.png");
 		if (pinIcon) {
-			float pinSize = 16.0f;
+			float pinSize = 12.0f;
 			Tex3DS_SubTexture subtex = {(u16)pinIcon->width, (u16)pinIcon->height, 0.0f, 1.0f, 1.0f, 0.0f};
 			C2D_Image img = {pinIcon, &subtex};
-
 			C2D_ImageTint tint;
-			C2D_PlainImageTint(&tint, ScreenManager::colorText(), 1.0f);
-
-			C2D_DrawImageAt(img, textX, currentY + 2.0f, 0.6f, &tint, pinSize / pinIcon->width,
+			C2D_PlainImageTint(&tint, selCol, 1.0f);
+			C2D_DrawImageAt(img, titleX, row1Y + 2.0f, 0.38f, &tint, pinSize / pinIcon->width,
 			                pinSize / pinIcon->height);
-
-			textX += pinSize + 5.0f;
+			titleX += pinSize + 5.0f;
 		}
 	}
 
-	if (!info.titleProcessed) {
-		float maxTitleW = CARD_WIDTH - (textX - x) - 15.0f;
-		info.truncatedTitle = getTruncatedRichText(thread.name, maxTitleW, 0.65f, 0.65f);
-		info.titleProcessed = true;
+	float maxTitleW = std::max(20.0f, (rightEdge - (timeW > 0.0f ? timeW + 10.0f : 0.0f)) - titleX);
+	if (info.cachedTitleW != maxTitleW) {
+		info.truncatedTitle = getTruncatedRichText(thread.name, maxTitleW, 0.50f, 0.50f);
+		info.cachedTitleW = maxTitleW;
 	}
-	std::string titleStr = info.truncatedTitle;
-	u32 titleColor = thread.is_archived ? ScreenManager::colorTextMuted() : ScreenManager::colorText();
-
-	drawRichText(textX, currentY, 0.6f, 0.65f, 0.65f, titleColor, titleStr);
-	currentY += 20.0f;
-
-	textX = x + 12.0f;
+	u32 titleColor = thread.is_archived ? mutedCol : textCol;
+	drawRichText(titleX, row1Y, 0.38f, 0.50f, 0.50f, titleColor, info.truncatedTitle);
 
 	if (!thread.op_content.empty()) {
-		float previewX = textX;
+		float row2Y = y + 26.0f;
+		float previewX = CARD_X + padX;
 
-		std::string displayName = thread.owner_name;
-		u32 nameColor = ScreenManager::colorText();
-
-		if (!thread.owner_id.empty()) {
-			Discord::DiscordClient &client = Discord::DiscordClient::getInstance();
-
-			Discord::User tempUser;
-			tempUser.id = thread.owner_id;
-			tempUser.username = thread.owner_name;
-			displayName = client.getMemberDisplayName(guildId, thread.owner_id, tempUser);
-
-			int roleColor = client.getRoleColor(guildId, thread.owner_id);
-			if (roleColor != 0) {
-				nameColor = C2D_Color32((roleColor >> 16) & 0xFF, (roleColor >> 8) & 0xFF, roleColor & 0xFF, 255);
+		if (!info.authorResolved) {
+			info.cachedDisplayName = thread.owner_name;
+			info.cachedNameColor = textCol;
+			if (!thread.owner_id.empty()) {
+				Discord::DiscordClient &client = Discord::DiscordClient::getInstance();
+				Discord::User tempUser;
+				tempUser.id = thread.owner_id;
+				tempUser.username = thread.owner_name;
+				info.cachedDisplayName = client.getMemberDisplayName(guildId, thread.owner_id, tempUser);
+				int roleColor = client.getRoleColor(guildId, thread.owner_id);
+				if (roleColor != 0) {
+					info.cachedNameColor =
+					    C2D_Color32((roleColor >> 16) & 0xFF, (roleColor >> 8) & 0xFF, roleColor & 0xFF, 255);
+				}
 			}
+			info.authorResolved = true;
 		}
 
-		if (!displayName.empty()) {
-			drawText(previewX, currentY, 0.5f, 0.45f, 0.45f, nameColor, displayName);
-			previewX += measureText(displayName, 0.45f, 0.45f);
-
-			std::string colon = ": ";
-			drawText(previewX, currentY, 0.5f, 0.45f, 0.45f, ScreenManager::colorTextMuted(), colon);
-			previewX += measureText(colon, 0.45f, 0.45f);
+		if (!info.cachedDisplayName.empty()) {
+			std::string authorStr = getTruncatedText(info.cachedDisplayName, 100.0f, 0.40f, 0.40f);
+			drawText(previewX, row2Y, 0.38f, 0.40f, 0.40f, info.cachedNameColor, authorStr);
+			previewX += measureText(authorStr, 0.40f, 0.40f);
+			drawText(previewX, row2Y, 0.38f, 0.40f, 0.40f, mutedCol, ": ");
+			previewX += measureText(": ", 0.40f, 0.40f);
 		}
 
-		if (!info.previewProcessed) {
+		float maxPrevW = std::max(10.0f, rightEdge - previewX);
+		if (info.cachedPreviewW != maxPrevW) {
 			std::string preview = thread.op_content;
 			std::replace(preview.begin(), preview.end(), '\n', ' ');
-
-			float maxPrevW = (x + CARD_WIDTH - 15.0f) - previewX;
-			info.truncatedPreview = getTruncatedText(preview, maxPrevW, 0.45f, 0.45f);
-			info.previewProcessed = true;
+			info.truncatedPreview = getTruncatedText(preview, maxPrevW, 0.40f, 0.40f);
+			info.cachedPreviewW = maxPrevW;
 		}
-
-		drawText(previewX, currentY, 0.5f, 0.45f, 0.45f, ScreenManager::colorTextMuted(), info.truncatedPreview);
-		currentY += 15.0f;
+		drawText(previewX, row2Y, 0.38f, 0.40f, 0.40f, mutedCol, info.truncatedPreview);
 	}
 
-	currentY += 4.0f;
-
-	textX = x + 12.0f;
-
+	float row3Y = y + h - 16.0f;
+	float metaX = CARD_X + padX;
 	C3D_Tex *chatIcon = UI::ImageManager::getInstance().getLocalImage("romfs:/discord-icons/chat.png");
 	if (chatIcon) {
-		float iconSize = 12.0f;
+		float iconSize = 11.0f;
 		Tex3DS_SubTexture subtex = {(u16)chatIcon->width, (u16)chatIcon->height, 0.0f, 1.0f, 1.0f, 0.0f};
 		C2D_Image img = {chatIcon, &subtex};
-		C2D_DrawImageAt(img, textX, currentY + 1.0f, 0.6f, nullptr, iconSize / chatIcon->width,
+		C2D_ImageTint tint;
+		C2D_PlainImageTint(&tint, mutedCol, 1.0f);
+		C2D_DrawImageAt(img, metaX, row3Y + 1.0f, 0.38f, &tint, iconSize / chatIcon->width,
 		                iconSize / chatIcon->height);
-		textX += iconSize + 4.0f;
+		metaX += iconSize + 4.0f;
 	}
-
-	std::string msgCountStr = std::to_string(thread.message_count);
-	std::string timeStr = "";
-
-	if (!thread.last_message_id.empty()) {
-		time_t timestamp_sec = MessageUtils::snowflakeToTimestamp(thread.last_message_id);
-		if (timestamp_sec > 0) {
-			timeStr = MessageUtils::getRelativeTime(timestamp_sec);
-		}
-	}
-
-	drawText(textX, currentY, 0.6f, 0.45f, 0.45f, ScreenManager::colorTextMuted(), msgCountStr);
-	float statsWidth = measureText(msgCountStr, 0.45f, 0.45f);
-
-	if (!timeStr.empty()) {
-		drawText(textX + statsWidth + 15.0f, currentY, 0.6f, 0.45f, 0.45f, ScreenManager::colorTextMuted(), timeStr);
-	}
+	drawText(metaX, row3Y, 0.38f, 0.38f, 0.38f, mutedCol, std::to_string(thread.message_count));
 }
 
 } // namespace UI

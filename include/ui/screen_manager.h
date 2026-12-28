@@ -2,6 +2,7 @@
 #define SCREEN_MANAGER_H
 
 #include "ui/hamburger_menu.h"
+#include "ui/in_app_notification.h"
 #include "ui/incoming_call.h"
 #include <citro2d.h>
 #include <map>
@@ -22,6 +23,7 @@ enum class ScreenType {
 	ADD_ACCOUNT,
 	FORUM_CHANNEL,
 	SETTINGS,
+	CONTROLS,
 	ABOUT,
 	DISCLAIMER,
 	THEME_MANAGER
@@ -62,6 +64,7 @@ class ScreenManager {
 	bool shouldRender();
 	void render();
 	void showToast(const std::string &message);
+	void showInAppNotification(const InAppNotificationItem &item);
 
 	bool shouldCloseApplication() const { return appExitRequested; }
 	void requestAppExit() { appExitRequested = true; }
@@ -165,6 +168,7 @@ class ScreenManager {
 	float statsFrameMs = 0.0f;
 	bool appExitRequested;
 	HamburgerMenu hamburgerMenu;
+	InAppNotification inAppNotification;
 	IncomingCall incomingCall;
 	C2D_ImageTint tint;
 

@@ -126,8 +126,6 @@ class MessageScreen : public Screen {
 	std::string dmRecipientAvatar;
 	std::string dmRecipientDiscriminator;
 	std::string groupIconHash;
-	std::string cachedHints;
-	int cachedHintsKey = -1;
 	bool canSendCached = false;
 	int canSendRecheck = 0;
 
@@ -175,6 +173,14 @@ class MessageScreen : public Screen {
 	std::string lastMarkedMessageId;
 	std::vector<std::string> menuOptions;
 	std::vector<std::string> menuActions;
+	bool menuDeleteConfirm = false;
+	int menuRepeatTimer = 0;
+
+	bool viewingHistory = false;
+	bool isFetchingNewer = false;
+	bool isJumping = false;
+	std::string highlightedMessageId;
+	int highlightTimer = 0;
 	std::set<std::string> pendingMemberFetches;
 	std::vector<std::string> queuedMemberFetches;
 	void flushMemberFetches();
@@ -191,6 +197,10 @@ class MessageScreen : public Screen {
 
 	void fetchMessages();
 	void fetchOlderMessages();
+	void fetchNewerMessages();
+	void jumpToMessage(const std::string &targetMsgId);
+	void jumpToLatest();
+	void centerSelectionInView(bool snap);
 	float drawMessage(const Discord::Message &msg, float y, float maxWidth, bool isSelected, bool showHeader,
 	                  bool prevGroupedHighlight = false, bool nextGroupedHighlight = false,
 	                  const MessageRenderCache *renderCache = nullptr);
@@ -241,6 +251,9 @@ class MessageScreen : public Screen {
 	float renderEmbed(const Discord::Embed &embed, float x, float y, float maxWidth,
 	                  const EmbedRenderCache *embedCache = nullptr);
 	void openKeyboard();
+	bool sendMessageText(const std::string &rawText);
+	void openEmojiPicker(EmojiPicker::Mode mode);
+	void popLastDraftUnit();
 	void showMessageOptions();
 
 	void scrollToBottom();
@@ -257,7 +270,8 @@ class MessageScreen : public Screen {
 	void syncScrollAfterRebuild(bool wasAtBottom, bool updateSelection = false);
 
 	Discord::Message createOptimisticMessage(const std::string &content, int type = 0,
-	                                         const std::string &referencedAuthor = "");
+	                                         const std::string &referencedAuthor = "",
+	                                         const std::string &referencedId = "");
 	void handleMessageSendResult(const std::string &pendingId, const Discord::Message &sentMsg, bool success,
 	                             int errorCode);
 	void onMessageCreate(const Discord::Message &msg);
@@ -270,11 +284,83 @@ class MessageScreen : public Screen {
 		std::string text;
 	};
 	KeyboardResult runKeyboard(const std::string &hint, const std::string &initialText = "", bool multiline = true,
-	                           int maxLength = -1, const std::string &confirmLabel = "");
+	                           int maxLength = -1, const std::string &confirmLabel = "", bool trim = true);
 
-	void renderReactionIcon();
-	void renderCallParticipants(float y, const std::vector<Discord::VoiceParticipant> &participants);
-	void renderDmProfile(float y);
+	struct BottomLayout {
+		bool showInputBar = false;
+		bool showReplyBar = false;
+		bool showEmojiToggle = false;
+		bool showExpandBtn = false;
+		bool expanded = false;
+		bool showSendBtn = false;
+		bool showCallBtn = false;
+		bool showScrollBtn = false;
+		bool showVoiceControls = false;
+
+		float replyX = 0.0f;
+		float replyY = 0.0f;
+		float replyW = 0.0f;
+		float replyH = 0.0f;
+		float replyCancelX = 0.0f;
+		float replyCancelY = 0.0f;
+		float replyCancelW = 0.0f;
+		float replyCancelH = 0.0f;
+
+		float inputX = 0.0f;
+		float inputY = 0.0f;
+		float inputW = 0.0f;
+		float inputH = 0.0f;
+		float textMaxW = 0.0f;
+
+		float expandX = 0.0f;
+		float expandY = 0.0f;
+		float expandW = 0.0f;
+		float expandH = 0.0f;
+
+		float emojiX = 0.0f;
+		float emojiY = 0.0f;
+		float emojiW = 0.0f;
+		float emojiH = 0.0f;
+
+		float sendX = 0.0f;
+		float sendY = 0.0f;
+		float sendW = 0.0f;
+		float sendH = 0.0f;
+
+		float callX = 0.0f;
+		float callY = 0.0f;
+		float callSize = 0.0f;
+
+		float scrollX = 0.0f;
+		float scrollY = 0.0f;
+		float scrollSize = 0.0f;
+
+		float voiceX = 0.0f;
+		float voiceY = 0.0f;
+
+		float typingY = 0.0f;
+		float footerTop = 0.0f;
+
+		std::vector<std::string> wrappedDraftLines;
+	};
+	BottomLayout computeBottomLayout(bool hasTyping, bool emojiOpen = false) const;
+
+	void renderComposerBar(const BottomLayout &layout, bool canSend, bool emojiOpen);
+	bool handleComposerTouch(const touchPosition &touch, const BottomLayout &layout, bool emojiOpen,
+	                         std::unique_lock<std::recursive_mutex> &clientLock,
+	                         std::unique_lock<std::recursive_mutex> &updateLock);
+	void renderHeaderCallButton(const BottomLayout &layout);
+
+	bool composerExpanded = false;
+	std::string replyingToMessageId;
+	std::string replyingToAuthorName;
+	bool isReplying() const { return !replyingToMessageId.empty(); }
+	void clearReply() {
+		replyingToMessageId.clear();
+		replyingToAuthorName.clear();
+	}
+	void renderCallParticipants(float y, const std::vector<Discord::VoiceParticipant> &participants, int maxRows);
+	void renderDmProfile(float y, float maxBottomY);
 	std::vector<Discord::VoiceParticipant> callParticipants() const;
 	bool isCallableChannel() const;
 	bool isCallActive() const;

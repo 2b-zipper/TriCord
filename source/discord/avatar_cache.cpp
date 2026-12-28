@@ -117,8 +117,12 @@ C3D_Tex *AvatarCache::getAvatar(const std::string &userId, const std::string &av
 		return nullptr;
 	}
 
+	// Key by user + hash: webhook/bridge messages share one author id but carry
+	// a different avatar per message, so a per-user key would thrash.
+	const std::string key = userId + ":" + avatarHash;
+
 	std::lock_guard<std::recursive_mutex> lock(cacheMutex);
-	auto it = cache.find(userId);
+	auto it = cache.find(key);
 	C3D_Tex *current = (it != cache.end()) ? it->second.tex : nullptr;
 	if (it != cache.end()) {
 		it->second.lastUsedFrame = frameCounter;
@@ -251,8 +255,10 @@ void AvatarCache::prefetchAvatar(const std::string &userId, const std::string &a
 		return;
 	}
 
+	const std::string key = userId + ":" + avatarHash;
+
 	std::lock_guard<std::recursive_mutex> lock(cacheMutex);
-	if (!shouldFetchLocked(userId, avatarHash)) {
+	if (!shouldFetchLocked(key, avatarHash)) {
 		return;
 	}
 
@@ -277,7 +283,7 @@ void AvatarCache::prefetchAvatar(const std::string &userId, const std::string &a
 		      ".png?size=" + std::to_string(AVATAR_SIZE);
 	}
 
-	startFetchLocked(userId, url, avatarHash, 0.5f);
+	startFetchLocked(key, url, avatarHash, 0.5f);
 }
 
 void AvatarCache::prefetchGuildIcon(const std::string &guildId, const std::string &iconHash) {

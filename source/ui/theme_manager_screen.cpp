@@ -323,7 +323,6 @@ void ThemeManagerScreen::renderBottom(C3D_RenderTarget *target) {
 	std::string label;
 	std::string desc;
 	std::string fileLabel = "";
-	bool canUpdate = false;
 
 	if (selectedIndex >= 0 && selectedIndex < (int)themes.size()) {
 		const auto &item = themes[selectedIndex];
@@ -333,7 +332,6 @@ void ThemeManagerScreen::renderBottom(C3D_RenderTarget *target) {
 		}
 		desc = item.description;
 		fileLabel = "File: " + item.filename + ".json";
-		canUpdate = !item.updateUrl.empty();
 	}
 
 	drawText(35.0f, 10.0f, 0.6f, 0.5f, 0.5f, theme.text, label);
@@ -354,22 +352,11 @@ void ThemeManagerScreen::renderBottom(C3D_RenderTarget *target) {
 		currentY += 18.0f;
 	}
 
-	float infoY = std::max(currentY + 10.0f, 135.0f);
+	float infoY = std::max(currentY + 10.0f, 178.0f);
 
 	drawText(10.0f, infoY, 0.6f, 0.45f, 0.45f, theme.accent, "Tip:");
 	drawText(10.0f, infoY + 15.0f, 0.6f, 0.45f, 0.45f, theme.text_muted, TR("theme.tip.desc"));
 	drawText(10.0f, infoY + 30.0f, 0.6f, 0.45f, 0.45f, theme.text, "sdmc:/3ds/TriCord/themes/");
-
-	float keysY = 240.0f - 25.0f;
-
-	std::string help = "\uE000: " + TR("theme.help.select") + "  \uE001: " + TR("theme.help.back");
-	if (!themes.empty()) {
-		help += "  \uE002: " + TR("theme.help.delete");
-		if (canUpdate) {
-			help += "  \uE003: " + TR("theme.help.update");
-		}
-	}
-	drawText(10.0f, keysY, 0.5f, 0.4f, 0.4f, theme.text_muted, help);
 }
 
 } // namespace UI
