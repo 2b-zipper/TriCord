@@ -1,4 +1,5 @@
 #include "ui/screen_manager.h"
+
 #include "core/config.h"
 #include "core/i18n.h"
 #include "discord/avatar_cache.h"
@@ -16,6 +17,8 @@
 #include "ui/settings_screen.h"
 #include "ui/text_measure_cache.h"
 #include "ui/theme_manager_screen.h"
+#include "ui/notifications_screen.h"
+#include "core/notifications.h"
 #include "utils/redraw.h"
 #include "utils/utf8_utils.h"
 #include <algorithm>
@@ -205,7 +208,11 @@ void ScreenManager::init() {
 	    &aptCookie,
 	    [](APT_HookType hook, void *) {
 		    if (hook == APTHOOK_ONRESTORE || hook == APTHOOK_ONWAKEUP) {
+			    Core::Notifications::getInstance().setForeground(true);
 			    Utils::requestRedraw();
+		    } else if (hook == APTHOOK_ONSUSPEND || hook == APTHOOK_ONSLEEP) {
+			    // Messages arriving now go to the HOME Menu notifications.
+			    Core::Notifications::getInstance().setForeground(false);
 		    }
 		    // Sleep takes Wi-Fi down, so the gateway socket is likely dead and messages were missed.
 		    if (hook == APTHOOK_ONWAKEUP) {
@@ -346,6 +353,9 @@ void ScreenManager::setScreen(ScreenType type) {
 	case ScreenType::THEME_MANAGER:
 		currentScreen = std::make_unique<ThemeManagerScreen>();
 		break;
+	case ScreenType::NOTIFICATIONS:
+		currentScreen = std::make_unique<NotificationsScreen>();
+		break;
 	}
 
 	if (currentScreen) {
@@ -404,7 +414,6 @@ void ScreenManager::update() {
 	incomingCall.update();
 
 	bool shouldBlockScreen = !hamburgerMenu.isClosed() || callWasVisible || incomingCall.isVisible();
-
 	if (debugOverlayEnabled && (kHeld & KEY_L)) {
 		if (kHeld & (KEY_UP | KEY_CPAD_UP)) {
 			debugScrollOffset += 8.0f;
@@ -698,6 +707,10 @@ void ScreenManager::drawHamburgerButton() {
 	drawRoundedRect(x, y, z, w, h, r, color);
 	drawRoundedRect(x, y + gap, z, w, h, r, color);
 	drawRoundedRect(x, y + gap * 2, z, w, h, r, color);
+	// Unread notifications: a blurple dot, like the mobile app.
+	if (Core::Notifications::getInstance().unreadCount() > 0) {
+		drawCircle(x + w + 3, y - 1, z, 4.0f, C2D_Color32(0x58, 0x65, 0xF2, 0xFF));
+	}
 }
 
 void ScreenManager::showToast(const std::string &message) {

@@ -65,6 +65,68 @@ bool hasGifPath(const std::string &url) {
 	return end >= 4 && strncasecmp(url.c_str() + end - 4, ".gif", 4) == 0;
 }
 
+std::string tenorGifUrl(const std::string &url) {
+	constexpr size_t CODE_LENGTH = 5;
+	const size_t host = url.find(".tenor.com/");
+	if (host == std::string::npos) {
+		return "";
+	}
+	const size_t idStart = host + strlen(".tenor.com/");
+	const size_t idEnd = url.find('/', idStart);
+	const size_t extension = url.rfind('.');
+	if (idEnd == std::string::npos || idEnd - idStart <= CODE_LENGTH || extension == std::string::npos ||
+	    extension < idEnd) {
+		return "";
+	}
+	return url.substr(0, idEnd - CODE_LENGTH) + "AAAAM" + url.substr(idEnd, extension - idEnd) + ".gif";
+}
+
+namespace {
+constexpr char ANIM_MARK[] = "#anim";
+constexpr size_t ANIM_MARK_LENGTH = sizeof(ANIM_MARK) - 1;
+constexpr char STILL_MARK[] = "#still";
+constexpr size_t STILL_MARK_LENGTH = sizeof(STILL_MARK) - 1;
+} // namespace
+
+std::string animUrl(const std::string &clipUrl) { return clipUrl + ANIM_MARK; }
+
+bool isAnimUrl(const std::string &url) {
+	return url.size() > ANIM_MARK_LENGTH && url.compare(url.size() - ANIM_MARK_LENGTH, ANIM_MARK_LENGTH, ANIM_MARK) == 0;
+}
+
+std::string stripAnim(const std::string &url) {
+	return isAnimUrl(url) ? url.substr(0, url.size() - ANIM_MARK_LENGTH) : url;
+}
+
+std::string stillUrl(const std::string &gifUrl) { return gifUrl + STILL_MARK; }
+
+bool isStillUrl(const std::string &url) {
+	return url.size() > STILL_MARK_LENGTH && url.compare(url.size() - STILL_MARK_LENGTH, STILL_MARK_LENGTH, STILL_MARK) == 0;
+}
+
+std::string stripStill(const std::string &url) {
+	return isStillUrl(url) ? url.substr(0, url.size() - STILL_MARK_LENGTH) : url;
+}
+
+size_t headBytes(int width, int height) {
+	constexpr size_t MIN_BYTES = 96 * 1024;
+	constexpr size_t MAX_BYTES = 384 * 1024;
+	if (width <= 0 || height <= 0) {
+		return 256 * 1024;
+	}
+	// A first frame costs about a byte per pixel once LZW packs it.
+	const size_t estimate = (size_t)width * (size_t)height * 3 / 2;
+	return std::max(MIN_BYTES, std::min(MAX_BYTES, estimate));
+}
+
+bool worthPlaying(size_t bytes) { return bytes == 0 || bytes <= Image::maxAnimatedBytes() / 4; }
+
+bool hasStillImagePath(const std::string &url) {
+	const size_t end = std::min(url.find('?'), url.size());
+	return (end >= 4 && (strncasecmp(url.c_str() + end - 4, ".png", 4) == 0 || strncasecmp(url.c_str() + end - 4, ".jpg", 4) == 0)) ||
+	       (end >= 5 && strncasecmp(url.c_str() + end - 5, ".jpeg", 5) == 0);
+}
+
 Decoder::Decoder(std::string source, int maxDim) : data(std::move(source)) {
 	if (!isGif(data)) {
 		return;

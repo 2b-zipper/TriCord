@@ -20,6 +20,8 @@ struct SettingItem {
 	std::function<std::string(int)> valueFormatter;
 	std::function<void(int)> onUpdate;
 	std::function<void()> action;
+	// Optional: the real value after onUpdate (an action that can fail, e.g. "Start with the console").
+	std::function<int()> currentValue;
 	bool isDeveloper = false;
 };
 

@@ -5,9 +5,14 @@
 #include "ui/screen_manager.h"
 #include "ui/emoji_picker.h"
 #include "ui/markdown_renderer.h"
+#include "ui/composer.h"
+#include "ui/media_overlay.h"
+#include "ui/profile_overlay.h"
+#include <atomic>
 #include <memory>
 #include <mutex>
 #include <set>
+#include <map>
 #include <string>
 #include <unordered_set>
 #include <utility>
@@ -262,6 +267,9 @@ class MessageScreen : public Screen {
 	                             int errorCode);
 	void onMessageCreate(const Discord::Message &msg);
 	void onMessageUpdate(const Discord::Message &msg);
+	// MESSAGE_UPDATEs of our own messages that came while they were still pending (by message id).
+	std::map<std::string, Discord::Message> earlyUpdates;
+	void applyEarlyUpdate(Discord::Message &m);
 	void onMessageDelete(const std::string &msgId);
 	void onReaction(const std::string &messageId, const Discord::Emoji &emoji, const std::string &userId, bool added);
 
@@ -279,6 +287,35 @@ class MessageScreen : public Screen {
 	bool isCallableChannel() const;
 	bool isCallActive() const;
 	void startCall();
+
+	// Attachments, media playback, pins (see MediaOverlay).
+	MediaOverlay media;
+	ProfileOverlay profileView; // someone's profile, activity and friendship
+	struct UploadState {
+		std::mutex mutex;
+		std::string label;
+		std::atomic<int> percent{-1};
+		std::atomic<int> active{0};
+	};
+	std::shared_ptr<UploadState> upload = std::make_shared<UploadState>();
+	std::string replyTargetId;
+	std::string replyTargetAuthor;
+	// History was replaced by a window around an older message (jump to a pin).
+	bool historyDetached = false;
+	void sendFiles(const MediaOverlay::SendRequest &request);
+	void jumpToMessage(const std::string &messageId);
+	bool openMediaFor(const Discord::Message &msg);
+	void renderUploadStatus();
+	void drawAttachButton(float x, float y);
+
+	// On-screen keyboard replacing the system applet for messages, replies and edits.
+	Composer composer;
+	std::string composerTargetId;
+	std::string composerTargetAuthor;
+	void openComposer(Composer::Purpose purpose, const std::string &initial, const std::string &targetId,
+	                  const std::string &targetAuthor);
+	void handleComposerSend(const std::string &content);
+	std::vector<Composer::Candidate> composerCandidates();
 };
 
 } // namespace UI

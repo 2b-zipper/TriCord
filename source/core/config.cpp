@@ -221,6 +221,27 @@ void Config::loadSettings() {
 			if (doc.HasMember("notification_sound") && doc["notification_sound"].IsBool()) {
 				notificationSound = doc["notification_sound"].GetBool();
 			}
+			if (doc.HasMember("notification_led") && doc["notification_led"].IsBool()) {
+				notificationLed = doc["notification_led"].GetBool();
+			}
+			if (doc.HasMember("home_notifications") && doc["home_notifications"].IsBool()) {
+				homeNotifications = doc["home_notifications"].GetBool();
+			}
+			if (doc.HasMember("cpu_boost") && doc["cpu_boost"].IsBool()) {
+				cpuBoost = doc["cpu_boost"].GetBool();
+			}
+			if (doc.HasMember("low_video") && doc["low_video"].IsBool()) {
+				lowVideo = doc["low_video"].GetBool();
+			}
+			if (doc.HasMember("pocket_mode") && doc["pocket_mode"].IsBool()) {
+				pocketMode = doc["pocket_mode"].GetBool();
+			}
+			if (doc.HasMember("background_notifier") && doc["background_notifier"].IsBool()) {
+				backgroundNotifier = doc["background_notifier"].GetBool();
+			}
+			if (doc.HasMember("notifier_hotkey") && doc["notifier_hotkey"].IsInt()) {
+				notifierHotkey = doc["notifier_hotkey"].GetInt();
+			}
 			if (doc.HasMember("file_logging") && doc["file_logging"].IsBool()) {
 				fileLoggingEnabled = doc["file_logging"].GetBool();
 			}
@@ -281,6 +302,20 @@ void Config::saveSettings() {
 	writer.Bool(typingIndicatorEnabled);
 	writer.Key("notification_sound");
 	writer.Bool(notificationSound);
+	writer.Key("notification_led");
+	writer.Bool(notificationLed);
+	writer.Key("home_notifications");
+	writer.Bool(homeNotifications);
+	writer.Key("cpu_boost");
+	writer.Bool(cpuBoost);
+	writer.Key("low_video");
+	writer.Bool(lowVideo);
+	writer.Key("pocket_mode");
+	writer.Bool(pocketMode);
+	writer.Key("background_notifier");
+	writer.Bool(backgroundNotifier);
+	writer.Key("notifier_hotkey");
+	writer.Int(notifierHotkey);
 	writer.Key("file_logging");
 	writer.Bool(fileLoggingEnabled);
 	writer.Key("disclaimer_accepted");
@@ -359,6 +394,41 @@ void Config::setTypingIndicatorEnabled(bool enabled) {
 
 void Config::setNotificationSoundEnabled(bool enabled) {
 	notificationSound = enabled;
+	saveSettings();
+}
+
+void Config::setNotificationLedEnabled(bool enabled) {
+	notificationLed = enabled;
+	saveSettings();
+}
+
+void Config::setHomeNotificationsEnabled(bool enabled) {
+	homeNotifications = enabled;
+	saveSettings();
+}
+
+void Config::setCpuBoostEnabled(bool enabled) {
+	cpuBoost = enabled;
+	saveSettings();
+}
+
+void Config::setLowVideoEnabled(bool enabled) {
+	lowVideo = enabled;
+	saveSettings();
+}
+
+void Config::setPocketModeEnabled(bool enabled) {
+	pocketMode = enabled;
+	saveSettings();
+}
+
+void Config::setBackgroundNotifierEnabled(bool enabled) {
+	backgroundNotifier = enabled;
+	saveSettings();
+}
+
+void Config::setNotifierHotkey(int index) {
+	notifierHotkey = index;
 	saveSettings();
 }
 

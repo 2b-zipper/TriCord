@@ -21,6 +21,9 @@ namespace Utils {
 namespace Lottie {
 class Player;
 } // namespace Lottie
+namespace MemVideo {
+class Decoder;
+} // namespace MemVideo
 } // namespace Utils
 
 namespace UI {
@@ -47,6 +50,9 @@ class ImageManager {
 	ImageInfo getImageInfo(std::string_view url);
 
 	C3D_Tex *getLocalImage(std::string_view path, bool noResize = false);
+
+	// Whole size of a GIF whose start was fetched for its still (Utils::Gif::stillUrl); 0 when not known.
+	size_t knownSize(const std::string &url);
 
 	void prefetch(const std::string &url, int origW = 0, int origH = 0,
 	              Network::RequestPriority priority = Network::RequestPriority::BACKGROUND);
@@ -88,12 +94,15 @@ class ImageManager {
 		int sessionId = 0;
 		Network::RequestPriority priority;
 		int animatedDim = 0;
+		bool still = false; // only the start of a GIF: its first frame is shown, nothing plays
+		bool video = false; // a looping clip (MP4 / WebM) to play like a GIF
 	};
 
 	std::map<std::string, ImageInfo, std::less<>> textureCache;
 	std::list<std::string> lruList;
 	std::set<std::string> fetchingUrls;
 	std::set<std::string> stillFallback;
+	std::map<std::string, size_t> gifSizes; // GIF address -> size of the file, learnt from a ranged fetch
 	std::deque<PendingTexture> pendingTextures;
 	std::deque<DecodeRequest> decodeQueue;
 	// clear() must not drop these.
@@ -114,6 +123,7 @@ class ImageManager {
 
 	std::deque<DecodeRequest> lottieLoads;
 	std::vector<std::unique_ptr<Utils::Lottie::Player>> retiredPlayers;
+	std::vector<std::unique_ptr<Utils::MemVideo::Decoder>> retiredClips; // freed on the thread that has the stack for it
 	std::condition_variable lottieCv;
 	Utils::WorkerThread lottieThread;
 
@@ -128,10 +138,14 @@ class ImageManager {
 	void releaseTexture(const ImageInfo &info);
 	void freePendingLocked();
 	bool retryAsStill(const std::string &url, Network::RequestPriority priority);
-	std::shared_ptr<Animation> decodeGif(std::string body, Utils::Image::TiledData &tiled);
+	void prefetchGifHead(const std::string &key, int origW, int origH, Network::RequestPriority priority);
+	void prefetchClip(const std::string &key, Network::RequestPriority priority);
+	void loadVideo(DecodeRequest &req);
+	std::shared_ptr<Animation> decodeGif(std::string body, Utils::Image::TiledData &tiled, bool headOnly = false);
 	std::shared_ptr<Animation> decodeApng(std::string body, int maxDim, Utils::Image::TiledData &tiled);
 	void loadLottie(DecodeRequest &req);
 	void retire(std::unique_ptr<Utils::Lottie::Player> player);
+	void retire(std::unique_ptr<Utils::MemVideo::Decoder> clip);
 	void uploadAnimationFrames();
 	void decode(DecodeRequest &req);
 	void decoderWorker();

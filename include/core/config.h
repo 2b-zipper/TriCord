@@ -116,6 +116,25 @@ class Config {
 	void setTypingIndicatorEnabled(bool enabled);
 	bool isNotificationSoundEnabled() const { return notificationSound; }
 	void setNotificationSoundEnabled(bool enabled);
+	// Blue notification LED, HOME Menu notifications, and staying awake with the lid closed.
+	bool isNotificationLedEnabled() const { return notificationLed; }
+	void setNotificationLedEnabled(bool enabled);
+	bool isHomeNotificationsEnabled() const { return homeNotifications; }
+	void setHomeNotificationsEnabled(bool enabled);
+	bool isPocketModeEnabled() const { return pocketMode; }
+	// New 3DS: 804 MHz + L2 cache (osSetSpeedupEnable). No effect on an Old 3DS.
+	bool isCpuBoostEnabled() const { return cpuBoost; }
+	void setCpuBoostEnabled(bool enabled);
+	// Videos, streams and cameras capped at 240p instead of 360p (lighter, smoother on a 400x240 screen).
+	bool isLowVideoEnabled() const { return lowVideo; }
+	void setLowVideoEnabled(bool enabled);
+	void setPocketModeEnabled(bool enabled);
+	// Background notifier (Luma sysmodule) while TriCord is closed.
+	bool isBackgroundNotifierEnabled() const { return backgroundNotifier; }
+	void setBackgroundNotifierEnabled(bool enabled);
+	// Index into NotifierService::hotkeys(): the buttons that open the list in a game.
+	int getNotifierHotkey() const { return notifierHotkey; }
+	void setNotifierHotkey(int index);
 	bool isFileLoggingEnabled() const { return fileLoggingEnabled; }
 	void setFileLoggingEnabled(bool enabled);
 
@@ -150,6 +169,13 @@ class Config {
 	int themeType;
 	bool typingIndicatorEnabled;
 	bool notificationSound;
+	bool notificationLed = true;
+	bool homeNotifications = true;
+	bool pocketMode = false;
+	bool cpuBoost = true;
+	bool lowVideo = false;
+	bool backgroundNotifier = true;
+	int notifierHotkey = 0;
 	bool fileLoggingEnabled;
 	bool disclaimerAccepted;
 	bool showAvatars;

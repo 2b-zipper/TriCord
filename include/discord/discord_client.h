@@ -164,7 +164,8 @@ class DiscordClient {
 		return sessionId;
 	}
 
-	void updateVoiceState(const std::string &guildId, const std::string &channelId, bool selfMute, bool selfDeaf);
+	void updateVoiceState(const std::string &guildId, const std::string &channelId, bool selfMute, bool selfDeaf,
+	                      bool selfVideo = false);
 
 	std::vector<VoiceParticipant> getVoiceParticipants(const std::string &channelId);
 	size_t getVoiceParticipantCount(const std::string &channelId);
@@ -204,6 +205,25 @@ class DiscordClient {
 	void sendMessageAsync(const std::string &channelId, const std::string &content, SuccessCallback cb);
 	void sendReply(const std::string &channelId, const std::string &content, const std::string &replyId,
 	               SendMessageCallback cb = nullptr, const std::string &nonce = "");
+	// Uploads files from the SD card with an optional text and reply. progress runs on the transfer thread.
+	struct OutgoingFile {
+		std::string path;
+		std::string name;
+		bool spoiler = false;
+	};
+	void sendAttachments(const std::string &channelId, const std::string &content, const std::string &replyId,
+	                     const std::vector<OutgoingFile> &files, SendMessageCallback cb,
+	                     std::function<void(uint64_t done, uint64_t total)> progress, const std::string &nonce = "");
+	void pinMessage(const std::string &channelId, const std::string &messageId, bool pin, SuccessCallback cb);
+	void fetchPinnedMessages(const std::string &channelId, MessagesCallback cb);
+	// Custom emojis of a server (for the composer), fetched on demand.
+	void fetchGuildEmojis(const std::string &guildId, std::function<void(const std::vector<Emoji> &)> cb);
+	// GIF search through Discord (Tenor); an empty query gives the trending ones.
+	void fetchGifs(const std::string &query, std::function<void(const std::vector<Gif> &)> cb);
+	// Stickers one can send here: the server's (guildId may be empty) then Discord's standard packs.
+	void fetchStickers(const std::string &guildId, std::function<void(const std::vector<Sticker> &)> cb);
+	void sendSticker(const std::string &channelId, const std::string &stickerId, const std::string &replyId,
+	                 SendMessageCallback cb = nullptr);
 	bool editMessage(const std::string &channelId, const std::string &messageId, const std::string &content);
 	void editMessageAsync(const std::string &channelId, const std::string &messageId, const std::string &content,
 	                      SuccessCallback cb);
@@ -217,6 +237,15 @@ class DiscordClient {
 	void fetchGuildDetails(const std::string &guildId, std::function<void(bool)> cb = nullptr);
 	void fetchUserProfile(const std::string &userId);
 	UserProfile getUserProfile(const std::string &userId);
+	// Friends and their activity. The presence of someone who isn't a friend is only known when the gateway
+	// happens to send it (known == false otherwise).
+	Presence getPresence(const std::string &userId);
+	int getRelationship(const std::string &userId); // Relationship::*
+	using FriendCallback = std::function<void(bool ok, const std::string &message)>;
+	// "name" or "name#1234" (older accounts).
+	void sendFriendRequest(const std::string &username, FriendCallback cb);
+	void addFriend(const std::string &userId, FriendCallback cb);       // sends a request, or accepts the one received
+	void removeRelationship(const std::string &userId, FriendCallback cb); // cancels, declines or removes
 	void exchangeTicketForToken(const std::string &ticket, TokenCallback cb);
 	// Replies arrive as Guild Members Chunk, not to the caller.
 	void requestMembers(const std::string &guildId, const std::vector<std::string> &userIds);
@@ -489,6 +518,12 @@ class DiscordClient {
 	// The gateway is the only source of these: REST history never returns them.
 	std::map<std::string, std::vector<Message>> ephemeralMessages;
 	std::map<std::string, UserProfile> profileCache;
+	std::map<std::string, Presence> presenceMap;
+	std::map<std::string, int> relationshipMap;
+	void handleRelationshipEvent(const rapidjson::Value &d, bool added);
+	void handleReadySupplemental(const rapidjson::Value &d);
+	void relationshipRequest(const std::string &method, const std::string &path, const std::string &body,
+	                         int becomes, const std::string &userId, FriendCallback cb);
 };
 
 } // namespace Discord

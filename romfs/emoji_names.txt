@@ -1,0 +1,1918 @@
+1f004	mahjong mahjong red dragon dragon rouge mahjong jeu mah-jong rouge
+1f0cf	black_joker joker carte joker cartes a jouer jeu
+1f170	a a button blood type groupe sanguin a groupe sanguin
+1f171	b b button blood type groupe sanguin b groupe sanguin
+1f17e	o2 o button blood type groupe sanguin o groupe sanguin o
+1f17f	parking p button bouton p bouton p panneau parking
+1f18e	ab ab button blood type groupe sanguin ab groupe sanguin
+1f191	cl cl button bouton effacer effacer icone effacer
+1f192	cool cool button bouton cool icone cool
+1f193	free free button bouton gratuit gratuit icone gratuit
+1f194	id id button bouton identifiant bouton icone identifiant identifiant
+1f195	new new button fresh bouton nouveau icone nouveau nouveau nouveaute
+1f196	ng ng button bouton pas bien bouton ng interdit mauvais
+1f197	ok ok button yes bouton ok icone ok
+1f198	sos sos button help emergency bouton sos a l aide au secours icone sos
+1f199	up up button bouton vers le haut icone nouveaute nouveau nouveaute
+1f19a	vs vs button bouton vs contre icone contre versus
+1f1e6-1f1e8	ascension_island flag ascension island drapeau ile de l ascension drapeau
+1f1e6-1f1e9	andorra flag andorra drapeau andorre drapeau
+1f1e6-1f1ea	united_arab_emirates flag united arab emirates drapeau emirats arabes unis drapeau
+1f1e6-1f1eb	afghanistan flag afghanistan drapeau afghanistan drapeau
+1f1e6-1f1ec	antigua_barbuda flag antigua barbuda drapeau antigua-et-barbuda drapeau
+1f1e6-1f1ee	anguilla flag anguilla drapeau anguilla drapeau
+1f1e6-1f1f1	albania flag albania drapeau albanie drapeau
+1f1e6-1f1f2	armenia flag armenia drapeau armenie drapeau
+1f1e6-1f1f4	angola flag angola drapeau angola drapeau
+1f1e6-1f1f6	antarctica flag antarctica drapeau antarctique drapeau
+1f1e6-1f1f7	argentina flag argentina drapeau argentine drapeau
+1f1e6-1f1f8	american_samoa flag american samoa drapeau samoa americaines drapeau
+1f1e6-1f1f9	austria flag austria drapeau autriche drapeau
+1f1e6-1f1fa	australia flag australia drapeau australie drapeau
+1f1e6-1f1fc	aruba flag aruba drapeau aruba drapeau
+1f1e6-1f1fd	aland_islands flag aland islands drapeau iles aland drapeau
+1f1e6-1f1ff	azerbaijan flag azerbaijan drapeau azerbaidjan drapeau
+1f1e7-1f1e6	bosnia_herzegovina flag bosnia herzegovina drapeau bosnie-herzegovine drapeau
+1f1e7-1f1e7	barbados flag barbados drapeau barbade drapeau
+1f1e7-1f1e9	bangladesh flag bangladesh drapeau bangladesh drapeau
+1f1e7-1f1ea	belgium flag belgium drapeau belgique drapeau
+1f1e7-1f1eb	burkina_faso flag burkina faso drapeau burkina faso drapeau
+1f1e7-1f1ec	bulgaria flag bulgaria drapeau bulgarie drapeau
+1f1e7-1f1ed	bahrain flag bahrain drapeau bahrein drapeau
+1f1e7-1f1ee	burundi flag burundi drapeau burundi drapeau
+1f1e7-1f1ef	benin flag benin drapeau benin drapeau
+1f1e7-1f1f1	st_barthelemy flag st barthelemy drapeau saint-barthelemy drapeau
+1f1e7-1f1f2	bermuda flag bermuda drapeau bermudes drapeau
+1f1e7-1f1f3	brunei flag brunei drapeau brunei drapeau
+1f1e7-1f1f4	bolivia flag bolivia drapeau bolivie drapeau
+1f1e7-1f1f6	caribbean_netherlands flag caribbean netherlands drapeau pays-bas caribeens drapeau
+1f1e7-1f1f7	brazil flag brazil drapeau bresil drapeau
+1f1e7-1f1f8	bahamas flag bahamas drapeau bahamas drapeau
+1f1e7-1f1f9	bhutan flag bhutan drapeau bhoutan drapeau
+1f1e7-1f1fb	bouvet_island flag bouvet island drapeau ile bouvet drapeau
+1f1e7-1f1fc	botswana flag botswana drapeau botswana drapeau
+1f1e7-1f1fe	belarus flag belarus drapeau bielorussie drapeau
+1f1e7-1f1ff	belize flag belize drapeau belize drapeau
+1f1e8-1f1e6	canada flag canada drapeau canada drapeau
+1f1e8-1f1e8	cocos_islands flag cocos keeling islands keeling drapeau iles cocos drapeau
+1f1e8-1f1e9	congo_kinshasa flag congo - kinshasa drapeau congo-kinshasa drapeau
+1f1e8-1f1eb	central_african_republic flag central african republic drapeau republique centrafricaine drapeau
+1f1e8-1f1ec	congo_brazzaville flag congo - brazzaville drapeau congo-brazzaville drapeau
+1f1e8-1f1ed	switzerland flag switzerland drapeau suisse drapeau
+1f1e8-1f1ee	cote_divoire flag cote d ivoire ivory drapeau cote d ivoire drapeau
+1f1e8-1f1f0	cook_islands flag cook islands drapeau iles cook drapeau
+1f1e8-1f1f1	chile flag chile drapeau chili drapeau
+1f1e8-1f1f2	cameroon flag cameroon drapeau cameroun drapeau
+1f1e8-1f1f3	cn flag china china drapeau chine drapeau
+1f1e8-1f1f4	colombia flag colombia drapeau colombie drapeau
+1f1e8-1f1f5	clipperton_island flag clipperton island drapeau ile clipperton drapeau
+1f1e8-1f1f6	drapeau sercq drapeau
+1f1e8-1f1f7	costa_rica flag costa rica drapeau costa rica drapeau
+1f1e8-1f1fa	cuba flag cuba drapeau cuba drapeau
+1f1e8-1f1fb	cape_verde flag cape verde drapeau cap-vert drapeau
+1f1e8-1f1fc	curacao flag curacao drapeau curacao drapeau
+1f1e8-1f1fd	christmas_island flag christmas island drapeau ile christmas drapeau
+1f1e8-1f1fe	cyprus flag cyprus drapeau chypre drapeau
+1f1e8-1f1ff	czech_republic flag czechia drapeau tchequie drapeau
+1f1e9-1f1ea	de flag germany flag germany drapeau allemagne drapeau
+1f1e9-1f1ec	diego_garcia flag diego garcia drapeau diego garcia drapeau
+1f1e9-1f1ef	djibouti flag djibouti drapeau djibouti drapeau
+1f1e9-1f1f0	denmark flag denmark drapeau danemark drapeau
+1f1e9-1f1f2	dominica flag dominica drapeau dominique drapeau
+1f1e9-1f1f4	dominican_republic flag dominican republic drapeau republique dominicaine drapeau
+1f1e9-1f1ff	algeria flag algeria drapeau algerie drapeau
+1f1ea-1f1e6	ceuta_melilla flag ceuta melilla drapeau ceuta et melilla drapeau
+1f1ea-1f1e8	ecuador flag ecuador drapeau equateur drapeau
+1f1ea-1f1ea	estonia flag estonia drapeau estonie drapeau
+1f1ea-1f1ec	egypt flag egypt drapeau egypte drapeau
+1f1ea-1f1ed	western_sahara flag western sahara drapeau sahara occidental drapeau
+1f1ea-1f1f7	eritrea flag eritrea drapeau erythree drapeau
+1f1ea-1f1f8	es flag spain spain drapeau espagne drapeau
+1f1ea-1f1f9	ethiopia flag ethiopia drapeau ethiopie drapeau
+1f1ea-1f1fa	eu european_union flag european union drapeau union europeenne drapeau
+1f1eb-1f1ee	finland flag finland drapeau finlande drapeau
+1f1eb-1f1ef	fiji flag fiji drapeau fidji drapeau
+1f1eb-1f1f0	falkland_islands flag falkland islands drapeau iles malouines drapeau
+1f1eb-1f1f2	micronesia flag micronesia drapeau micronesie drapeau
+1f1eb-1f1f4	faroe_islands flag faroe islands drapeau iles feroe drapeau
+1f1eb-1f1f7	fr flag france france french drapeau france drapeau
+1f1ec-1f1e6	gabon flag gabon drapeau gabon drapeau
+1f1ec-1f1e7	gb uk flag united kingdom flag british drapeau royaume-uni drapeau
+1f1ec-1f1e9	grenada flag grenada drapeau grenade drapeau
+1f1ec-1f1ea	georgia flag georgia drapeau georgie drapeau
+1f1ec-1f1eb	french_guiana flag french guiana drapeau guyane francaise drapeau
+1f1ec-1f1ec	guernsey flag guernsey drapeau guernesey drapeau
+1f1ec-1f1ed	ghana flag ghana drapeau ghana drapeau
+1f1ec-1f1ee	gibraltar flag gibraltar drapeau gibraltar drapeau
+1f1ec-1f1f1	greenland flag greenland drapeau groenland drapeau
+1f1ec-1f1f2	gambia flag gambia drapeau gambie drapeau
+1f1ec-1f1f3	guinea flag guinea drapeau guinee drapeau
+1f1ec-1f1f5	guadeloupe flag guadeloupe drapeau guadeloupe drapeau
+1f1ec-1f1f6	equatorial_guinea flag equatorial guinea drapeau guinee equatoriale drapeau
+1f1ec-1f1f7	greece flag greece drapeau grece drapeau
+1f1ec-1f1f8	south_georgia_south_sandwich_islands flag south georgia south sandwich islands drapeau georgie du sud-et-les iles sandwich du sud drapeau
+1f1ec-1f1f9	guatemala flag guatemala drapeau guatemala drapeau
+1f1ec-1f1fa	guam flag guam drapeau guam drapeau
+1f1ec-1f1fc	guinea_bissau flag guinea-bissau drapeau guinee-bissau drapeau
+1f1ec-1f1fe	guyana flag guyana drapeau guyana drapeau
+1f1ed-1f1f0	hong_kong flag hong kong sar china drapeau r a s chinoise de hong kong drapeau
+1f1ed-1f1f2	heard_mcdonald_islands flag heard mcdonald islands drapeau iles heard-et-macdonald drapeau
+1f1ed-1f1f3	honduras flag honduras drapeau honduras drapeau
+1f1ed-1f1f7	croatia flag croatia drapeau croatie drapeau
+1f1ed-1f1f9	haiti flag haiti drapeau haiti drapeau
+1f1ed-1f1fa	hungary flag hungary drapeau hongrie drapeau
+1f1ee-1f1e8	canary_islands flag canary islands drapeau iles canaries drapeau
+1f1ee-1f1e9	indonesia flag indonesia drapeau indonesie drapeau
+1f1ee-1f1ea	ireland flag ireland drapeau irlande drapeau
+1f1ee-1f1f1	israel flag israel drapeau israel drapeau
+1f1ee-1f1f2	isle_of_man flag isle of man drapeau ile de man drapeau
+1f1ee-1f1f3	india flag india drapeau inde drapeau
+1f1ee-1f1f4	british_indian_ocean_territory flag british indian ocean territory drapeau territoire britannique de l ocean indien drapeau
+1f1ee-1f1f6	iraq flag iraq drapeau irak drapeau
+1f1ee-1f1f7	iran flag iran drapeau iran drapeau
+1f1ee-1f1f8	iceland flag iceland drapeau islande drapeau
+1f1ee-1f1f9	it flag italy italy drapeau italie drapeau
+1f1ef-1f1ea	jersey flag jersey drapeau jersey drapeau
+1f1ef-1f1f2	jamaica flag jamaica drapeau jamaique drapeau
+1f1ef-1f1f4	jordan flag jordan drapeau jordanie drapeau
+1f1ef-1f1f5	jp flag japan japan drapeau japon drapeau
+1f1f0-1f1ea	kenya flag kenya drapeau kenya drapeau
+1f1f0-1f1ec	kyrgyzstan flag kyrgyzstan drapeau kirghizstan drapeau
+1f1f0-1f1ed	cambodia flag cambodia drapeau cambodge drapeau
+1f1f0-1f1ee	kiribati flag kiribati drapeau kiribati drapeau
+1f1f0-1f1f2	comoros flag comoros drapeau comores drapeau
+1f1f0-1f1f3	st_kitts_nevis flag st kitts nevis drapeau saint-christophe-et-nieves drapeau
+1f1f0-1f1f5	north_korea flag north korea drapeau coree du nord drapeau
+1f1f0-1f1f7	kr flag south korea korea drapeau coree du sud drapeau
+1f1f0-1f1fc	kuwait flag kuwait drapeau koweit drapeau
+1f1f0-1f1fe	cayman_islands flag cayman islands drapeau iles caimans drapeau
+1f1f0-1f1ff	kazakhstan flag kazakhstan drapeau kazakhstan drapeau
+1f1f1-1f1e6	laos flag laos drapeau laos drapeau
+1f1f1-1f1e7	lebanon flag lebanon drapeau liban drapeau
+1f1f1-1f1e8	st_lucia flag st lucia drapeau sainte-lucie drapeau
+1f1f1-1f1ee	liechtenstein flag liechtenstein drapeau liechtenstein drapeau
+1f1f1-1f1f0	sri_lanka flag sri lanka drapeau sri lanka drapeau
+1f1f1-1f1f7	liberia flag liberia drapeau liberia drapeau
+1f1f1-1f1f8	lesotho flag lesotho drapeau lesotho drapeau
+1f1f1-1f1f9	lithuania flag lithuania drapeau lituanie drapeau
+1f1f1-1f1fa	luxembourg flag luxembourg drapeau luxembourg drapeau
+1f1f1-1f1fb	latvia flag latvia drapeau lettonie drapeau
+1f1f1-1f1fe	libya flag libya drapeau libye drapeau
+1f1f2-1f1e6	morocco flag morocco drapeau maroc drapeau
+1f1f2-1f1e8	monaco flag monaco drapeau monaco drapeau
+1f1f2-1f1e9	moldova flag moldova drapeau moldavie drapeau
+1f1f2-1f1ea	montenegro flag montenegro drapeau montenegro drapeau
+1f1f2-1f1eb	st_martin flag st martin drapeau saint-martin drapeau
+1f1f2-1f1ec	madagascar flag madagascar drapeau madagascar drapeau
+1f1f2-1f1ed	marshall_islands flag marshall islands drapeau iles marshall drapeau
+1f1f2-1f1f0	macedonia flag north macedonia drapeau macedoine du nord drapeau
+1f1f2-1f1f1	mali flag mali drapeau mali drapeau
+1f1f2-1f1f2	myanmar flag myanmar burma burma drapeau myanmar birmanie drapeau
+1f1f2-1f1f3	mongolia flag mongolia drapeau mongolie drapeau
+1f1f2-1f1f4	macau flag macao sar china drapeau r a s chinoise de macao drapeau
+1f1f2-1f1f5	northern_mariana_islands flag northern mariana islands drapeau iles mariannes du nord drapeau
+1f1f2-1f1f6	martinique flag martinique drapeau martinique drapeau
+1f1f2-1f1f7	mauritania flag mauritania drapeau mauritanie drapeau
+1f1f2-1f1f8	montserrat flag montserrat drapeau montserrat drapeau
+1f1f2-1f1f9	malta flag malta drapeau malte drapeau
+1f1f2-1f1fa	mauritius flag mauritius drapeau maurice drapeau
+1f1f2-1f1fb	maldives flag maldives drapeau maldives drapeau
+1f1f2-1f1fc	malawi flag malawi drapeau malawi drapeau
+1f1f2-1f1fd	mexico flag mexico drapeau mexique drapeau
+1f1f2-1f1fe	malaysia flag malaysia drapeau malaisie drapeau
+1f1f2-1f1ff	mozambique flag mozambique drapeau mozambique drapeau
+1f1f3-1f1e6	namibia flag namibia drapeau namibie drapeau
+1f1f3-1f1e8	new_caledonia flag new caledonia drapeau nouvelle-caledonie drapeau
+1f1f3-1f1ea	niger flag niger drapeau niger drapeau
+1f1f3-1f1eb	norfolk_island flag norfolk island drapeau ile norfolk drapeau
+1f1f3-1f1ec	nigeria flag nigeria drapeau nigeria drapeau
+1f1f3-1f1ee	nicaragua flag nicaragua drapeau nicaragua drapeau
+1f1f3-1f1f1	netherlands flag netherlands drapeau pays-bas drapeau
+1f1f3-1f1f4	norway flag norway drapeau norvege drapeau
+1f1f3-1f1f5	nepal flag nepal drapeau nepal drapeau
+1f1f3-1f1f7	nauru flag nauru drapeau nauru drapeau
+1f1f3-1f1fa	niue flag niue drapeau niue drapeau
+1f1f3-1f1ff	new_zealand flag new zealand drapeau nouvelle-zelande drapeau
+1f1f4-1f1f2	oman flag oman drapeau oman drapeau
+1f1f5-1f1e6	panama flag panama drapeau panama drapeau
+1f1f5-1f1ea	peru flag peru drapeau perou drapeau
+1f1f5-1f1eb	french_polynesia flag french polynesia drapeau polynesie francaise drapeau
+1f1f5-1f1ec	papua_new_guinea flag papua new guinea drapeau papouasie-nouvelle-guinee drapeau
+1f1f5-1f1ed	philippines flag philippines drapeau philippines drapeau
+1f1f5-1f1f0	pakistan flag pakistan drapeau pakistan drapeau
+1f1f5-1f1f1	poland flag poland drapeau pologne drapeau
+1f1f5-1f1f2	st_pierre_miquelon flag st pierre miquelon drapeau saint-pierre-et-miquelon drapeau
+1f1f5-1f1f3	pitcairn_islands flag pitcairn islands drapeau iles pitcairn drapeau
+1f1f5-1f1f7	puerto_rico flag puerto rico drapeau porto rico drapeau
+1f1f5-1f1f8	palestinian_territories flag palestinian territories drapeau territoires palestiniens drapeau
+1f1f5-1f1f9	portugal flag portugal drapeau portugal drapeau
+1f1f5-1f1fc	palau flag palau drapeau palaos drapeau
+1f1f5-1f1fe	paraguay flag paraguay drapeau paraguay drapeau
+1f1f6-1f1e6	qatar flag qatar drapeau qatar drapeau
+1f1f7-1f1ea	reunion flag reunion drapeau la reunion drapeau
+1f1f7-1f1f4	romania flag romania drapeau roumanie drapeau
+1f1f7-1f1f8	serbia flag serbia drapeau serbie drapeau
+1f1f7-1f1fa	ru flag russia russia drapeau russie drapeau
+1f1f7-1f1fc	rwanda flag rwanda drapeau rwanda drapeau
+1f1f8-1f1e6	saudi_arabia flag saudi arabia drapeau arabie saoudite drapeau
+1f1f8-1f1e7	solomon_islands flag solomon islands drapeau iles salomon drapeau
+1f1f8-1f1e8	seychelles flag seychelles drapeau seychelles drapeau
+1f1f8-1f1e9	sudan flag sudan drapeau soudan drapeau
+1f1f8-1f1ea	sweden flag sweden drapeau suede drapeau
+1f1f8-1f1ec	singapore flag singapore drapeau singapour drapeau
+1f1f8-1f1ed	st_helena flag st helena drapeau sainte-helene drapeau
+1f1f8-1f1ee	slovenia flag slovenia drapeau slovenie drapeau
+1f1f8-1f1ef	svalbard_jan_mayen flag svalbard jan mayen drapeau svalbard et jan mayen drapeau
+1f1f8-1f1f0	slovakia flag slovakia drapeau slovaquie drapeau
+1f1f8-1f1f1	sierra_leone flag sierra leone drapeau sierra leone drapeau
+1f1f8-1f1f2	san_marino flag san marino drapeau saint-marin drapeau
+1f1f8-1f1f3	senegal flag senegal drapeau senegal drapeau
+1f1f8-1f1f4	somalia flag somalia drapeau somalie drapeau
+1f1f8-1f1f7	suriname flag suriname drapeau suriname drapeau
+1f1f8-1f1f8	south_sudan flag south sudan drapeau soudan du sud drapeau
+1f1f8-1f1f9	sao_tome_principe flag sao tome principe drapeau sao tome-et-principe drapeau
+1f1f8-1f1fb	el_salvador flag el salvador drapeau salvador drapeau
+1f1f8-1f1fd	sint_maarten flag sint maarten drapeau saint-martin partie neerlandaise drapeau
+1f1f8-1f1fe	syria flag syria drapeau syrie drapeau
+1f1f8-1f1ff	swaziland flag eswatini drapeau eswatini drapeau
+1f1f9-1f1e6	tristan_da_cunha flag tristan da cunha drapeau tristan da cunha drapeau
+1f1f9-1f1e8	turks_caicos_islands flag turks caicos islands drapeau iles turques-et-caiques drapeau
+1f1f9-1f1e9	chad flag chad drapeau tchad drapeau
+1f1f9-1f1eb	french_southern_territories flag french southern territories drapeau terres australes francaises drapeau
+1f1f9-1f1ec	togo flag togo drapeau togo drapeau
+1f1f9-1f1ed	thailand flag thailand drapeau thailande drapeau
+1f1f9-1f1ef	tajikistan flag tajikistan drapeau tadjikistan drapeau
+1f1f9-1f1f0	tokelau flag tokelau drapeau tokelau drapeau
+1f1f9-1f1f1	timor_leste flag timor-leste drapeau timor oriental drapeau
+1f1f9-1f1f2	turkmenistan flag turkmenistan drapeau turkmenistan drapeau
+1f1f9-1f1f3	tunisia flag tunisia drapeau tunisie drapeau
+1f1f9-1f1f4	tonga flag tonga drapeau tonga drapeau
+1f1f9-1f1f7	tr flag turkey turkey drapeau turquie drapeau
+1f1f9-1f1f9	trinidad_tobago flag trinidad tobago drapeau trinite-et-tobago drapeau
+1f1f9-1f1fb	tuvalu flag tuvalu drapeau tuvalu drapeau
+1f1f9-1f1fc	taiwan flag taiwan drapeau taiwan drapeau
+1f1f9-1f1ff	tanzania flag tanzania drapeau tanzanie drapeau
+1f1fa-1f1e6	ukraine flag ukraine drapeau ukraine drapeau
+1f1fa-1f1ec	uganda flag uganda drapeau ouganda drapeau
+1f1fa-1f1f2	us_outlying_islands flag u s outlying islands drapeau iles mineures eloignees des etats-unis drapeau
+1f1fa-1f1f3	united_nations flag united nations drapeau nations unies drapeau
+1f1fa-1f1f8	us flag united states flag united america drapeau etats-unis drapeau
+1f1fa-1f1fe	uruguay flag uruguay drapeau uruguay drapeau
+1f1fa-1f1ff	uzbekistan flag uzbekistan drapeau ouzbekistan drapeau
+1f1fb-1f1e6	vatican_city flag vatican city drapeau etat de la cite du vatican drapeau
+1f1fb-1f1e8	st_vincent_grenadines flag st vincent grenadines drapeau saint-vincent-et-les grenadines drapeau
+1f1fb-1f1ea	venezuela flag venezuela drapeau venezuela drapeau
+1f1fb-1f1ec	british_virgin_islands flag british virgin islands drapeau iles vierges britanniques drapeau
+1f1fb-1f1ee	us_virgin_islands flag u s virgin islands drapeau iles vierges des etats-unis drapeau
+1f1fb-1f1f3	vietnam flag vietnam drapeau viet nam drapeau
+1f1fb-1f1fa	vanuatu flag vanuatu drapeau vanuatu drapeau
+1f1fc-1f1eb	wallis_futuna flag wallis futuna drapeau wallis-et-futuna drapeau
+1f1fc-1f1f8	samoa flag samoa drapeau samoa drapeau
+1f1fd-1f1f0	kosovo flag kosovo drapeau kosovo drapeau
+1f1fe-1f1ea	yemen flag yemen drapeau yemen drapeau
+1f1fe-1f1f9	mayotte flag mayotte drapeau mayotte drapeau
+1f1ff-1f1e6	south_africa flag south africa drapeau afrique du sud drapeau
+1f1ff-1f1f2	zambia flag zambia drapeau zambie drapeau
+1f1ff-1f1fc	zimbabwe flag zimbabwe drapeau zimbabwe drapeau
+1f201	koko japanese here button bouton ici en japonais ici ideogramme ideogramme katakana ici japonais
+1f202	sa japanese service charge button bouton frais de service en japonais frais de service ideogramme katakana japonais
+1f21a	u7121 japanese free of charge button bouton gratuit en japonais gratuit ideogramme japonais
+1f22f	u6307 japanese reserved button bouton reserve en japonais ideogramme japonais reserve
+1f232	u7981 japanese prohibited button bouton interdit en japonais ideogramme ideogramme interdit japonais
+1f233	u7a7a japanese vacancy button bouton chambres disponibles en japonais chambres disponibles ideogramme ideogramme vide japonais
+1f234	u5408 japanese passing grade button bouton note pour reussir en japonais ideogramme japonais note de passage note pour reussir
+1f235	u6e80 japanese no vacancy button bouton complet en japonais complet ideogramme ideogramme plenitude japonais
+1f236	u6709 japanese not free of charge button bouton pas gratuit en japonais ideogramme japonais pas gratuit payant
+1f237	u6708 japanese monthly amount button bouton montant mensuel en japonais ideogramme japonais montant mensuel
+1f238	u7533 japanese application button bouton application en japonais application ideogramme ideogramme appliquer japonais
+1f239	u5272 japanese discount button bouton reduction en japonais ideogramme japonais rabais reduction
+1f23a	u55b6 japanese open for business button bouton ouvert pour affaires en japonais ideogramme japonais ouvert ouvert pour affaires
+1f250	ideograph_advantage japanese bargain button bouton bonne affaire en japonais bonne affaire ideogramme ideogramme avantage japonais
+1f251	accept japanese acceptable button bouton accepter en japonais acceptable accepter ideogramme japonais
+1f300	cyclone swirl spirale tourbillon typhon vertige
+1f301	foggy karl brume brouillard voyage
+1f302	closed_umbrella closed umbrella weather rain parapluie ferme meteo parapluie pluie
+1f303	night_with_stars night with stars nuit etoilee etoiles nuit ville voyage
+1f304	sunrise_over_mountains sunrise over mountains soleil levant derriere les montagnes lever de soleil matin nature soleil voyage
+1f305	sunrise soleil levant lever de soleil matin nature soleil voyage
+1f306	city_sunset cityscape at dusk ville au crepuscule coucher de soleil crepuscule immeubles soir soleil tombee de la nuit ville voyage
+1f307	city_sunrise sunset coucher de soleil coucher de soleil en ville crepuscule soir soleil tombee de la nuit ville voyage
+1f308	rainbow arc-en-ciel bisexuelle gay pride homosexuelle lesbienne lgbtqia meteo nature pluie transgenre
+1f309	bridge_at_night bridge at night pont de nuit nuit pont
+1f30a	ocean water wave sea vague eau kanagawa lame large maree mer nature remous rouleau surf
+1f30b	volcano volcan eruption lave nature
+1f30c	milky_way milky way voie lactee espace
+1f30d	earth_africa globe showing europe-africa globe world international globe tourne sur l afrique et l europe afrique espace europe globe presentant l europe et l afrique monde planete terre
+1f30e	earth_americas globe showing americas globe world international globe tourne sur les ameriques amerique espace globe presentant l amerique monde planete terre
+1f30f	earth_asia globe showing asia-australia globe world international globe tourne sur l asie et l australie asie australie espace globe presentant l asie et l australie monde planete terre
+1f310	globe_with_meridians globe with meridians world global international globe avec meridiens globe terrestre internet meridiens monde net toile
+1f311	new_moon new moon nouvelle lune espace lune sombre
+1f312	waxing_crescent_moon waxing crescent moon lune croissante espace lune nuit
+1f313	first_quarter_moon first quarter moon premier quartier de lune espace lune nuit premier quartier quartier
+1f314	moon waxing_gibbous_moon waxing gibbous moon lune gibbeuse croissante croissant espace gibbeux lune nuit
+1f315	full_moon full moon pleine lune espace lune nuit
+1f316	waning_gibbous_moon waning gibbous moon lune gibbeuse decroissante decroissant espace gibbeux lune nuit
+1f317	last_quarter_moon last quarter moon dernier quartier de lune dernier quartier espace lune quartier
+1f318	waning_crescent_moon waning crescent moon lune decroissante croissant croissant de lune espace lune lune descendante nuit
+1f319	crescent_moon crescent moon night croissant de lune croissant espace lune nuit ramadan
+1f31a	new_moon_with_face new moon face nouvelle lune avec visage espace lune nouvelle lune a visage nuit visage
+1f31b	first_quarter_moon_with_face first quarter moon face premier quartier de lune avec visage croissant de lune espace lune lune a visage nuit premier quartier de lune quartier visage
+1f31c	last_quarter_moon_with_face last quarter moon face dernier quartier de lune avec visage croissant de lune dernier quartier de lune lune lune a visage nuit quartier visage
+1f31d	full_moon_with_face full moon face pleine lune avec visage lune lune a visage nuit pleine lune sourire visage
+1f31e	sun_with_face sun with face summer soleil avec visage chaleur chaud eclatant ensoleille jour lumiere meteo plage rayon de soleil soleil soleil a visage
+1f31f	star2 glowing star etoile brillante eclat etincelant etincelle etoile nuit nuit etoilee succes
+1f320	stars shooting star etoile filante espace etoile nuit
+1f321	thermometer thermometre meteo
+1f324	sun_behind_small_cloud sun behind small cloud soleil derriere un petit nuage cache meteo nuage soleil soleil derriere petit nuage
+1f325	sun_behind_large_cloud sun behind large cloud soleil derriere un gros nuage cache meteo nuage soleil soleil derriere gros nuage
+1f326	sun_behind_rain_cloud sun behind rain cloud soleil derriere un nuage de pluie cache gouttes meteo nuage pluie soleil soleil derriere un nuage
+1f327	cloud_with_rain cloud with rain nuage avec pluie averse gouttes mauvais temps meteo nuage nuage de pluie pluie
+1f328	cloud_with_snow cloud with snow nuage avec neige flocons froid hiver meteo neige nuage nuage de neige
+1f329	cloud_with_lightning cloud with lightning nuage avec eclair eclair nuage nuage avec un eclair orage orageux temps
+1f32a	tornado tornade cyclone meteo nuage tourbillon
+1f32b	fog brouillard brume meteo nuage
+1f32c	wind_face wind face vent avec visage meteo nuage souffle vent visage visage du vent
+1f32d	hotdog hot dog nourriture saucisse saucisse de francfort
+1f32e	taco mexicain nourriture
+1f32f	burrito kebab mexicain wrap
+1f330	chestnut chataigne marron nourriture plante
+1f331	seedling plant jeune pousse germe jeune plant plante plantule pousser printemps semis
+1f332	evergreen_tree evergreen tree wood conifere arbre feuilles persistantes foret pin plante sapin sapin de noel
+1f333	deciduous_tree deciduous tree wood arbre a feuilles caduques arbre feuilles caduques feuillu foret nature plante
+1f334	palm_tree palm tree palmier arbre cocotier plage plante tropical tropiques
+1f335	cactus desert epines nature piquant plante secheresse
+1f336	hot_pepper hot pepper spicy piment rouge nourriture piment piquant
+1f337	tulip flower tulipe bourgeon fleur plante printemps
+1f338	cherry_blossom cherry blossom flower spring fleur de cerisier bourgeon fleur plante printemps
+1f339	rose flower amour beaute fleur plante rouge saint-valentin
+1f33a	hibiscus fleur plante
+1f33b	sunflower tournesol champs fleur plante soleil
+1f33c	blossom bourgeon bouton d or dent-de-lion fleur pissenlit plante printemps
+1f33d	corn ear of corn epi de mais epi ferme mais nourriture
+1f33e	ear_of_rice sheaf of rice plant de riz grain plante riz
+1f33f	herb feuille arbre feuilles plante
+1f340	four_leaf_clover four leaf clover luck trefle a quatre feuilles 4 chance feuilles irlande plante porte-bonheur quatre trefle
+1f341	maple_leaf maple leaf canada feuille d erable automne erable feuille feuille morte tomber
+1f342	fallen_leaf fallen leaf autumn feuille morte automne feuille feuilles mortes tomber
+1f343	leaves leaf fluttering in wind leaf feuille virevoltante bourrasque feuille souffle tourbillon de feuilles vent virevolter
+1f344	mushroom fungus champignon champignon veneneux mario plante
+1f344-200d-1f7eb	champignon marron automne brun cepe champignon fongus marron nature nourriture
+1f345	tomato tomate fruit legume nourriture plante
+1f346	eggplant aubergine legume nourriture
+1f347	grapes raisin fruit nourriture
+1f348	melon fruit
+1f349	watermelon pasteque fruit
+1f34a	tangerine orange mandarin mandarine agrume clementine fruit nourriture vitamine c
+1f34b	lemon citron acide agrume fruit nourriture zeste
+1f34b-200d-1f7e9	citron vert acide agrume citron fruit lime mojito tropical vert zeste
+1f34c	banana fruit banane nourriture potassium
+1f34d	pineapple ananas fruit nourriture tropical
+1f34e	apple red apple pomme rouge fruit nourriture pomme
+1f34f	green_apple green apple fruit pomme verte nourriture pomme
+1f350	pear poire fruit nourriture
+1f351	peach peche fruit nourriture
+1f352	cherries fruit cerises cerise nourriture
+1f353	strawberry fruit fraise nourriture
+1f354	hamburger burger cheeseburger fast food nourriture
+1f355	pizza fromage nourriture part pepperoni tranche
+1f356	meat_on_bone meat on bone viande sur un os nourriture os viande
+1f357	poultry_leg poultry leg meat chicken cuisse de poulet cuisse dinde nourriture os poulet volaille
+1f358	rice_cracker rice cracker galette de riz cracker nourriture riz
+1f359	rice_ball rice ball boulette de riz japonais nourriture onigiri plat riz
+1f35a	rice cooked rice bol de riz nourriture riz
+1f35b	curry curry rice riz au curry nourriture riz
+1f35c	ramen steaming bowl noodle bol fumant bol nouilles nourriture vapeur
+1f35d	spaghetti pasta italien nourriture pates restaurant sauce bolognaise
+1f35e	bread toast pain miche nourriture pain de mie
+1f35f	fries french fries frites fast food potatoes potat s
+1f360	sweet_potato roasted sweet potato patate douce nourriture patate patate douce au four
+1f361	dango brochette de bonbons bonbons dessert japonais nourriture
+1f362	oden brochette de poisson brochette fruits de mer nourriture restaurant
+1f363	sushi japonais nourriture poisson riz
+1f364	fried_shrimp fried shrimp tempura beignet de crevette crevette
+1f365	fish_cake fish cake with swirl croquette de poisson gateau narutomaki nourriture poisson restaurant surimi
+1f366	icecream soft ice cream glace italienne cornet de glace dessert glace nourriture sucre
+1f367	shaved_ice shaved ice granite coupe de glace creme glacee dessert glace nourriture restaurant sucre
+1f368	ice_cream ice cream glace coupe de glace creme creme glacee dessert nourriture restaurant sucre
+1f369	doughnut dessert donut gouter nourriture sucre sucrerie
+1f36a	cookie biscuit dessert gateau gouter nourriture pepites de chocolat sucre
+1f36b	chocolate_bar chocolate bar barre chocolatee barre chocolat dessert gouter nourriture sucre
+1f36c	candy sweet bonbon dessert gouter nourriture sucre sucrerie
+1f36d	lollipop sucette dessert gouter nourriture sucre sucrerie
+1f36e	custard creme renversee dessert flan nourriture pudding sucre
+1f36f	honey_pot honey pot pot de miel miel nourriture ours pot sucre
+1f370	cake shortcake dessert gateau sable gateau gouter nourriture patisserie sucre
+1f371	bento bento box boite dejeuner boite dejeuner nourriture
+1f372	stew pot of food marmite nourriture ragout
+1f373	fried_egg cooking breakfast uf au plat cuisine friture nourriture uf petit-dejeuner poele poele a frire se faire cuire un uf
+1f374	fork_and_knife fork and knife cutlery fourchette et couteau couteau et fourchette couverts faim manger nourriture repas restaurant
+1f375	tea teacup without handle green breakfast tasse boisson tasse de the sans anse the
+1f376	sake boisson bouteille bouteille et verre restaurant verre
+1f377	wine_glass wine glass verre de vin alcool bar boisson club restaurant verre verre a vin vin
+1f378	cocktail cocktail glass drink alcool bar boisson club martini verre verre a cocktail verre a pied
+1f379	tropical_drink tropical drink summer vacation cocktail tropical alcool bar boite cocktail fete tequila sunrise verre
+1f37a	beer beer mug drink chope alcool bar biere boisson chope de biere oktoberfest picoler pinte sante
+1f37b	beers clinking beer mugs drinks chopes de biere alcool biere boisson sante tchin trinquer
+1f37c	baby_bottle baby bottle milk biberon bebe boisson lait naissance nouveau-ne tetine
+1f37d	plate_with_cutlery fork and knife with plate dining dinner fourchette et couteau avec assiette assiette assiette et couverts couteau cuisine fourchette restaurant table
+1f37e	champagne bottle with popping cork bottle bubbly celebration bouteille de champagne alcool boisson bouchon bouteille felicitations fete pop
+1f37f	popcorn pop-corn cinema nourriture
+1f380	ribbon ruban fete n ud ruban rose
+1f381	gift wrapped gift present birthday christmas cadeau anniversaire cadeau emballe fete noel n ud surprise
+1f382	birthday birthday cake party gateau d anniversaire anniversaire bougies dessert fete gateau gouter joyeux anniversaire nourriture patisserie
+1f383	jack_o_lantern jack-o-lantern halloween citrouille lanterne
+1f384	christmas_tree christmas tree sapin de noel arbre fete fetes guirlandes noel
+1f385	santa santa claus christmas pere noel bonnet fetes magie noel pere tradition
+1f386	fireworks festival celebration feu d artifice 14 juillet artifice fete
+1f387	sparkler cierge magique 14 juillet artifice etincelle etincelles fete feu d artifice
+1f388	balloon party birthday ballon gonflable anniversaire ballon ballon de baudruche fete
+1f389	tada party popper hooray party cotillons anniversaire fete super
+1f38a	confetti_ball confetti ball confettis anniversaire fete
+1f38b	tanabata_tree tanabata tree arbre a v ux arbre fete japon prieres tanabata v ux
+1f38c	crossed_flags crossed flags drapeaux croises drapeaux japonais
+1f38d	bamboo pine decoration bambou decoratif bambou fete japonais plante
+1f38e	dolls japanese dolls poupees japonaises festival japon poupees
+1f38f	flags carp streamer koinobori carpe fete
+1f390	wind_chime wind chime carillon eolien carillon clochette fete vent
+1f391	rice_scene moon viewing ceremony ceremonie de la lune ceremonie lune
+1f392	school_satchel backpack cartable ecole sac sac a dos
+1f393	mortar_board graduation cap education college university graduation toque universitaire accessoire chapeau diplome etudiant universite vetements
+1f396	medal_military military medal medaille militaire medaille
+1f397	reminder_ribbon reminder ribbon ruban de memoire memoire ruban souvenir
+1f399	studio_microphone studio microphone podcast micro de studio chant enregistrement micro microphone musique studio
+1f39a	level_slider level slider curseur de niveau curseur musique niveau
+1f39b	control_knobs control knobs boutons de reglage boutons boutons de commande boutons de controle commande musique reglages
+1f39e	film_strip film frames pellicule bande cinema film
+1f39f	tickets admission tickets billet d entree place spectacle
+1f3a0	carousel_horse carousel horse cheval de manege cheval manege
+1f3a1	ferris_wheel ferris wheel grande roue attractions parc d attractions roue
+1f3a2	roller_coaster roller coaster montagnes russes attractions montagnes parc d attractions russes
+1f3a3	fishing_pole_and_fish fishing pole peche a la ligne canne a peche peche sport
+1f3a4	microphone sing micro chanter karaoke musique
+1f3a5	movie_camera movie camera film video camera cinema filmer realisateur realisatrice
+1f3a6	cinema film movie camera
+1f3a7	headphones headphone music earphones casque ecouteur ecouteurs musique son
+1f3a8	art artist palette design paint palette de peinture artiste couleurs musee de peinture peindre peintre peinture
+1f3a9	tophat top hat hat classy haut de forme accessoire chapeau elegant haut-de-forme magie vetements
+1f3aa	circus_tent circus tent chapiteau cirque
+1f3ab	ticket billet place spectacle
+1f3ac	clapper clapper board film clap action ca tourne
+1f3ad	performing_arts performing arts theater drama spectacle vivant acteur actrice art masque spectacle theatre
+1f3ae	video_game video game play controller console jeu video joystick manette playstation xbox
+1f3af	dart bullseye target dans le mille cible flechettes jeu
+1f3b0	slot_machine slot machine machine a sous casino jeu
+1f3b1	8ball pool 8 ball pool billiards boule de billard 8 billard boule magique huit jeu
+1f3b2	game_die game die dice gambling des de hasard jeu
+1f3b3	bowling boule jeu partie quilles sport strike
+1f3b4	flower_playing_cards flower playing cards jeu des fleurs carte carte a jouer fleur fleurs japonais jeu
+1f3b5	musical_note musical note note de musique musique note
+1f3b6	notes musical notes music notes de musique musique note partition
+1f3b7	saxophone instrument musique
+1f3b8	guitar rock guitare guitare electrique instrument musique
+1f3b9	musical_keyboard musical keyboard piano clavier instrument musique touches
+1f3ba	trumpet trompette instrument musique
+1f3bb	violin violon instrument musique
+1f3bc	musical_score musical score partition musique note
+1f3bd	running_shirt_with_sash running shirt marathon maillot de course athletisme course a pied jogging running sport tee-shirt de course
+1f3be	tennis sports balle balle de tennis sport
+1f3bf	ski skis neige sport
+1f3c0	basketball sports basket ballon basket-ball panier sport
+1f3c1	checkered_flag chequered flag milestone finish drapeau a damier course automobile damier drapeau formule 1 ligne d arrivee sport automobile vainqueur
+1f3c2	snowboarder snowboardeur homme neige ski snowboard sport
+1f3c3	runner running person running exercise workout marathon personne qui court arriver coureur courir course a pied homme qui court jogging marathonien presse rapide sportif vite
+1f3c3-200d-2640	running_woman woman running exercise workout marathon femme qui court course a pied femme joggeuse jogging running se depecher vite vitesse
+1f3c3-200d-2640-200d-27a1	femme qui court vers la droite course a pied droite femme femme qui court joggeuse jogging la marathon running se depecher vers vite vitesse
+1f3c3-200d-2642	running_man man running exercise workout marathon homme qui court course a pied homme jogging
+1f3c3-200d-2642-200d-27a1	homme qui court vers la droite course a pied droite homme homme qui court jogging la marathon vers
+1f3c3-200d-27a1	personne qui court vers la droite arriver coureur courir course a pied droite homme qui court jogging la marathon marathonien personne qui court presse rapide sportif vers vite
+1f3c4	surfer person surfing personne faisant du surf glisse homme mer ocean personne plage planche sport surf vagues
+1f3c4-200d-2640	surfing_woman woman surfing surfeuse femme mer ocean plage sport surf vagues
+1f3c4-200d-2642	surfing_man man surfing surfeur homme surf
+1f3c5	medal_sports sports medal gold winner medaille sportive champion championne medaille medaille d or sport vainqueur victoire
+1f3c6	trophy award contest winner trophee champion championne coupe gagner prix victoire
+1f3c7	horse_racing horse racing course hippique cheval course de chevaux jockey sport
+1f3c8	football american football sports football americain ballon sport super bowl
+1f3c9	rugby_football rugby football rugby ballon sport
+1f3ca	swimmer person swimming personne nageant crawl eau exercice homme nage nageur natation personne piscine sport
+1f3ca-200d-2640	swimming_woman woman swimming nageuse femme nage natation sport
+1f3ca-200d-2642	swimming_man man swimming nageur homme nage
+1f3cb	weight_lifting person lifting weights gym workout halterophile bodybuilding entrainement force halterophilie homme lever des poids muscles personne poids sport
+1f3cb-200d-2640	weight_lifting_woman woman lifting weights gym workout femme halterophile entrainement exercice femme halterophile sport
+1f3cb-200d-2642	weight_lifting_man man lifting weights gym workout homme halterophile halterophile homme
+1f3cc	golfing person golfing joueur de golf balle golf golfeur green homme personne pga pitch sport
+1f3cc-200d-2640	golfing_woman woman golfing golfeuse femme golf practice sport
+1f3cc-200d-2642	golfing_man man golfing golfeur golf homme
+1f3cd	motorcycle moto course
+1f3ce	racing_car racing car voiture de course course course automobile formule 1 voiture
+1f3cf	cricket_game cricket game cricket balle balle de cricket batte jeu match sport
+1f3d0	volleyball volley-ball ballon jeu match sport volley
+1f3d1	field_hockey field hockey hockey sur gazon balle crosse hockey sport
+1f3d2	ice_hockey ice hockey hockey sur glace crosse hockey palet sport
+1f3d3	ping_pong ping pong ping-pong balle jeu partie raquette sport tennis de table
+1f3d4	mountain_snow snow-capped mountain montagne enneigee froid montagne neige sommet voyage
+1f3d5	camping nature tente avec un sapin voyage
+1f3d6	beach_umbrella beach with umbrella plage avec parasol parasol plage voyage
+1f3d7	building_construction building construction construction d un batiment chantier construction grue
+1f3d8	houses maisons batiment batiments maison pavillons
+1f3d9	cityscape skyline ville batiment voyage
+1f3da	derelict_house derelict house maison abandonnee maison
+1f3db	classical_building classical building monument classique colonnes monument voyage
+1f3dc	desert voyage
+1f3dd	desert_island desert island ile deserte cocotier ile palmier voyage
+1f3de	national_park national park parc national nature voyage
+1f3df	stadium stade
+1f3e0	house maison batiment foyer maison simple pavillon residentiel
+1f3e1	house_with_garden house with garden maison avec jardin foyer jardin maison pavillon residentiel
+1f3e2	office office building immeuble de bureaux bureaux immeuble ville
+1f3e3	post_office japanese post office bureau de poste japonais batiment japon poste poste japonaise voyage
+1f3e4	european_post_office post office bureau de poste batiment europeen poste
+1f3e5	hospital hopital batiment docteur medecin urgences
+1f3e6	bank banque batiment
+1f3e7	atm atm sign distributeur de billets argent banque dab distributeur distributeur automatiques de billets guichet automatique retrait
+1f3e8	hotel batiment voyage
+1f3e9	love_hotel love hotel amour batiment c ur hotel voyage
+1f3ea	convenience_store convenience store superette 24h 24 batiment epicerie magasin supermarche
+1f3eb	school ecole batiment
+1f3ec	department_store department store grand magasin batiment centre commercial magasin
+1f3ed	factory usine batiment
+1f3ee	izakaya_lantern lantern red paper lantern lampion rouge japonais lanterne lumiere restaurant rouge
+1f3ef	japanese_castle japanese castle chateau japonais batiment chateau japonais voyage
+1f3f0	european_castle castle chateau batiment europeen voyage
+1f3f3	white_flag white flag drapeau blanc drapeau drapeau qui flotte au vent
+1f3f3-200d-1f308	rainbow_flag rainbow flag pride drapeau arc-en-ciel arc-en-ciel drapeau lgbt
+1f3f3-200d-26a7	transgender_flag transgender flag drapeau transgenre blanc bleu clair rose transgenre
+1f3f4	black_flag black flag drapeau noir drapeau drapeau qui flotte au vent
+1f3f4-200d-2620	pirate_flag pirate flag drapeau de pirate pillage piller pirate tresor
+1f3f4-e0067-e0062-e0065-e006e-e0067-e007f	england flag england drapeau angleterre drapeau
+1f3f4-e0067-e0062-e0073-e0063-e0074-e007f	scotland flag scotland drapeau ecosse drapeau
+1f3f4-e0067-e0062-e0077-e006c-e0073-e007f	wales flag wales drapeau pays de galles drapeau
+1f3f5	rosette plante
+1f3f7	label tag etiquette
+1f3f8	badminton jeu match raquette sport volant
+1f3f9	bow_and_arrow bow and arrow archery arc et fleche arc archer astrologie fleche horoscope sagittaire sport tir a l arc zodiaque
+1f3fa	amphora amphore astrologie cuisine grec grece horoscope vase verseau zodiaque
+1f400	rat animal
+1f401	mouse2 mouse souris animal
+1f402	ox b uf animal astrologie ferme horoscope taureau zodiaque
+1f403	water_buffalo water buffalo buffle animal corne zoo
+1f404	cow2 cow vache animal ferme lait meuh
+1f405	tiger2 tiger tigre animal felin predateur tigresse zoo
+1f406	leopard animal felin predateur zoo
+1f407	rabbit2 rabbit lapin animal animal domestique
+1f408	cat2 cat chat animal animal domestique chaton miaou miauler
+1f408-200d-2b1b	black_cat black cat chat noir animal chat chaton felin halloween malchanceux matou miaou noir superstition
+1f409	dragon animal chine chinois game of thrones mythe tradition
+1f40a	crocodile alligator animal caiman reptile zoo
+1f40b	whale2 whale baleine animal mer ocean plage
+1f40c	snail slow escargot animal jardin lentement nature
+1f40d	snake serpent animal reptile serpent a sonnette venin
+1f40e	racehorse horse speed cheval animal course hippique hippodrome tierce
+1f40f	ram belier animal astrologie corne ferme horoscope mouton zodiaque
+1f410	goat chevre animal astrologie capricorne ferme fromage horoscope lait zodiaque
+1f411	sheep ewe mouton animal beler brebis doux ferme laine lait
+1f412	monkey singe animal primate
+1f413	rooster coq animal oiseau volaille
+1f414	chicken poule animal coq ferme oiseau poulet volaille
+1f415	dog2 dog chien aboyer animal animal domestique
+1f415-200d-1f9ba	service_dog service dog chien d assistance accessibilite aide animal assistance chien-guide handicap
+1f416	pig2 pig cochon animal ferme gros jambon porc truie
+1f417	boar sanglier animal game of thrones
+1f418	elephant animal pachyderme trompe
+1f419	octopus pieuvre animal creature mer mollusque ocean poulpe
+1f41a	shell spiral shell sea beach coquille en spirale animal conque coquillage coquille mer plage spirale
+1f41b	bug chenille animal insecte jardin
+1f41c	ant fourmi animal insecte jardin
+1f41d	bee honeybee abeille animal bourdon guepe insecte miel nature printemps
+1f41e	lady_beetle lady beetle bug coccinelle animal bete insecte jardin nature
+1f41f	fish poisson alimentation animal astrologie horoscope manger nourriture poissons repas zodiaque
+1f420	tropical_fish tropical fish poisson tropical animal poisson
+1f421	blowfish poisson-lune animal poisson
+1f422	turtle slow tortue animal carapace lentement reptile
+1f423	hatching_chick hatching chick poussin qui eclot animal bebe eclosion naissance naitre nouveau-ne uf oiseau poussin
+1f424	baby_chick baby chick poussin animal oiseau tete de poussin
+1f425	hatched_chick front-facing baby chick poussin de face animal bebe nouveau-ne oiseau poussin
+1f426	bird oiseau animal ornithologie
+1f426-200d-1f525	phenix ailes cendres feu gloire immortel mythologie oiseau renaissance renaitre revivre transformation
+1f426-200d-2b1b	black_bird black bird oiseau noir animal bec corbeau corneille corvide croasser merle noir oiseau
+1f427	penguin pingouin animal antarctique banquise manchot oiseau
+1f428	koala animal australie
+1f429	poodle dog caniche animal chien
+1f42a	dromedary_camel camel desert dromadaire animal bosse une bosse
+1f42b	camel two-hump camel chameau animal bosse chameau a deux bosses desert deux bosses
+1f42c	dolphin flipper dauphin animal mer ocean plage
+1f42d	mouse mouse face tete de souris animal souris visage
+1f42e	cow cow face tete de vache animal lait meuh vache visage
+1f42f	tiger tiger face tete de tigre animal felin predateur tigre visage
+1f430	rabbit rabbit face bunny tete de lapin animal animal domestique dents lapin
+1f431	cat cat face pet tete de chat animal chat chaton miaou minou
+1f432	dragon_face dragon face tete de dragon animal dragon mythe tradition
+1f433	whale spouting whale sea baleine soufflant par son event animal baleine baleine avec event mer ocean plage souffle
+1f434	horse horse face tete de cheval animal cheval dressage equitation ferme jument
+1f435	monkey_face monkey face tete de singe animal georges le petit curieux singe sourire visage
+1f436	dog dog face pet tete de chien animal animal domestique chien chiot visage
+1f437	pig pig face tete de cochon animal cochon ferme porc visage
+1f438	frog grenouille animal crapaud tete tete de grenouille
+1f439	hamster pet animal animal domestique tete tete de hamster visage
+1f43a	wolf loup animal louve tete tete de loup
+1f43b	bear ours animal miel nounours ours brun teddy tete visage
+1f43b-200d-2744	polar_bear polar bear ours polaire arctique blanc ours
+1f43c	panda_face panda animal tete tete de panda visage
+1f43d	pig_nose pig nose groin animal cochon ferme flair museau porc sentir tete de cochon
+1f43e	feet paw_prints paw prints empreintes d animaux empreintes empreintes de pattes pattes
+1f43f	chipmunk ecureuil animal noisettes
+1f440	eyes look see watch yeux chercher corps coup d il il regarder visage voir
+1f441	eye il corps
+1f441-200d-1f5e8	eye_speech_bubble eye in speech bubble il dans une bulle de bd bande dessinee bd bulle de bd il temoin voir
+1f442	ear hear sound listen oreille corps ecouter entendre ouie son
+1f443	nose smell nez corps narines odeur sentir
+1f444	lips mouth kiss bouche baiser beaute bise bisou corps embrasser levres rouge a levres
+1f445	tongue taste langue corps lecher
+1f446	point_up_2 backhand index pointing up main avec index pointant vers le haut doigt haut index index vers le haut main montrer
+1f447	point_down backhand index pointing down main avec index pointant vers le bas bas doigt index index vers le bas main montrer
+1f448	point_left backhand index pointing left main avec index pointant a gauche doigt gauche index index pointe vers la gauche main
+1f449	point_right backhand index pointing right main avec index pointant a droite doigt droite index index pointe vers la droite main
+1f44a	fist_oncoming facepunch punch oncoming fist attack poing de face absolument battre boum correct coup de poing d accord main mon pote poing serrer
+1f44b	wave waving hand goodbye signe de la main a bientot a plus tard au revoir bonjour bye coucou hello il y a quelqu un main main qui salue salut signe
+1f44c	ok_hand ok hand ok compris d accord geste main nickel parfait super tout va bien
+1f44d	+1 thumbsup thumbs up approve ok pouce vers le haut bien compris d accord genial haut oui super
+1f44e	-1 thumbsdown thumbs down disapprove bury pouce vers le bas bas main mauvais non nul pouce pouce baisse
+1f44f	clap clapping hands praise applause applaudissements bien joue bon travail bravo felicitations formidable geste mains mains qui applaudissent super
+1f450	open_hands open hands mains ouvertes main mains ecartees ouvert
+1f451	crown king queen royal couronne accessoire famille royale monarchie monarque reine roi royaute succes vetements
+1f452	womans_hat woman s hat chapeau de femme chapeau femme vetements
+1f453	eyeglasses glasses lunettes de vue accessoire lunettes il vetements yeux
+1f454	necktie shirt formal cravate chemise travail vetements
+1f455	shirt tshirt t-shirt bleu chemise courses decontracte polo shopping tee-shirt vetements week-end
+1f456	jeans pants jean bleu courses denim pantalon shopping vetements week-end
+1f457	dress robe courses elegante jolie shopping vetements
+1f458	kimono vetements
+1f459	bikini beach maillot de bain nager piscine plage vetements
+1f45a	womans_clothes woman s clothes vetements de femme chemise chemisier courses femme shopping vetements
+1f45b	purse porte-monnaie accessoire courses monnaie sac a main shopping vetements
+1f45c	handbag bag sac a main accessoire courses sac shopping vetements
+1f45d	pouch clutch bag bag pochette accessoire sac sac a main trousse vetements
+1f45e	mans_shoe shoe man s shoe chaussure d homme accessoire chaussure coup de pied courses homme marron pied shopping vetements
+1f45f	athletic_shoe running shoe sneaker sport running chaussure de sport accessoire athletisme basket chaussure coup de pied courir courses shopping tennis vetements vite
+1f460	high_heel high-heeled shoe shoe chaussure a talon haut accessoire chaussure chaussure a talon chaussure de femme courses mode shopping stilletto talon aiguille talon haut vetements
+1f461	sandal woman s sandal shoe sandale de femme chaussure chaussure a talon chaussure de femme femme sandale talon haut vetements
+1f462	boot woman s boot botte de femme accessoire botte chaussure courses femme shopping vetements
+1f463	footprints feet tracks traces de pas empreintes pied pieds pieds nus
+1f464	bust_in_silhouette bust in silhouette user silhouette de buste buste mystere ombre
+1f465	busts_in_silhouette busts in silhouette users group team silhouettes de bustes amis bff bustes gens meilleur ami meilleure amie meilleures amies meilleurs amis personnes silhouettes tout le monde
+1f466	boy child garcon emoticone enfant jeune personne
+1f467	girl child fille couettes emoticone enfant grands yeux jeune nattes personne petite fille tresses vierge visage zodiaque
+1f468	man mustache father dad homme ami garcon personne petit ami pote
+1f468-200d-1f33e	man_farmer man farmer fermier agriculteur homme jardinier metier
+1f468-200d-1f373	man_cook man cook chef cuisinier homme metier
+1f468-200d-1f37c	man_feeding_baby man feeding baby homme allaitant un bebe allaitement bebe biberon homme nouveau-ne papa pere personne
+1f468-200d-1f393	man_student man student graduation etudiant diplome homme
+1f468-200d-1f3a4	man_singer man singer rockstar chanteur acteur artiste homme metier rock rockeur star
+1f468-200d-1f3a8	man_artist man artist painter artiste homme artiste homme metier palette peintre
+1f468-200d-1f3eb	man_teacher man teacher school professor enseignant homme instituteur instructeur metier professeur
+1f468-200d-1f3ed	man_factory_worker man factory worker ouvrier assemblage homme industrie metier montage usine
+1f468-200d-1f466	family_man_boy family man boy famille homme et garcon enfant famille famille avec un pere une mere et un fils femme fils garcon homme mere pere
+1f468-200d-1f466-200d-1f466	family_man_boy_boy family man boy boy famille homme garcon et garcon enfant famille famille avec un pere une mere et un fils femme fils garcon homme mere pere
+1f468-200d-1f467	family_man_girl family man girl famille homme et fille enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f468-200d-1f467-200d-1f466	family_man_girl_boy family man girl boy famille homme fille et garcon enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f468-200d-1f467-200d-1f467	family_man_girl_girl family man girl girl famille homme fille et fille enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f468-200d-1f468-200d-1f466	family_man_man_boy family man man boy famille homme homme et garcon enfant famille famille avec un pere une mere et un fils femme fils garcon homme mere pere
+1f468-200d-1f468-200d-1f466-200d-1f466	family_man_man_boy_boy family man man boy boy famille homme homme garcon et garcon enfant famille famille avec un pere une mere et un fils femme fils garcon homme mere pere
+1f468-200d-1f468-200d-1f467	family_man_man_girl family man man girl famille homme homme et fille enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f468-200d-1f468-200d-1f467-200d-1f466	family_man_man_girl_boy family man man girl boy famille homme homme fille et garcon enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f468-200d-1f468-200d-1f467-200d-1f467	family_man_man_girl_girl family man man girl girl famille homme homme fille et fille enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f468-200d-1f469-200d-1f466	family_man_woman_boy family man woman boy famille homme femme et garcon enfant famille famille avec un pere une mere et un fils femme fils garcon homme mere pere
+1f468-200d-1f469-200d-1f466-200d-1f466	family_man_woman_boy_boy family man woman boy boy famille homme femme garcon et garcon enfant famille famille avec un pere une mere et un fils femme fils garcon homme mere pere
+1f468-200d-1f469-200d-1f467	family_man_woman_girl family man woman girl famille homme femme et fille enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f468-200d-1f469-200d-1f467-200d-1f466	family_man_woman_girl_boy family man woman girl boy famille homme femme fille et garcon enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f468-200d-1f469-200d-1f467-200d-1f467	family_man_woman_girl_girl family man woman girl girl famille homme femme fille et fille enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f468-200d-1f4bb	man_technologist man technologist coder informaticien codeur developpeur homme inventeur logiciels metier technologie
+1f468-200d-1f4bc	man_office_worker man office worker business employe de bureau affaires architecte bureau cadre directeur homme metier
+1f468-200d-1f527	man_mechanic man mechanic mecanicien electricien homme mecanique metier ouvrier plombier
+1f468-200d-1f52c	man_scientist man scientist research scientifique homme biologiste chimiste homme ingenieur mathematicien metier physicien scientifique
+1f468-200d-1f680	man_astronaut man astronaut space astronaute homme astronaute casque cosmonaute espace fusee homme metier spationaute
+1f468-200d-1f692	man_firefighter man firefighter pompier homme camion de pompiers casque casque de pompier homme metier pompier
+1f468-200d-1f9af	man_with_probing_cane man with white cane homme avec canne blanche accessibilite aveugle deficient visuel handicap handicap visuel homme malvoyant
+1f468-200d-1f9af-200d-27a1	homme avec canne blanche vers la droite accessibilite aveugle deficient visuel droite handicap handicap visuel homme homme avec canne blanche la malvoyant vers
+1f468-200d-1f9b0	red_haired_man man red hair homme cheveux roux ami cheveux roux garcon homme personne petit ami pote
+1f468-200d-1f9b1	curly_haired_man man curly hair homme cheveux boucles ami cheveux boucles garcon homme personne petit ami pote
+1f468-200d-1f9b2	bald_man man bald homme chauve ami chauve garcon homme personne petit ami pote
+1f468-200d-1f9b3	white_haired_man man white hair homme cheveux blancs ami cheveux blancs garcon homme personne petit ami pote
+1f468-200d-1f9bc	man_in_motorized_wheelchair man in motorized wheelchair homme en fauteuil motorise accessibilite fauteuil roulant handicap homme
+1f468-200d-1f9bc-200d-27a1	homme en fauteuil motorise vers la droite accessibilite droite fauteuil roulant handicap homme homme en fauteuil motorise la vers
+1f468-200d-1f9bd	man_in_manual_wheelchair man in manual wheelchair homme en fauteuil roulant manuel accessibilite fauteuil roulant handicap homme
+1f468-200d-1f9bd-200d-27a1	homme en fauteuil roulant manuel vers la droite accessibilite droite fauteuil roulant handicap homme homme en fauteuil roulant manuel la vers
+1f468-200d-2695	man_health_worker man health worker doctor nurse professionnel de la sante docteur homme homme profession medicale infirmier medecin metier profession medicale sante
+1f468-200d-2696	man_judge man judge justice juge homme balance homme juge metier
+1f468-200d-2708	man_pilot man pilot pilote homme avion homme metier pilote
+1f468-200d-2764-200d-1f468	couple_with_heart_man_man couple with heart man man couple avec c ur homme et homme amour anniversaire c ur couple couple avec c ur femme homme rendez-vous
+1f468-200d-2764-200d-1f48b-200d-1f468	couplekiss_man_man kiss man man bisou homme et homme amour anniversaire baiser bisou couple femme homme
+1f469	woman girls femme blonde coupe de cheveux personne
+1f469-200d-1f33e	woman_farmer woman farmer fermiere agricultrice femme jardiniere metier
+1f469-200d-1f373	woman_cook woman cook chef cuisiniere femme metier
+1f469-200d-1f37c	woman_feeding_baby woman feeding baby femme allaitant un bebe allaitement bebe biberon femme maman mere nounou nouveau-ne personne
+1f469-200d-1f393	woman_student woman student graduation etudiante diplomee femme
+1f469-200d-1f3a4	woman_singer woman singer rockstar chanteuse actrice artiste femme metier rock rockeuse star
+1f469-200d-1f3a8	woman_artist woman artist painter artiste femme artiste femme metier palette peintre
+1f469-200d-1f3eb	woman_teacher woman teacher school professor enseignante femme institutrice instructrice professeure
+1f469-200d-1f3ed	woman_factory_worker woman factory worker ouvriere assemblage femme industrie metier montage usine
+1f469-200d-1f466	family_woman_boy family woman boy famille femme et garcon enfant famille famille avec un pere une mere et un fils femme fils garcon homme mere pere
+1f469-200d-1f466-200d-1f466	family_woman_boy_boy family woman boy boy famille femme garcon et garcon enfant famille famille avec un pere une mere et un fils femme fils garcon homme mere pere
+1f469-200d-1f467	family_woman_girl family woman girl famille femme et fille enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f469-200d-1f467-200d-1f466	family_woman_girl_boy family woman girl boy famille femme fille et garcon enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f469-200d-1f467-200d-1f467	family_woman_girl_girl family woman girl girl famille femme fille et fille enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f469-200d-1f469-200d-1f466	family_woman_woman_boy family woman woman boy famille femme femme et garcon enfant famille famille avec un pere une mere et un fils femme fils garcon homme mere pere
+1f469-200d-1f469-200d-1f466-200d-1f466	family_woman_woman_boy_boy family woman woman boy boy famille femme femme garcon et garcon enfant famille famille avec un pere une mere et un fils femme fils garcon homme mere pere
+1f469-200d-1f469-200d-1f467	family_woman_woman_girl family woman woman girl famille femme femme et fille enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f469-200d-1f469-200d-1f467-200d-1f466	family_woman_woman_girl_boy family woman woman girl boy famille femme femme fille et garcon enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f469-200d-1f469-200d-1f467-200d-1f467	family_woman_woman_girl_girl family woman woman girl girl famille femme femme fille et fille enfant famille famille avec un pere une mere et un fils femme fille fils garcon homme mere pere
+1f469-200d-1f4bb	woman_technologist woman technologist coder informaticienne codeuse developpeuse femme inventrice logiciels metier technologie
+1f469-200d-1f4bc	woman_office_worker woman office worker business employee de bureau affaires architecte bureau cadre directrice femme metier
+1f469-200d-1f527	woman_mechanic woman mechanic mecanicienne electricienne femme mecanique metier ouvriere plombier
+1f469-200d-1f52c	woman_scientist woman scientist research scientifique femme biologiste chimiste femme ingenieure mathematicienne metier physicienne scientifique
+1f469-200d-1f680	woman_astronaut woman astronaut space astronaute femme astronaute casque cosmonaute espace femme fusee metier spationaute
+1f469-200d-1f692	woman_firefighter woman firefighter pompier femme camion de pompiers casque femme metier pompier
+1f469-200d-1f9af	woman_with_probing_cane woman with white cane femme avec canne blanche accessibilite aveugle deficiente visuelle femme handicap malvoyante
+1f469-200d-1f9af-200d-27a1	femme avec canne blanche vers la droite accessibilite aveugle deficiente visuelle droite femme femme avec canne blanche handicap la malvoyante vers
+1f469-200d-1f9b0	red_haired_woman woman red hair femme cheveux roux blonde cheveux roux coupe de cheveux femme personne
+1f469-200d-1f9b1	curly_haired_woman woman curly hair femme cheveux boucles blonde cheveux boucles coupe de cheveux femme personne
+1f469-200d-1f9b2	bald_woman woman bald femme chauve blonde chauve coupe de cheveux femme personne
+1f469-200d-1f9b3	white_haired_woman woman white hair femme cheveux blancs blonde cheveux blancs coupe de cheveux femme personne
+1f469-200d-1f9bc	woman_in_motorized_wheelchair woman in motorized wheelchair femme en fauteuil motorise accessibilite fauteuil roulant femme handicap
+1f469-200d-1f9bc-200d-27a1	femme en fauteuil motorise vers la droite accessibilite droite fauteuil roulant femme femme en fauteuil motorise handicap la vers
+1f469-200d-1f9bd	woman_in_manual_wheelchair woman in manual wheelchair femme en fauteuil roulant manuel accessibilite fauteuil roulant femme handicap
+1f469-200d-1f9bd-200d-27a1	femme en fauteuil roulant manuel vers la droite accessibilite droite fauteuil roulant femme femme en fauteuil roulant manuel handicap la vers
+1f469-200d-2695	woman_health_worker woman health worker doctor nurse professionnelle de la sante docteur docteure femme femme profession medicale infirmiere medecin metier profession medicale sante
+1f469-200d-2696	woman_judge woman judge justice juge femme balance femme juge metier
+1f469-200d-2708	woman_pilot woman pilot pilote femme avion femme metier pilote
+1f469-200d-2764-200d-1f468	couple_with_heart_woman_man couple with heart woman man couple avec c ur femme et homme amour anniversaire c ur couple couple avec c ur femme homme rendez-vous
+1f469-200d-2764-200d-1f469	couple_with_heart_woman_woman couple with heart woman woman couple avec c ur femme et femme amour anniversaire c ur couple couple avec c ur femme homme rendez-vous
+1f469-200d-2764-200d-1f48b-200d-1f468	couplekiss_man_woman kiss woman man bisou femme et homme amour anniversaire baiser bisou couple femme homme
+1f469-200d-2764-200d-1f48b-200d-1f469	couplekiss_woman_woman kiss woman woman bisou femme et femme amour anniversaire baiser bisou couple femme homme
+1f46a	family home parents child famille enfant famille avec un pere une mere et un fils femme fils garcon homme mere pere
+1f46b	couple woman and man holding hands date femme et homme se tenant la main amis amoureux femme homme homme et femme se donnant la main main dans la main petit ami petite amie rendez-vous
+1f46c	two_men_holding_hands men holding hands couple date deux hommes se tenant la main amis amitie amoureux deux hommes se donnant la main fils freres gay gemeaux hommes homosexuels jumeaux lgbt main dans la main meilleurs amis petit ami rendez-vous zodiaque
+1f46d	two_women_holding_hands women holding hands couple date deux femmes se tenant la main amies amitie amoureuses deux femmes se donnant la main femmes filles gay homosexuelles jumelles lesbiennes lgbt lgbtq lgbtqia main dans la main meilleures amies petite amie rendez-vous s urs
+1f46e	police_officer cop police officer law officier de police autorite flic homme loi metier officier personne police policier tenue uniforme
+1f46e-200d-2640	policewoman woman police officer law cop policiere autorite femme flic loi metier officier personne police tenue uniforme
+1f46e-200d-2642	policeman man police officer law cop policier flic homme officier police
+1f46f	dancers people with bunny ears bunny personnes avec des oreilles de lapin amies danseuse deguisement double femme femmes fete fille filles jumelles oreilles de lapin synchro
+1f46f-200d-2640	dancing_women women with bunny ears bunny femmes avec des oreilles de lapin danseuse femme fete oreilles de lapin
+1f46f-200d-2642	dancing_men men with bunny ears bunny hommes avec des oreilles de lapin amis danseur faire la fete fete homme oreilles de lapin
+1f470	person_with_veil person with veil marriage wedding personne mariee avec voile mariage mariee mariee avec voile voile
+1f470-200d-2640	woman_with_veil bride_with_veil woman with veil femme avec voile femme voile
+1f470-200d-2642	man_with_veil man with veil homme avec voile homme voile
+1f471	blond_haired_person person blond hair personne blonde blond cheveux garcon homme humain tete visage
+1f471-200d-2640	blond_haired_woman blonde_woman woman blond hair femme blonde blonde cheveux femme personne
+1f471-200d-2642	blond_haired_man man blond hair homme blond blond cheveux
+1f472	man_with_gua_pi_mao person with skullcap homme avec casquette chinoise casquette mao chapeau homme
+1f473	person_with_turban person wearing turban personne en turban homme avec turban oriental personne avec turban turban visage
+1f473-200d-2640	woman_with_turban woman wearing turban femme en turban femme femme avec turban turban
+1f473-200d-2642	man_with_turban man wearing turban homme en turban homme turban
+1f474	older_man old man homme age age chauve emoticone grand-pere homme papi personne personne agee sage vieux monsieur
+1f475	older_woman old woman femme agee agee blonde dame emoticone femme grand-mere mamie personne sage
+1f476	baby child newborn bebe emoticone enceinte enfant nouveau-ne petit
+1f477	construction_worker construction worker helmet personnel du batiment batiment btp casque chantier construction homme metier ouvrier personne reparer
+1f477-200d-2640	construction_worker_woman woman construction worker helmet ouvriere du batiment batiment casque casque de chantier chantier femme metier ouvrier du batiment femme ouvriere
+1f477-200d-2642	construction_worker_man man construction worker helmet ouvrier du batiment batiment homme ouvrier
+1f478	princess crown royal princesse conte de fees couronne fantastique personne reine
+1f479	japanese_ogre ogre monster creature effrayant fantastique japonais masque monstre
+1f47a	japanese_goblin goblin monstre japonais colere creature fantastique farfadet japonais masque mechant monstre
+1f47b	ghost halloween fantome blague bouh creature effrayant fantastique hanter monstre peur visage visage de fantome
+1f47c	angel baby angel bebe ange ailes ange aureole bebe eglise emoticone fantastique visage
+1f47d	alien ufo creature emoticone espace extraterrestre monstre ovni science-fiction visage
+1f47e	space_invader alien monster game retro monstre de l espace alien creature envahisseur espace extraterrestre fantastique jeu video monstre ovni pixels
+1f47f	imp angry face with horns angry devil evil horns visage en colere avec des cornes demon diable diablotin emoticone fantastique malicieux mauvais visage
+1f480	skull dead danger poison crane corps fantastique je suis mort mort squelette tete de mort visage yolo
+1f481	tipping_hand_person information_desk_person person tipping hand personne paume vers le haut aide diva femme information insouciante main personne peu importe potins pretentieuse sarcastique sophistique
+1f481-200d-2640	tipping_hand_woman sassy_woman woman tipping hand information femme paume vers le haut femme paume vers le haut
+1f481-200d-2642	tipping_hand_man sassy_man man tipping hand information homme paume vers le haut aide apporter diva homme homme avec paume vers le haut informations insolent main paume vers le haut peu importe potins sarcastique
+1f482	guard garde buckingham palace casque garde homme londres
+1f482-200d-2640	guardswoman woman guard garde femme buckingham palace casque femme garde londres metier
+1f482-200d-2642	guardsman man guard garde homme garde homme
+1f483	woman_dancing dancer woman dancing dress danseuse danse femme femme qui danse fete flamenco rythme salsa sortir danser tango
+1f484	lipstick makeup rouge a levres cosmetiques maquillage rendez-vous
+1f485	nail_care nail polish beauty manicure vernis a ongles cosmetiques manucure maquillage peu importe s ennuyer
+1f486	massage person getting massage spa personne qui se fait masser detente femme qui se fait masser fermer les yeux relaxation repos salon tete therapie visage zen
+1f486-200d-2640	massage_woman woman getting massage spa femme qui se fait masser femme massage visage
+1f486-200d-2642	massage_man man getting massage spa homme qui se fait masser apaiser homme homme qui se fait masser le visage mal de tete massage migraine relaxation salon tension visage
+1f487	haircut person getting haircut beauty personne qui se fait couper les cheveux barbier beaute cheveux ciseaux coiffure coupe de cheveux couper femme qui se fait couper les cheveux personne salon style
+1f487-200d-2640	haircut_woman woman getting haircut femme qui se fait couper les cheveux coiffure femme
+1f487-200d-2642	haircut_man man getting haircut homme qui se fait couper les cheveux coiffeur coiffure coupe de cheveux couper les cheveux homme homme chez le coiffeur salon de coiffure
+1f488	barber barber pole enseigne de barbier barbier coiffeur coiffure enseigne salon
+1f489	syringe health hospital needle seringue aiguille docteur malade medecine piqure vaccin vaccination
+1f48a	pill health medicine pilule docteur gelule malade medecine medicament vitamines
+1f48b	kiss kiss mark lipstick trace de rouge a levres baiser bise bisou bouche embrasser levres rendez-vous rouge sexy
+1f48c	love_letter love letter email envelope lettre d amour amour c ur lettre saint-valentin
+1f48d	ring wedding marriage engaged bague alliance amour brillant diamant etincelant fiancailles mariage solitaire
+1f48e	gem gem stone diamond pierre precieuse argent bijou diamant fiancailles joyau mariage romantique
+1f48f	couplekiss kiss bisou amour anniversaire baiser couple femme homme
+1f490	bouquet flowers amoureux anniversaire fleur fleurs plante rendez-vous roses
+1f491	couple_with_heart couple with heart couple avec c ur amour anniversaire c ur couple femme homme rendez-vous
+1f492	wedding marriage mariage amour chapelle c ur eglise
+1f493	heartbeat beating heart c ur battant amour cardio c ur c ur qui bat pulsations sentiment
+1f494	broken_heart broken heart c ur brise amour c ur malheureux sentiment separe triste
+1f495	two_hearts two hearts deux c urs amour anniversaire c urs deux c urs roses petits c urs rendez-vous sentiment
+1f496	sparkling_heart sparkling heart c ur etincelant amour c ur etincelles sentiment
+1f497	heartpulse growing heart c ur grandissant amour c ur c ur battant c ur qui bat pulsations sentiment
+1f498	cupid heart with arrow love heart c ur et fleche amour c ur coeur transperce cupidon fleche sentiment
+1f499	blue_heart blue heart c ur bleu amour c ur sentiment
+1f49a	green_heart green heart c ur vert amour c ur sentiment vert
+1f49b	yellow_heart yellow heart c ur jaune amour c ur sentiment
+1f49c	purple_heart purple heart c ur violet amour c ur sentiment violet
+1f49d	gift_heart heart with ribbon chocolates c ur avec ruban amour anniversaire c ur ruban saint-valentin sentiment
+1f49e	revolving_hearts revolving hearts c urs qui tournent amour anniversaire c urs deux c urs sentiment tourbillon
+1f49f	heart_decoration heart decoration decoration avec c ur amour c ur c ur blanc c ur decore c ur violet sentiment
+1f4a0	diamond_shape_with_a_dot_inside diamond with a dot diamant avec un point bande dessinee bd dessin diamant geometrie geometrique interieur
+1f4a1	bulb light bulb idea light ampoule allumer bande dessinee bd dessin idee lampe lumiere
+1f4a2	anger anger symbol angry symbole de colere bande dessinee bd colere dessin furieux
+1f4a3	bomb boom bombe bande dessinee bd boum danger dessin explosion
+1f4a4	zzz sleeping endormi bande dessinee bd bonne nuit dormir fatigue ronfler
+1f4a5	boom collision explode explosion bande dessinee bd bombe boum detonation etincelles
+1f4a6	sweat_drops sweat droplets water workout gouttes de sueur bande dessinee bd eau eclabousser eclaboussures effort entrainement gouttes sueur
+1f4a7	droplet water goutte d eau bd eau froid goutte larme meteo nature pluie sueurs froides tristesse
+1f4a8	dash dashing away wind blow fast decamper bande dessinee bd deguerpir detaler filer fumee nuage partir en courant pet vent vite
+1f4a9	hankey poop shit pile of poo crap tas de crotte bande dessinee bd caca crotte dessin excrement odeur popo puer sentir mauvais visage
+1f4aa	muscle flexed biceps flex bicep strong workout biceps contracte bande dessinee bd biceps bodybuilding contracte corps culturisme entrainement exercice force halterophilie muscles soulever
+1f4ab	dizzy star etourdissement bande dessinee bd etincelles etoile etoile filante tournis voir des etoiles
+1f4ac	speech_balloon speech balloon comment bulle de parole bande dessinee bd bulle dialogue ecrire message sms
+1f4ad	thought_balloon thought balloon thinking bulle de pensee bande dessinee bd bulle idee imaginer inventer invention pensee penser reve rever
+1f4ae	white_flower white flower fleur blanche fleur
+1f4af	100 hundred points score perfect cent points cent
+1f4b0	moneybag money bag dollar cream sac plein d argent argent avare banque parier payer sac sac d argent
+1f4b1	currency_exchange currency exchange conversion de devise argent banque change conversion devise
+1f4b2	heavy_dollar_sign heavy dollar sign symbole dollar argent devise dollar especes payer
+1f4b3	credit_card credit card subscription carte bancaire argent bancaire banque carte carte de credit payer
+1f4b4	yen yen banknote billet en yens argent billet billet de banque payer yens
+1f4b5	dollar dollar banknote money billet en dollars argent billet billet de banque payer
+1f4b6	euro euro banknote billet en euros argent billet billet de banque euros payer
+1f4b7	pound pound banknote billet en livres argent billet billet de banque livres payer
+1f4b8	money_with_wings money with wings dollar billet avec des ailes ailes argent billet billet de banque dollars payer
+1f4b9	chart chart increasing with yen courbe avec yen en hausse banque croissance devise graphique hausse marche monnaie tendance yen
+1f4ba	seat siege chaise fauteuil place
+1f4bb	computer laptop desktop screen ordinateur portable bureau ordinateur travail
+1f4bc	briefcase business porte-documents accessoire bureau cartable
+1f4bd	minidisc computer disk disque d ordinateur disque
+1f4be	floppy_disk floppy disk save disquette disque informatique ordinateur
+1f4bf	cd optical disk blu-ray disque dvd
+1f4c0	dvd blu-ray cd disque
+1f4c1	file_folder file folder directory dossier fichier repertoire
+1f4c2	open_file_folder open file folder dossier ouvert dossier ouvrir ouvrir le dossier repertoire
+1f4c3	page_with_curl page with curl page enroulee document page
+1f4c4	page_facing_up page facing up document page
+1f4c5	date calendar schedule calendrier
+1f4c6	calendar tear-off calendar schedule ephemeride agenda calendrier date planning
+1f4c7	card_index card index carnet d adresses carte fiche index rolodex vintage
+1f4c8	chart_with_upwards_trend chart increasing graph metrics graphique en hausse croissance donnees graphique hausse haut tendance
+1f4c9	chart_with_downwards_trend chart decreasing graph metrics graphique en baisse baisse bas chute donnees graphique negatif tendance
+1f4ca	bar_chart bar chart stats metrics graphiques a barres donnees graphique
+1f4cb	clipboard porte-bloc fournitures liste presse-papiers
+1f4cc	pushpin location punaise fournitures
+1f4cd	round_pushpin round pushpin location epingle carte emplacement fournitures punaise ronde
+1f4ce	paperclip trombone fournitures
+1f4cf	straight_ruler straight ruler regle fournitures mathematiques regle plate
+1f4d0	triangular_ruler triangular ruler equerre fournitures mathematiques
+1f4d1	bookmark_tabs bookmark tabs signets marque marqueur onglets signet
+1f4d2	ledger carnet de compte cahier classeur grand livre
+1f4d3	notebook carnet cahier ecrire
+1f4d4	notebook_with_decorative_cover notebook with decorative cover carnet avec couverture cahier carnet ecole ecrire livre
+1f4d5	closed_book closed book livre ferme apprendre ecole enseignement lire litterature livre livre rouge manuel scolaire savoir
+1f4d6	book open_book open book livre ouvert apprendre bibliotheque ecole enseignement etudier lecture lire litterature manuel scolaire roman savoir
+1f4d7	green_book green book livre vert apprendre bibliotheque ecole enseignement etudier lecture lire litterature livre manuel scolaire savoir
+1f4d8	blue_book blue book livre bleu apprendre ecole education lecture lire litterature livre manuel scolaire roman
+1f4d9	orange_book orange book livre orange apprendre ecole education lecture lire litterature livre manuel scolaire roman
+1f4da	books library livres apprendre bibliotheque ecole enseignement etudier lecture lire litterature manuels scolaires roman savoir
+1f4db	name_badge name badge badge nominatif badge nom
+1f4dc	scroll document parchemin papier
+1f4dd	memo pencil document note bloc-notes crayon ecrire
+1f4de	telephone_receiver telephone receiver phone call combine telephonique communication telephone
+1f4df	pager bipeur bip communication
+1f4e0	fax fax machine communication telecopieur
+1f4e1	satellite satellite antenna signal antenne satellite antenne antenne parabolique parabole science
+1f4e2	loudspeaker announcement haut-parleur communication fort megaphone message son
+1f4e3	mega megaphone porte-voix encourager hourra manifestation
+1f4e4	outbox_tray outbox tray boite d envoi courriel courrier electronique e-mail envoyer fleche lettre message message electronique
+1f4e5	inbox_tray inbox tray boite de reception courriel courrier electronique e-mail fleche lettre message message electronique recevoir
+1f4e6	package shipping colis boite livraison paquet
+1f4e7	email e-mail courriel courrier electronique lettre message
+1f4e8	incoming_envelope incoming envelope message recu courriel courrier courrier electronique e-mail enveloppe envoyer lettre message message electronique recevoir
+1f4e9	envelope_with_arrow envelope with arrow enveloppe avec fleche communication courriel courrier electronique e-mail enveloppe envoi envoyer fleche message message electronique message envoye
+1f4ea	mailbox_closed closed mailbox with lowered flag boite aux lettres fermee drapeau baisse boite aux lettres courrier
+1f4eb	mailbox closed mailbox with raised flag boite aux lettres fermee drapeau leve boite aux lettres courrier
+1f4ec	mailbox_with_mail open mailbox with raised flag boite aux lettres ouverte drapeau leve boite aux lettres courrier
+1f4ed	mailbox_with_no_mail open mailbox with lowered flag boite aux lettres ouverte drapeau baisse boite aux lettres courrier
+1f4ee	postbox boite aux lettres courrier poste
+1f4ef	postal_horn postal horn cor postal cor de facteur facteur poste
+1f4f0	newspaper press journal actualites communication gros titres presse une
+1f4f1	iphone mobile phone smartphone mobile telephone portable communication telephone
+1f4f2	calling mobile phone with arrow call incoming appel entrant appel communication recevoir un appel smartphone telephone portable avec une fleche
+1f4f3	vibration_mode vibration mode mode vibreur communication portable telephone vibreur
+1f4f4	mobile_phone_off mobile phone off mute off telephone eteint eteindre portable telephone
+1f4f5	no_mobile_phones no mobile phones telephones portables interdits interdiction interdit portable telephone
+1f4f6	signal_strength antenna bars wifi barres de reseau communication couverture portable reception reseau telephone
+1f4f7	camera photo appareil photo selfie video
+1f4f8	camera_flash camera with flash photo appareil photo avec flash appareil photo flash
+1f4f9	video_camera video camera camescope camera filmer video
+1f4fa	tv television televiseur petit ecran tele
+1f4fb	radio podcast actualites communication loisirs musique video
+1f4fc	vhs videocassette cassette video magnetoscope vintage
+1f4fd	film_projector film projector projecteur cinematographique cinema film projecteur video
+1f4ff	prayer_beads prayer beads chapelet accessoire collier perles priere religion vetements
+1f500	twisted_rightwards_arrows shuffle tracks button shuffle bouton lecture aleatoire fleche fleches croisees lecture aleatoire
+1f501	repeat repeat button loop bouton repetition bouton repeter fleche fleches en cercle repeter sens des aiguilles d une montre sens horaire
+1f502	repeat_one repeat single button bouton repetition de la piste fleche fleches en cercle avec n 1 repeter repeter une fois sens des aiguilles d une montre sens horaire
+1f503	arrows_clockwise clockwise vertical arrows fleches dans le sens horaire actualiser fleche sens des aiguilles d une montre sens horaire symbole recharger
+1f504	arrows_counterclockwise counterclockwise arrows button sync fleches dans le sens antihoraire actualiser fleche fleches retour sens antihoraire sens contraire des aiguilles d une montre sens horaire inverse sens inverse des aiguilles d une montre
+1f505	low_brightness dim button luminosite faible brillance lumiere luminosite soleil
+1f506	high_brightness bright button luminosite elevee brillance lumiere luminosite soleil
+1f507	mute muted speaker sound volume muet chut enceinte haut-parleur barre haut-parleur d enceinte silence son sourdine
+1f508	speaker speaker low volume volume des enceintes faible enceinte haut-parleur haut-parleur d enceinte son volume bas
+1f509	sound speaker medium volume volume volume des enceintes moyen enceinte haut-parleur haut-parleur d enceinte son volume moyen
+1f50a	loud_sound speaker high volume volume volume des enceintes eleve enceinte fort haut-parleur haut-parleur d enceinte musique son volume eleve
+1f50b	battery power pile
+1f50c	electric_plug electric plug cable avec fiche electrique branche electricite prise prise electrique
+1f50d	mag magnifying glass tilted left search zoom loupe orientee a gauche agrandir chercher detective loupe loupe gauche recherche
+1f50e	mag_right magnifying glass tilted right loupe orientee a droite agrandir chercher detective loupe loupe droite recherche
+1f50f	lock_with_ink_pen locked with pen cadenas ferme avec stylo cadenas avec un stylo plume confidentiel prive stylo plume verrouille
+1f510	closed_lock_with_key locked with key security cadenas ferme avec cle cadenas cadenas avec une cle cle ferme prive securise verrouille
+1f511	key lock password cle mot de passe ouvrir serrure
+1f512	lock locked security private cadenas ferme cadenas prive verrouille verrouiller
+1f513	unlock unlocked security cadenas ouvert cadenas deverrouiller ouvert ouvrir
+1f514	bell sound notification cloche clochette sonner
+1f515	no_bell bell with slash volume off alarme desactivee barree cloche silence
+1f516	bookmark marque-page marqueur signet
+1f517	link chainons chaine maillons mousqueton
+1f518	radio_button radio button bouton radio bouton forme geometrie geometrique radio rond
+1f519	back back arrow fleche retour fleche fleche vers la gauche retour
+1f51a	end end arrow fleche fin fin fleche fleche vers la gauche
+1f51b	on on arrow fleche active active droite et gauche fleche fleche dans les deux sens
+1f51c	soon soon arrow fleche bientot bientot fleche
+1f51d	top top arrow fleche en haut fleche fleche vers le haut haut
+1f51e	underage no one under eighteen 18 ans et plus dix-huit interdiction interdit interdit aux mineurs interdit aux moins de dix-huit ans limite d age majorite mineur
+1f51f	keycap_ten keycap 10 touches 10 touches
+1f520	capital_abcd input latin uppercase letters majuscules abcd alphabet latin lettres lettres latines saisie saisie en lettres majuscules
+1f521	abcd input latin lowercase minuscules alphabet latin lettre lettres lettres latines saisie saisie de lettres minuscules
+1f522	1234 input numbers numbers saisie de chiffres chiffres saisie
+1f523	symbols input symbols saisie de symboles saisie symboles
+1f524	abc input latin letters alphabet alphabet latin lettres saisie saisie de lettres
+1f525	fire burn feu allumer bruler chaud flamme fournaise incendie
+1f526	flashlight torche lampe electrique lampe torche lumiere outil
+1f527	wrench tool cle a molette cle outil travaux
+1f528	hammer tool marteau outil reparer travaux
+1f529	nut_and_bolt nut and bolt vis et ecrou boulon ecrou outil travaux vis
+1f52a	hocho knife kitchen knife cut chop couteau de cuisine arme chef couteau cuisine outil
+1f52b	gun water pistol shoot weapon pistolet a eau arme arme a feu flingue pistolet revolver
+1f52c	microscope science laboratory investigate experience laboratoire outil
+1f52d	telescope astronomie espace outil planetes science
+1f52e	crystal_ball crystal ball fortune boule de cristal avenir cristal magie voyant voyante
+1f52f	six_pointed_star dotted six-pointed star etoile a 6 branches chance etoile judaisme juif juive
+1f530	beginner japanese symbol for beginner symbole japonais de debutant chevron chevron jaune et vert debutant symbole japonais
+1f531	trident trident emblem ancre bateau fourche mer poseidon
+1f532	black_square_button black square button carre noir bouton carre forme geometrie
+1f533	white_square_button white square button carre blanc bouton carre forme geometrie
+1f534	red_circle red circle disque rouge cercle forme geometrique geometrie rond rouge
+1f535	large_blue_circle blue circle disque bleu bleu cercle forme geometrique geometrie rond
+1f536	large_orange_diamond large orange diamond grand losange orange forme geometrique geometrie losange
+1f537	large_blue_diamond large blue diamond grand losange bleu forme geometrique geometrie grand losange orange losange
+1f538	small_orange_diamond small orange diamond petit losange orange forme geometrique geometrie losange
+1f539	small_blue_diamond small blue diamond petit losange bleu forme geometrique geometrie losange
+1f53a	small_red_triangle red triangle pointed up triangle rouge pointant vers le haut fleche forme geometrique geometrie rouge triangle haut triangle rouge pointe vers le haut
+1f53b	small_red_triangle_down red triangle pointed down triangle rouge pointant vers le bas bas fleche forme geometrie rouge triangle bas triangle rouge pointe vers le bas
+1f53c	arrow_up_small upwards button petit triangle haut bouton haut fleche haut
+1f53d	arrow_down_small downwards button petit triangle bas bas bouton bas fleche
+1f549	om hindou religion
+1f54a	dove peace colombe animal oiseau paix rameau voler
+1f54b	kaaba islam musulman musulmane religion voyage
+1f54c	mosque mosquee islam musulman musulmane religion voyage
+1f54d	synagogue judaisme juif juive religion temple voyage
+1f54e	menorah chandelier a sept branches candelabre chandelier hanoucca hanoukka judaisme juif juive menora religion
+1f550	clock1 one o clock une heure 1 h 13 h heure horloge treize heures
+1f551	clock2 two o clock deux heures 14 h 2 h heure horloge quatorze heures
+1f552	clock3 three o clock trois heures 15 h 3 h heure horloge quinze heures
+1f553	clock4 four o clock quatre heures 16 h 4 h seize heures
+1f554	clock5 five o clock cinq heures 17 h 5 h dix-sept heures heure horloge
+1f555	clock6 six o clock six heures 18 h 6 h dix-huit heures heure horloge
+1f556	clock7 seven o clock sept heures 19 h 7 h dix-neuf heures heure horloge
+1f557	clock8 eight o clock huit heures 20 h 8 h heure horloge vingt heures
+1f558	clock9 nine o clock neuf heures 21 h 9 h
+1f559	clock10 ten o clock dix heures 10 h 22 h heure horloge vingt-deux heures
+1f55a	clock11 eleven o clock onze heures 11 h 23 h heure horloge vingt-trois heures
+1f55b	clock12 twelve o clock midi minuit 0 h 12 h heure horloge midi midi pile minuit minuit pile
+1f55c	clock130 one-thirty une heure et demie 1 h 30 13 h 30 heure horloge treize heures trente
+1f55d	clock230 two-thirty deux heures et demie 14 h 30 2 h 30 heure horloge quatorze heures trente
+1f55e	clock330 three-thirty trois heures et demie 15 h 30 3 h 30 heure horloge quinze heures trente
+1f55f	clock430 four-thirty quatre heures et demie 16 h 30 4 h 30 heure horloge seize heures trente
+1f560	clock530 five-thirty cinq heures et demie 17 h 30 5 h 30 dix-sept heures trente heure horloge
+1f561	clock630 six-thirty six heures et demie 18 h 30 6 h 30 dix-huit heures trente heure horloge
+1f562	clock730 seven-thirty sept heures et demie 19 h 30 7 h 30 dix-neuf heures trente heure horloge
+1f563	clock830 eight-thirty huit heures et demie 20 h 30 8 h 30 heure horloge vingt heures trente
+1f564	clock930 nine-thirty neuf heures et demie 21 h 30 9 h 30 heure horloge vingt et une heures trente
+1f565	clock1030 ten-thirty dix heures et demie 10 h 30 22 h 30 heure horloge vingt-deux heures trente
+1f566	clock1130 eleven-thirty onze heures et demie 11 h 30 23 h 30 heure horloge vingt-trois heures trente
+1f567	clock1230 twelve-thirty midi minuit et demie 00 h 30 12 h 30 heure horloge midi et demi minuit et demi
+1f56f	candle bougie chandelle lumiere
+1f570	mantelpiece_clock mantelpiece clock pendule horloge horloge posee
+1f573	hole trou
+1f574	business_suit_levitating person in suit levitating homme d affaires en levitation affaires costume homme
+1f575	detective sleuth enqueteur espion homme
+1f575-200d-2640	female_detective woman detective sleuth detective femme detective enqueteuse enquetrice espionne femme
+1f575-200d-2642	male_detective man detective sleuth detective homme detective enqueteur espion homme
+1f576	dark_sunglasses sunglasses lunettes de soleil lunettes lunettes noires soleil
+1f577	spider araignee animal insecte
+1f578	spider_web spider web toile d araignee araignee toile
+1f579	joystick manette de jeu jeu jeu video
+1f57a	man_dancing man dancing dancer danseur danse femme fete flamenco homme homme qui danse rythme salsa
+1f587	paperclips linked paperclips trombones fournitures
+1f58a	pen stylo ecrire stylo bille stylo-bille
+1f58b	fountain_pen fountain pen stylo plume ecrire stylo
+1f58c	paintbrush pinceau peinture
+1f58d	crayon crayon pastel pastel rouge
+1f590	raised_hand_with_fingers_splayed hand with fingers splayed main levee doigts ecartes doigts main paume stop
+1f595	middle_finger fu middle finger doigt d honneur doigt main majeur
+1f596	vulcan_salute vulcan salute prosper spock salut vulcain doigts main star trek vulcain
+1f5a4	black_heart black heart c ur noir c ur noir
+1f5a5	desktop_computer desktop computer ordinateur de bureau moniteur ordinateur
+1f5a8	printer imprimante imprimer ordinateur
+1f5b1	computer_mouse computer mouse souris d ordinateur informatique souris
+1f5b2	trackball boule de commande informatique ordinateur souris a boule
+1f5bc	framed_picture framed picture cadre avec image art image musee peinture tableau tableau encadre
+1f5c2	card_index_dividers card index dividers intercalaires classement classeur index intercalaire
+1f5c3	card_file_box card file box boite a dossiers classeur dossier
+1f5c4	file_cabinet file cabinet meuble a dossiers classement classer classeur dossier meuble
+1f5d1	wastebasket trash corbeille a papiers corbeille poubelle
+1f5d2	spiral_notepad spiral notepad bloc-notes a spirale bloc-notes a spirales cahier notes
+1f5d3	spiral_calendar spiral calendar calendrier a spirale bloc-notes calendrier calendrier a spirales
+1f5dc	clamp serre-joint compresser comprimer outil serre-joints
+1f5dd	old_key old key cle ancienne cle fermer indice serrure verrouiller
+1f5de	newspaper_roll rolled-up newspaper press journal roule actualites journal presse
+1f5e1	dagger dague arme couteau poignard
+1f5e3	speaking_head speaking head tete qui parle parler silhouette
+1f5e8	left_speech_bubble left speech bubble bulle de parole gauche bulle bulle a gauche dialogue gauche
+1f5ef	right_anger_bubble right anger bubble bulle colere droite bande dessinee bd bulle colere crier droite hurler
+1f5f3	ballot_box ballot box with ballot urne electorale a vote bulletin de vote urne urne electorale avec un bulletin voter
+1f5fa	world_map world map travel carte du monde carte monde planisphere voyage
+1f5fb	mount_fuji mount fuji mont fuji montagne nature sommet voyage
+1f5fc	tokyo_tower tokyo tower tour de tokyo japon tokyo tour voyage
+1f5fd	statue_of_liberty statue of liberty statue de la liberte liberte new york statue voyage
+1f5fe	japan map of japan carte du japon carte japon voyage
+1f5ff	moyai moai stone ile de paques monolithe statue voyage
+1f600	grinning grinning face smile happy visage rieur content dents emoticone grand sourire heureux joyeux rire sourire super visage visage tres souriant
+1f601	grin beaming face with smiling eyes visage souriant aux yeux rieurs content dents emoticone grand sourire heureux sourire sourire de toutes ses dents super visage visage souriant avec yeux souriants yeux souriants
+1f602	joy face with tears of joy tears visage riant aux larmes content emoticone heureux joie larmes lol mdr pleurer de joie pleurer de rire rire aux larmes sourire
+1f603	smiley grinning face with big eyes happy joy haha visage souriant avec de grands yeux content dents emoticone formidable grand sourire heureux sourire super visage tres souriant avec la bouche ouverte
+1f604	smile grinning face with smiling eyes happy joy laugh pleased visage tres souriant aux yeux rieurs content emoticone grand sourire heureux joyeux lol mdr rire sourire sourire mignon visage avec la bouche ouverte et les yeux souriants
+1f605	sweat_smile grinning face with sweat hot visage souriant avec une goutte de sueur emoticone excite froid goutte sourire sourire nerveux stresse sueur sueurs froides
+1f606	laughing satisfied grinning squinting face happy haha visage souriant avec yeux plisses ahah bouche content emoticone lol mdr rire sourire visage visage souriant avec bouche ouverte et yeux fermes
+1f607	innocent smiling face with halo angel visage souriant avec aureole ange angelique aureole beni bible emoticone heureux paix sourire spirituel
+1f608	smiling_imp smiling face with horns devil evil horns visage souriant avec des cornes cornes emoticone fache fantastique sourire visage
+1f609	wink winking face flirt visage faisant un clin d il blague clin d il emoticone flirter plaisanter sexy visage
+1f60a	blush smiling face with smiling eyes proud visage souriant avec yeux rieurs content emoticone heureux il rougir satisfait sourire visage visage qui rougit visage souriant avec yeux souriants yeux
+1f60b	yum face savoring food tongue lick miam bon content delicieux emoticone faim heureux langue manger savourer sourire visage souriant qui tire la langue
+1f60c	relieved relieved face whew visage soulage calme emoticone serenite soulagement visage zen
+1f60d	heart_eyes smiling face with heart-eyes love crush visage souriant avec yeux en forme de c ur amour amoureux c ur emoticone il romantique sourire visage yeux
+1f60e	sunglasses smiling face with sunglasses cool visage avec lunettes de soleil lunettes de soleil pose tranquille
+1f60f	smirk smirking face smug visage avec un sourire malin arrogant charmeur emoticone malin ricaner ruse seducteur sourire sourire suffisant suspicieux visage avec un sourire suffisant
+1f610	neutral_face neutral face meh visage neutre emoticone gene neutre ni chaud ni froid pas drole peu importe rester de marbre sans commentaires sans rire visage sans expression
+1f611	expressionless expressionless face visage sans expression emoticone inexpressif mecontent neutre peu importe sans expression visage
+1f612	unamused unamused face meh visage blase bizarre blase emoticone enerve fache jaloux pas content peu importe visage visage qui s ennuie
+1f613	sweat downcast face with sweat visage demoralise avec goutte de sueur emoticone froide mal de tete migraine mince ouf peur sueur triste visage visage et sueurs froides
+1f614	pensive pensive face visage pensif abattu decu emoticone horrible mort pensif perdu triste visage
+1f615	confused confused face visage confus confus desole emoticone ennuye je ne sais pas triste visage
+1f616	confounded confounded face visage deconcerte confus deconcerte emoticone fache frustre irrite triste visage yeux fermes
+1f617	kissing kissing face visage faisant un bisou amour baiser bise bisou embrasser emoticone je t aime petit bisou visage qui fait une bise
+1f618	kissing_heart face blowing a kiss flirt visage envoyant un bisou amour baiser bise bisou et c ur bonjour bonne nuit c ur embrasser emoticone je t aime visage qui fait une bise avec un c ur
+1f619	kissing_smiling_eyes kissing face with smiling eyes visage aux yeux rieurs faisant un bisou amour baiser bise bisou embrasser emoticone gros bisou je t aime sourire visage aux yeux souriants qui fait une bise yeux fermes
+1f61a	kissing_closed_eyes kissing face with closed eyes visage faisant un bisou avec les yeux fermes baiser bise bisou bisou les yeux fermes embrasser emoticone rougir visage qui fait une bise avec les yeux fermes visage rougissant yeux fermes
+1f61b	stuck_out_tongue face with tongue visage qui tire la langue cool emoticone genial langue super visage
+1f61c	stuck_out_tongue_winking_eye winking face with tongue prank silly visage qui tire la langue et fait un clin d il amusant blague clin d il emoticone fou langue loufoque marrant il rigolo visage
+1f61d	stuck_out_tongue_closed_eyes squinting face with tongue prank visage qui tire la langue les yeux plisses degoutant emoticone gout horrible langue il omd on ne vit qu une fois peu importe visage qui tire la langue et ferme les yeux yeux fermes
+1f61e	disappointed disappointed face sad visage decu abattu affreux decourage decu emoticone malheureux tort triste visage
+1f61f	worried worried face nervous visage inquiet anxieux emoticone inquiet preoccupe stresse surpris triste visage
+1f620	angry angry face mad annoyed visage en colere colere emoticone exaspere fache frustre mecontent rageur sourcils fronces
+1f621	rage pout enraged face angry visage boudeur colere emoticone enerve exaspere fache furieux mecontent rageur rouge rouge de colere sourcils fronces
+1f622	cry crying face sad tear visage qui pleure emoticone horrible larme larmes malheureux pleurer triste
+1f623	persevere persevering face struggling visage perseverant concentre emoticone mal de tete migraine perseverant visage
+1f624	triumph face with steam from nose smug visage avec fumee sortant des narines colere emoticone enerve fache mecontent triomphe victoire visage
+1f625	disappointed_relieved sad but relieved face phew sweat nervous visage triste mais soulage decu emoticone ouf pfiou soulage sueur triste visage decu mais soulage
+1f626	frowning frowning face with open mouth visage mecontent avec bouche ouverte bouche decu effraye emoticone ouverte peur pris au depourvu surpris visage visage decu avec bouche ouverte
+1f627	anguished anguished face stunned visage angoisse angoisse comment emoticone hein mecontent oubli peur quoi stresse surpris terrifie
+1f628	fearful fearful face scared shocked oops visage effraye anxieux apeure bleme effraye emoticone inquiet peur terrifie visage
+1f629	weary weary face tired visage epuise echec emoticone epuise faim fatigue mecontent non pleurer sommeil triste visage visage las
+1f62a	sleepy sleepy face tired visage endormi emoticone fatigue larme pleurer sommeil triste visage
+1f62b	tired_face tired face upset whine visage fatigue contrarie emoticone fatigue mecontent triste visage
+1f62c	grimacing grimacing face visage grimacant dents emoticone gene grimace rien sourire visage
+1f62d	sob loudly crying face sad cry bawling visage qui pleure a chaudes larmes emoticone larme larmes malheureux pleurer pleurs sangloter triste visage
+1f62e	open_mouth face with open mouth surprise impressed wow visage avec bouche ouverte bouche bee bouche ouverte choque emoticone epate incroyable omd oubli surpris visage avec la bouche ouverte visage etonne
+1f62e-200d-1f4a8	face_exhaling face exhaling visage expirant chuchoter decourage decu expiration extenue fatigue siffler souffler soulagement soupir sursaut
+1f62f	hushed hushed face silence speechless visage ebahi emoticone incroyable omd sans voix stupefait stupeur surpris visage visage a la bouche ouverte visage sans voix
+1f630	cold_sweat anxious face with sweat nervous visage anxieux avec goutte de sueur aah bleu bouche bee effraye emoticone froid mince nerveux peur bleue sueurs froides terrifie visage en sueur bouche ouverte
+1f631	scream face screaming in fear horror shocked visage qui hurle de peur choque cri effraye munch omd peur surpris terreur visage
+1f632	astonished astonished face amazed gasp visage stupefait choc choque emoticone etonne impossible incroyable omd stupefait visage
+1f633	flushed flushed face visage qui rougit chaud comment ebahi emoticone etonne gene impressionne incredule incroyable quoi rouge
+1f634	sleeping sleeping face zzz visage somnolent bonne nuit coucher dormir emoticone endormi fatigue sieste sommeil visage
+1f635	dizzy_face face with crossed-out eyes visage etourdi emoticone fatigue malade mort tournis visage visage avec le tournis
+1f635-200d-1f4ab	face_with_spiral_eyes face with spiral eyes visage aux yeux en spirales confusion etourdi hagard malade nausee ouh la la tete qui tourne
+1f636	no_mouth face without mouth mute silence visage sans bouche emoticone muet ne rien dire neutre sans commentaires sans expression sans voix se taire secret sourdine
+1f636-200d-1f32b	face_in_clouds face in clouds visage dans les nuages brouillard dans les nuages distrait visage dans le brouillard
+1f637	mask face with medical mask sick ill visage avec masque bacteries dentiste docteur emoticone germes malade masque masque chirurgical medecin rhume
+1f638	smile_cat grinning cat with smiling eyes chat qui sourit avec des yeux rieurs animal chat chat avec un grand sourire sourire visage yeux rieurs yeux souriants
+1f639	joy_cat cat with tears of joy chat qui pleure de joie animal chat chat qui rit aux larmes joie larmes lol mdr pleurer de rire rire rire aux larmes
+1f63a	smiley_cat grinning cat chat qui sourit animal bouche ouverte chat sourire visage
+1f63b	heart_eyes_cat smiling cat with heart-eyes chat souriant aux yeux en c urs amour amoureux chat chat souriant avec des coeurs dans les yeux c ur coeurs coeurs dans les yeux sourire yeux
+1f63c	smirk_cat cat with wry smile chat avec sourire en coin animal chat ironique narquois sourire en coin sourire narquois tete de chat visage
+1f63d	kissing_cat kissing cat chat qui fait un bisou animal baiser bise bisou chat chat qui embrasse chat qui fait une bise avec les yeux fermes embrasser tete de chat
+1f63e	pouting_cat pouting cat chat qui boude animal bouder chat chat en colere colere desaccord ennui tete de chat visage
+1f63f	crying_cat_face crying cat sad tear chat qui pleure animal chat larme pleurer tete de chat triste visage
+1f640	scream_cat weary cat horror chat fatigue animal chat fatigue inquiet oh surpris tete de chat avec la bouche ouverte visage
+1f641	slightly_frowning_face slightly frowning face visage legerement mecontent emoticone mecontent triste visage
+1f642	slightly_smiling_face slightly smiling face visage avec un leger sourire content emoticone heureux leger sourire sourire visage souriant
+1f642-200d-2194	tete secouee horizontalement non secouer
+1f642-200d-2195	tete secouee verticalement hochement de tete oui
+1f643	upside_down_face upside-down face tete a l envers emoticone incroyable renversee tete visage
+1f644	roll_eyes face with rolling eyes visage roulant des yeux agace emoticone excede incredulite roulement visage qui leve les yeux au ciel visage qui roule des yeux yeux
+1f645	no_good person gesturing no stop halt denied personne faisant un geste d interdiction aucune chance bloquer femme geste impossible interdit main niet non pas possible
+1f645-200d-2640	no_good_woman ng_woman woman gesturing no stop halt denied femme faisant un geste d interdiction femme geste interdit main
+1f645-200d-2642	no_good_man ng_man man gesturing no stop halt denied homme faisant un geste d interdiction geste homme interdit main non
+1f646	ok_person person gesturing ok personne faisant un geste d acceptation d accord danser exercice femme geste grandir lever les bras main ok personne
+1f646-200d-2640	ok_woman woman gesturing ok femme faisant un geste d acceptation femme geste d accord main ok
+1f646-200d-2642	ok_man man gesturing ok homme faisant un geste d acceptation d accord geste homme homme faisant un geste d accord main ok
+1f647	bow person bowing respect thanks personne qui s incline confus desole excuses geste gronder incline j ai compris ok pardon personne inclinee
+1f647-200d-2640	bowing_woman woman bowing respect thanks femme qui s incline desolee excuses femme femme qui se prosterne geste inclinee meditation mediter
+1f647-200d-2642	bowing_man man bowing respect thanks homme qui s incline desole geste homme incline
+1f648	see_no_evil see-no-evil monkey monkey blind ignore singe ne rien voir animal cache effraye embarras gene geste interdit ne pas voir non omd oubli peur rien vu rien entendu secret singe visage voir yeux
+1f649	hear_no_evil hear-no-evil monkey monkey deaf singe ne rien entendre animal ecouter geste interdit ne pas entendre non oreilles rien vu rien entendu secret singe sourd visage
+1f64a	speak_no_evil speak-no-evil monkey monkey mute hush singe ne rien dire animal bouche cousue chut geste interdit motus muet non parler se taire secret silence singe visage
+1f64b	raising_hand person raising hand personne qui leve la main compte sur moi content femme qui leve la main geste ici je sais levee main moi participer presente
+1f64b-200d-2640	raising_hand_woman woman raising hand femme qui leve la main femme geste main levee
+1f64b-200d-2642	raising_hand_man man raising hand homme qui leve la main geste homme je sais main main levee moi personne qui leve la main repondre
+1f64c	raised_hands raising hands hooray mains levees air geste hourra mains mains en l air youpi
+1f64d	frowning_person person frowning personne froncant les sourcils contrariee decue embetee femme froncer genee geste mecontente pas contente personne sourcils triste
+1f64d-200d-2640	frowning_woman woman frowning femme froncant les sourcils femme froncement geste
+1f64d-200d-2642	frowning_man man frowning homme froncant les sourcils froncement geste homme homme mecontent homme renfrogne
+1f64e	pouting_face person pouting personne qui boude bouder decue enervee expression fachee faire la tete femme froncer les sourcils geste inquiete moue personne
+1f64e-200d-2640	pouting_woman woman pouting femme qui boude boude femme geste
+1f64e-200d-2642	pouting_man man pouting homme qui boude boude bouder faire la moue geste homme moue
+1f64f	pray folded hands please hope wish mains en priere demander felicitations mains mains l une contre l autre merci prier priere s il te plait s il vous plait salut se taper dans la main tope la
+1f680	rocket ship launch fusee decollage espace moyen de transport voyage
+1f681	helicopter helicoptere helico moyen de transport vehicule
+1f682	steam_locomotive locomotive train chemin de fer machine a vapeur moyen de transport rail tchou tchou vapeur voyage
+1f683	railway_car railway car wagon chemin de fer moyen de transport rail train tram tramway voiture voyage
+1f684	bullettrain_side high-speed train train tgv chemin de fer moyen de transport rail rapide train a grande vitesse vitesse voyage
+1f685	bullettrain_front bullet train train train a grande vitesse chemin de fer moyen de transport rail rapide tgv voyage
+1f686	train2 train arrivee chemin de fer moyen de transport rail voyage
+1f687	metro moyen de transport
+1f688	light_rail light rail metro leger metro monorail moyen de transport rail rer
+1f689	station gare chemin de fer moyen de transport rail rer train
+1f68a	tram tramway moyen de transport rer transport trolley trolleybus
+1f68b	train tram car wagon de tramway moyen de transport tram trolleybus voiture voyage
+1f68c	bus ecole moyen de transport vehicule
+1f68d	oncoming_bus oncoming bus bus de face bus bus qui arrive car moyen de transport
+1f68e	trolleybus bus moyen de transport tram tramway trolley
+1f68f	busstop bus stop arret de bus bus
+1f690	minibus bus moyen de transport navette vehicule
+1f691	ambulance urgences vehicule
+1f692	fire_engine fire engine camion de pompier pin-pon pompier
+1f693	police_car police car voiture de police flic patrouille police vehicule
+1f694	oncoming_police_car oncoming police car voiture de police de face police vehicule voiture de police qui arrive
+1f695	taxi moyen de transport taxi jaune uber vehicule
+1f696	oncoming_taxi oncoming taxi taxi de face joe le taxi new york taxi taxi jaune uber voiture
+1f697	car red_car automobile voiture conduire moyen de transport vehicule voyage
+1f698	oncoming_automobile oncoming automobile voiture de face automobile conduire moyen de transport vehicule voiture voiture qui arrive voyage
+1f699	blue_car sport utility vehicle vehicule utilitaire sport automobile conduire loisirs moyen de transport vehicule de loisirs voiture voyage
+1f69a	truck delivery truck camion de livraison camion camionnette moyen de transport vehicule
+1f69b	articulated_lorry articulated lorry semi-remorque camion moyen de transport poids lourd semi vehicule
+1f69c	tractor tracteur moyen de transport vehicule
+1f69d	monorail moyen de transport vehicule
+1f69e	mountain_railway mountain railway train de montagne chemin de fer moyen de transport rail train voyage wagon
+1f69f	suspension_railway suspension railway train suspendu moyen de transport train voyage
+1f6a0	mountain_cableway mountain cableway telepherique montagne moyen de transport ski telecabine
+1f6a1	aerial_tramway aerial tramway tramway aerien moyen de transport telecabine tramway
+1f6a2	ship navire bateau croisiere moyen de transport paquebot titanic voyage
+1f6a3	rowboat person rowing boat personne ramant dans une barque barque bateau lac naviguer peche personne ramer rameur riviere sport
+1f6a3-200d-2640	rowing_woman woman rowing boat rameuse dans une barque barque bateau femme lac navigation peche plaisance ramer riviere sport
+1f6a3-200d-2642	rowing_man man rowing boat rameur dans une barque barque bateau homme
+1f6a4	speedboat ship hors-bord bateau ete luxe moyen de transport vedette voyage
+1f6a5	traffic_light horizontal traffic light feu tricolore horizontal carrefour croisement feu feu de circulation tricolore
+1f6a6	vertical_traffic_light vertical traffic light semaphore feu tricolore vertical carrefour croisement feu feu de circulation tricolore
+1f6a7	construction wip travaux barriere
+1f6a8	rotating_light police car light 911 emergency gyrophare alarme alerte lumiere police sirene urgences voiture
+1f6a9	triangular_flag_on_post triangular flag drapeau triangulaire drapeau drapeau rouge fanion golf
+1f6aa	door porte placard porte d entree
+1f6ab	no_entry_sign prohibited block forbidden symbole d interdiction entree interdite interdiction interdit
+1f6ac	smoking cigarette cigarette allumee fumer fumeur signe fumeur
+1f6ad	no_smoking no smoking interdiction de fumer cigarette barree fumer interdiction interdit interdit de fumer
+1f6ae	put_litter_in_its_place litter in bin sign icone poubelle corbeille dechets jeter poubelle
+1f6af	do_not_litter no littering depot d ordures interdit dechets interdiction interdit ne pas jeter
+1f6b0	potable_water potable water eau potable eau eau du robinet robinet
+1f6b1	non-potable_water non-potable water eau non potable eau imbuvable interdiction interdit ne pas boire
+1f6b2	bike bicycle velo bicyclette cyclisme moyen de transport voyage
+1f6b3	no_bicycles no bicycles velos interdits bicyclette interdiction interdit velo
+1f6b4	bicyclist person biking cycliste course guidon homme pedaler personne rouler sport tour de france velo
+1f6b4-200d-2640	biking_woman woman biking cycliste femme cyclisme cycliste femme sport velo
+1f6b4-200d-2642	biking_man man biking cycliste homme cyclisme cycliste homme velo
+1f6b5	mountain_bicyclist person mountain biking personne en vtt coureur cyclisme grimper homme en vtt montagne personne sport tour de france velo vtt
+1f6b5-200d-2640	mountain_biking_woman woman mountain biking femme en vtt cycliste femme montagne sport velo vtt vttiste
+1f6b5-200d-2642	mountain_biking_man man mountain biking homme en vtt cycliste homme velo vtt
+1f6b6	walking person walking personne qui marche balade en route flaner homme marche marcher nonchalant personne pieton promenade se balader
+1f6b6-200d-2640	walking_woman woman walking femme qui marche femme marche marcher pietonne randonneuse
+1f6b6-200d-2640-200d-27a1	femme qui marche vers la droite droite femme femme qui marche la marche marcher pietonne randonneuse vers
+1f6b6-200d-2642	walking_man man walking homme qui marche homme marche pieton
+1f6b6-200d-2642-200d-27a1	homme qui marche vers la droite droite homme homme qui marche la marche pieton vers
+1f6b6-200d-27a1	personne qui marche vers la droite balade droite en route flaner homme la marche marcher nonchalant personne personne qui marche pieton promenade se balader vers
+1f6b7	no_pedestrians no pedestrians interdit aux pietons interdiction interdit
+1f6b8	children_crossing children crossing traversee d enfants circulation ecole enfants pietons
+1f6b9	mens men s room symbole toilettes hommes homme symbole homme toilettes wc
+1f6ba	womens women s room symbole toilettes femmes femme symbole femme toilettes wc
+1f6bb	restroom toilet panneau toilettes toilettes wc
+1f6bc	baby_symbol baby symbol symbole bebe bebe espace de change
+1f6bd	toilet wc toilettes cabinets
+1f6be	wc water closet toilet restroom toilettes
+1f6bf	shower bath douche eau pommeau de douche
+1f6c0	bath person taking bath shower personne prenant un bain baignoire bain personne qui prend un bain
+1f6c1	bathtub baignoire bain mousse
+1f6c2	passport_control passport control controle des passeports controle passeport
+1f6c3	customs douane douanes
+1f6c4	baggage_claim baggage claim airport retrait des bagages aeroport arrivee avion bagages valise voyage
+1f6c5	left_luggage left luggage consigne bagages casier cle valise
+1f6cb	couch_and_lamp couch and lamp canape et lampe canape canape avec une lampe lampe
+1f6cc	sleeping_bed person in bed personne au lit auberge bonne nuit coucher dodo dormir fatigue hotel lit sieste
+1f6cd	shopping shopping bags bags sacs de shopping achats courses sac sacs
+1f6ce	bellhop_bell bellhop bell cloche de comptoir cloche clochette hotel reception sonnette
+1f6cf	bed lit dormir hotel
+1f6d0	place_of_worship place of worship lieu de culte culte prier religion
+1f6d1	stop_sign stop sign stop octogonal panneau signe
+1f6d2	shopping_cart shopping cart chariot caddie courses panier shopping supermarche
+1f6d5	hindu_temple hindu temple temple hindou bouddhisme hindou pagode religion stupa temple temple bouddhiste
+1f6d6	hut hutte abri case maison maisonnette yourte
+1f6d7	elevator ascenseur accessibilite descente monte-charge monte-personnes montee
+1f6d8	eboulement avalanche catastrophe coulee de boue danger glissement de terrain montagne rochers tremblement de terre
+1f6dc	wireless wifi sans fil connexion haut debit hotspot internet ordinateur reseau routeur smartphone wi-fi wlan
+1f6dd	playground_slide playground slide toboggan aire de jeu glissade jouer
+1f6de	wheel roue cercle pneu tourner vehicule voiture
+1f6df	ring_buoy ring buoy life preserver bouee de sauvetage flotter sauver sauveteur secours securite
+1f6e0	hammer_and_wrench hammer and wrench marteau et cle a molette cle cle a molette marteau outil outils
+1f6e1	shield bouclier arme
+1f6e2	oil_drum oil drum baril de petrole baril petrole
+1f6e3	motorway autoroute route voyage
+1f6e4	railway_track railway track voie ferree chemin de fer rail train voyage
+1f6e5	motor_boat motor boat bateau a moteur bateau
+1f6e9	small_airplane small airplane flight petit avion avion moyen de transport voyage
+1f6eb	flight_departure airplane departure avion au decollage avion decollage depart moyen de transport voyage
+1f6ec	flight_arrival airplane arrival avion a l atterrissage arrivee atterrissage avion moyen de transport voyage
+1f6f0	artificial_satellite satellite orbit space espace
+1f6f3	passenger_ship passenger ship cruise paquebot bateau croisiere voyage
+1f6f4	kick_scooter kick scooter trottinette
+1f6f5	motor_scooter motor scooter scooter
+1f6f6	canoe bateau rame ramer
+1f6f7	sled luge glisser neige traineau
+1f6f8	flying_saucer flying saucer ufo soucoupe volante alien extraterrestre ovni
+1f6f9	skateboard planche a roulettes glisse longboard roulettes skate
+1f6fa	auto_rickshaw auto rickshaw tuk tuk rickshaw taxi thai tricycle
+1f6fb	pickup_truck pickup truck pick-up auto camion benne camionnette pickup plateau poids lourd transports vehicule
+1f6fc	roller_skate roller skate patin a roulettes derby roller roulette roulettes sport
+1f7e0	orange_circle orange circle disque orange cercle forme geometrique geometrie orange rond
+1f7e1	yellow_circle yellow circle disque jaune cercle forme geometrique geometrie jaune rond
+1f7e2	green_circle green circle disque vert cercle forme geometrique geometrie rond vert
+1f7e3	purple_circle purple circle disque violet cercle forme geometrique geometrie rond violet
+1f7e4	brown_circle brown circle disque marron brun cercle disque brun forme geometrique geometrie marron rond
+1f7e5	red_square red square carre rouge carre forme geometrique geometrie rouge
+1f7e6	blue_square blue square carre bleu bleu carre forme geometrique geometrie
+1f7e7	orange_square orange square carre orange carre forme geometrique geometrie orange
+1f7e8	yellow_square yellow square carre jaune carre forme geometrique geometrie jaune
+1f7e9	green_square green square carre vert carre forme geometrique geometrie vert
+1f7ea	purple_square purple square carre violet carre forme geometrique geometrie violet
+1f7eb	brown_square brown square carre marron carre carre brun forme geometrique geometrie marron
+1f7f0	heavy_equals_sign heavy equals sign signe egal gras egal egalite mathematiques reponse
+1f90c	pinched_fingers pinched fingers bout des doigts joints agacement argumentation doigts geste interrogation main parler avec les mains patience silence
+1f90d	white_heart white heart c ur blanc blanc c ur
+1f90e	brown_heart brown heart c ur marron brun c ur marron
+1f90f	pinching_hand pinching hand pouce et index rapproches a deux doigts petit petite petite quantite petite somme peu un peu
+1f910	zipper_mouth_face zipper-mouth face silence hush visage avec bouche fermeture eclair bouche bouche cousue emoticone fermeture eclair motus se taire secret visage visage avec bouche cousue
+1f911	money_mouth_face money-mouth face rich argent dans les yeux et la bouche argent bouche dollars emoticone yeux
+1f912	face_with_thermometer face with thermometer sick visage avec thermometre indispose malade thermometre visage
+1f913	nerd_face nerd face geek glasses visage de geek doue fute idiot intelligent lunettes personne premier de la classe ringard surdoue tronche
+1f914	thinking thinking face visage en pleine reflexion emoticone hum mediter penser reflechir reflexion visage
+1f915	face_with_head_bandage face with head-bandage hurt visage avec bandage autour de la tete aie bandage blessure bobo emoticone pansement tete tete avec un bandage visage
+1f916	robot androide automate machine monstre visage visage de robot
+1f917	hugs smiling face with open hands visage qui fait un calin calin emoticone gentil mains visage
+1f918	metal sign of the horns cornes avec les doigts cornes cornes du diable doigts main rock rock n roll yeah
+1f919	call_me_hand call me hand signe appel telephonique avec les doigts appel main signe telephone
+1f91a	raised_back_of_hand raised back of hand dos de main levee levee main
+1f91b	fist_left left-facing fist poing a gauche fistbump gauche main poing
+1f91c	fist_right right-facing fist poing a droite droite main poing
+1f91d	handshake deal poignee de main d accord main mains marche conclu poignee presentation rencontre serrer la main
+1f91e	crossed_fingers crossed fingers luck hopeful doigts croises bonne chance chance croises doigts main
+1f91f	love_you_gesture love-you gesture signe je t aime amour geste pour je t aime ily je t aime main trois doigts
+1f920	cowboy_hat_face cowboy hat face visage avec chapeau de cowboy chapeau cowboy visage
+1f921	clown_face clown face visage de clown clown emoticone maquillage visage
+1f922	nauseated_face nauseated face sick barf disgusted visage nauseeux degoutant ec ure emoticone malade nausee visage visage vert qui a la nausee vomir
+1f923	rofl rolling on the floor laughing lol laughing se rouler par terre de rire content drole emoticone hilare joyeux larmes mdr pleurer de rire rire rire aux larmes se rouler par terre se tordre de rire visage visage qui rit aux larmes
+1f924	drooling_face drooling face visage qui bave baver delicieux emoticone mmh visage
+1f925	lying_face lying face liar visage de menteur emoticone mensonge menteur pinocchio visage visage dont le nez s allonge
+1f926	facepalm person facepalming personne avec la paume sur le visage drame exasperation femme avec paume sur visage geste incredulite incroyable j en peux plus main pas possible paume de main personne visage
+1f926-200d-2640	woman_facepalming woman facepalming femme avec la paume sur le visage encore exasperation femme incredulite incroyable j y crois pas main sur le visage oh non oubli paume personne
+1f926-200d-2642	man_facepalming man facepalming homme avec la paume sur le visage encore exasperation homme incredulite incroyable main sur le visage oh non oubli paume personne
+1f927	sneezing_face sneezing face achoo sick visage qui eternue a tes souhaits atchoum emoticone eternuement eternuer fievre grippe malade mouchoir rhume se moucher
+1f928	raised_eyebrow face with raised eyebrow suspicious visage avec les sourcils releves euh hein incredule mefiant pas vrai quoi sceptique surprise tete avec sourcil leve
+1f929	star_struck star-struck eyes visage avec des etoiles a la place des yeux etoile etoiles dans les yeux grand sourire heureux presse surexcite tete avec etoiles visage wow yeux
+1f92a	zany_face zany face goofy wacky tete de fou grand large oeil il petit tete folle yeux yeux fous
+1f92b	shushing_face shushing face silence quiet visage avec un doigt sur la bouche chut pas un bruit tete qui dit chut
+1f92c	cursing_face face with symbols on mouth foul visage avec des symboles dans la bouche censure colere gros mots insulter insultes jurer juron tete avec des symboles sur la bouche
+1f92d	hand_over_mouth face with hand over mouth quiet whoops visage avec une main sur la bouche malin oops oups rigole secret surprise visage avec main devant la bouche
+1f92e	vomiting_face face vomiting barf sick visage qui vomit gerbe gerber malade tete qui vomit vomi vomissure
+1f92f	exploding_head exploding head mind blown tete qui explose choc choque surpris surprise tete choquee
+1f930	pregnant_woman pregnant woman femme enceinte enceinte femme
+1f931	breast_feeding breast-feeding nursing allaitement bebe maman nourrice nourrir le bebe sein soins
+1f932	palms_up_together palms up together paume contre paume doigts vers le haut esperer mains paumes des mains ensemble prier priere
+1f933	selfie appareil photo photo telephone
+1f934	prince crown royal couronne royaute
+1f935	person_in_tuxedo person in tuxedo groom marriage wedding personne en smoking elegant homme marie personne mariee smoking
+1f935-200d-2640	woman_in_tuxedo woman in tuxedo femme en smoking femme smoking
+1f935-200d-2642	man_in_tuxedo man in tuxedo homme en smoking homme smoking
+1f936	mrs_claus mrs claus santa mere noel bonnet fetes mere noel
+1f937	shrug person shrugging personne qui hausse les epaules aucune idee c est comme ca doute femme qui hausse les epaules haussement d epaules ignorance indifference je ne sais pas personne peut-etre que faire qui sait
+1f937-200d-2640	woman_shrugging woman shrugging femme qui hausse les epaules aucune idee doute femme haussement haussement d epaules ignorance indifference je sais pas pas moi personne rien vu
+1f937-200d-2642	man_shrugging man shrugging homme qui hausse les epaules aucune idee doute haussement haussement d epaules homme ignorance indifference pas moi personne rien vu sais pas
+1f938	cartwheeling person cartwheeling personne faisant la roue agilite athlete faire la roue femme faisant la roue gymnaste gymnastique personne roue sport
+1f938-200d-2640	woman_cartwheeling woman cartwheeling femme faisant la roue acrobatie exercice faire la roue femme gymnaste gymnastique personne roue sport
+1f938-200d-2642	man_cartwheeling man cartwheeling homme faisant la roue acrobatie content faire la roue garcon gymnastique homme personne roue souple sport
+1f939	juggling_person person juggling personne qui jongle artiste cirque gerer jongler jongleur multitache
+1f939-200d-2640	woman_juggling woman juggling jongleuse femme jonglage multitache
+1f939-200d-2642	man_juggling man juggling jongleur acrobatie artiste balles cirque homme jonglage multitache personne
+1f93a	person_fencing person fencing escrimeur epee escrime escrimeuse personne sport
+1f93c	wrestling people wrestling personnes faisant de la lutte bataille lutte lutteur lutteurs personnes sport
+1f93c-200d-2640	women_wrestling women wrestling lutteuses bataille combat duel femmes lutte lutteuse personne personnes sport
+1f93c-200d-2642	men_wrestling men wrestling lutteurs athletes bataille force hommes lutte personne personnes sport sur le ring
+1f93d	water_polo person playing water polo personne jouant au water-polo ballon homme qui joue au water-polo personne piscine sport water-polo
+1f93d-200d-2640	woman_playing_water_polo woman playing water polo joueuse de water-polo ballon femme nager personne piscine sport water-polo
+1f93d-200d-2642	man_playing_water_polo man playing water polo joueur de water-polo ballon eau homme jeu match personne piscine sport water-polo
+1f93e	handball_person person playing handball personne jouant au handball athlete ballon handball handballeur lancer personne sport
+1f93e-200d-2640	woman_playing_handball woman playing handball handballeuse athlete attaquante ballon femme handball personne sport tir
+1f93e-200d-2642	man_playing_handball man playing handball handballeur handball homme sport
+1f93f	diving_mask diving mask masque de plongee apnee masque masque et tuba plongee plonger snorkeling tuba
+1f940	wilted_flower wilted flower fleur fanee fanee fleur mort rose
+1f941	drum batterie baguette baguettes musique tambour
+1f942	clinking_glasses clinking glasses cheers toast trinquer alcool celebrer champagne feter sante tchin verre verres
+1f943	tumbler_glass tumbler glass whisky verre tumbler alcool liqueur tumbler verre
+1f944	spoon cuillere couvert manger
+1f945	goal_net goal net cage but filet sport
+1f947	1st_place_medal 1st place medal gold medaille d or 1er medaille or premier
+1f948	2nd_place_medal 2nd place medal silver medaille d argent 2e argent deuxieme medaille
+1f949	3rd_place_medal 3rd place medal bronze medaille de bronze 3e medaille troisieme
+1f94a	boxing_glove boxing glove gant de boxe boxe gant sport
+1f94b	martial_arts_uniform martial arts uniform tenue d arts martiaux arts martiaux judo karate kimono sport taekwondo tenue
+1f94c	curling_stone curling stone pierre de curling curling granit jeu match partie pierre sport
+1f94d	lacrosse crosse balle but raquette sport
+1f94e	softball balle gant sports
+1f94f	flying_disc flying disc disque volant discoplane disque disque-volant frisbee sport ultimate ultime-passe
+1f950	croissant nourriture pain petit-dejeuner viennoiserie
+1f951	avocado avocat fruit nourriture
+1f952	cucumber concombre cornichon legume nourriture
+1f953	bacon lard nourriture porc viande
+1f954	potato pomme de terre legume nourriture patate puree
+1f955	carrot carotte legume nourriture
+1f956	baguette_bread baguette bread baguette nourriture pain
+1f957	green_salad green salad salade verte nourriture salade verte
+1f958	shallow_pan_of_food shallow pan of food paella curry plat mitonne casserole espagne plat poele riz
+1f959	stuffed_flatbread stuffed flatbread kebab falafel nourriture pain pita
+1f95a	egg uf nourriture
+1f95b	milk_glass glass of milk verre de lait boisson lait verre
+1f95c	peanuts cacahuetes arachide cacahuete noisette nourriture
+1f95d	kiwi_fruit kiwi fruit kiwi fruit nourriture
+1f95e	pancakes crepe gouter nourriture pancake petit-dejeuner
+1f95f	dumpling boulette de pate empanada gyoza jiaozi pierogi potsticker ravioli
+1f960	fortune_cookie fortune cookie biscuit chinois nourriture prophetie
+1f961	takeout_box takeout box boite a emporter baguettes carton chinois nourriture a emporter
+1f962	chopsticks baguettes hashi
+1f963	bowl_with_spoon bowl with spoon bol avec cuillere bol avec une cuillere cereales congee dejeuner petit dejeuner soupe
+1f964	cup_with_straw cup with straw gobelet avec paille boisson eau jus de fruit jus de fruits soda verre avec une paille
+1f965	coconut noix de coco coco fruit nourriture palmier pina colada
+1f966	broccoli brocoli chou chou sauvage legume
+1f967	pie tarte decoration garniture gateau nourriture pate a tarte patisserie tarte aux fruits tourte
+1f968	pretzel bretzel nourriture torsade
+1f969	cut_of_meat cut of meat morceau de viande cotelette cotelette d agneau cotelette de porc nourriture steak viande viande rouge
+1f96a	sandwich nourriture pain pain de mie pique-nique
+1f96b	canned_food canned food aliments en conserve boite de conserve conserve nourriture
+1f96c	leafy_green leafy green legume a feuilles vertes bok choy chou chou chinois chou frise chou pomme kale laitue salade
+1f96d	mango mangue fruit nourriture tropical tropique
+1f96e	moon_cake moon cake gateau de lune automne festival yuebing
+1f96f	bagel boulangerie petit-dejeuner sandwich schmear
+1f970	smiling_face_with_three_hearts smiling face with hearts love visage souriant avec c urs adorer aimer amour beguin coeur c urs j adore je t aime smiley avec 3 coeurs sourire
+1f971	yawning_face yawning face visage baillant baille bailler dormir emoticone ennui fatigant fatigue sieste
+1f972	smiling_face_with_tear smiling face with tear visage souriant avec une larme emu fier heureux larme reconnaissant smiley soulage souriant touche
+1f973	partying_face partying face celebration birthday visage festif anniversaire chapeau pointu emoticone fete heureux hourra joyeux anniversaire sifflet visage de fete youpi
+1f974	woozy_face woozy face groggy visage emeche bouche ondulee bourre bourree dans les vapes hebete pas clair pompette rond saoul souler tete qui tourne
+1f975	hot_face hot face heat sweating visage rouge et chaud chaleur chaud coup de chaleur coup de chaud fievre sue suer toute rouge transpiration trop chaud visage tout rouge
+1f976	cold_face cold face freezing ice visage bleu et froid bleu ca caille froid gel gele gelure glace glacial glacon visage bleu
+1f977	ninja assassin combat furtif guerrier masque personne sabre secret soldat
+1f978	disguised_face disguised face visage deguise deguisement espion faux nez grimer incognito lunettes moustache postiche smiley sourcils ebouriffes
+1f979	face_holding_back_tears face holding back tears tears gratitude visage retenant ses larmes admiration emu fierte larmes de joie pleurs retenir ses larmes triste
+1f97a	pleading_face pleading face puppy eyes visage implorant embarrasse excuse gros yeux pardon pitie s il te plait supplication supplie yeux de chiens battus
+1f97b	sari inde mode robe traditionnel vetement
+1f97c	lab_coat lab coat blouse blanche blouse docteur experience experimentation labo laboratoire manteau blanc medecin scientifique vetements
+1f97d	goggles lunettes lunettes de chimiste lunettes de labo lunettes de piscine lunettes de protection lunettes de soudage lunettes de soudure masque natation protection des yeux soudage
+1f97e	hiking_boot hiking boot chaussure de randonnee camping chaussure de marche chaussures de chantier chaussures de montagne chaussures de securite chaussures marron marche rando randonnee timberland vetements
+1f97f	flat_shoe flat shoe chaussure plate ballerine chaussure sans lacets chaussures plates mule vetements
+1f980	crab crabe animal astrologie cancer horoscope mer pinces plage zodiaque
+1f981	lion tete de lion animal astrologie criniere fort horoscope roi rugissement safari savane visage zodiaque
+1f982	scorpion animal astrologie desert horoscope zodiaque
+1f983	turkey thanksgiving dindon action de graces animal dinde oiseau volaille
+1f984	unicorn licorne animal licrone tete tete de licorne
+1f985	eagle aigle animal oiseau rapace
+1f986	duck canard animal coin-coin oiseau
+1f987	bat chauve-souris animal vampire
+1f988	shark requin animal dents de la mer poisson
+1f989	owl chouette animal hibou oiseau sage
+1f98a	fox_face fox renard animal nature tete visage
+1f98b	butterfly papillon animal insecte mignon printemps
+1f98c	deer cerf animal bois
+1f98d	gorilla gorille animal primate
+1f98e	lizard lezard animal reptile
+1f98f	rhinoceros animal corne
+1f990	shrimp crevette aliment crustace fruits de mer nourriture
+1f991	squid calamar aliment animal encornet mollusque nourriture
+1f992	giraffe girafe animal cou taches
+1f993	zebra zebre animal noir et blanc rayure rayures zebrure
+1f994	hedgehog herisson animal epines epineux piquant porc-epic
+1f995	sauropod dinosaur sauropode animal brachiosaure brontosaure dinosaure diplodocus
+1f996	t-rex dinosaur animal dinosaure t rex tyrannosaure tyrannosaurus rex
+1f997	cricket criquet animal insecte sauterelle
+1f998	kangaroo kangourou austalie joey kangoo marsupial marsupiaux saut
+1f999	llama lama alpaca alpaga animal guanaco laine perou vicuna vigogne
+1f99a	peacock paon animal bel oiseau colore fier fiere oiseau paonne pretentieux
+1f99b	hippopotamus hippopotame animal hippo
+1f99c	parrot perroquet animal oiseau parle pirate repete
+1f99d	raccoon raton laveur animal curieux sournois
+1f99e	lobster homard animal bisque fruit de mer fruits de mer pinces
+1f99f	mosquito moustique fievre infection insecte maladie malaria piqure virus
+1f9a0	microbe germ amibe bacterie biologie microorganisme phagocytose pseudopode science virus
+1f9a1	badger blaireau animal ratel
+1f9a2	swan cygne animal jeune cygne oiseau vilain petit canard
+1f9a3	mammoth mammouth animal defenses extinction geant grand laineux
+1f9a4	dodo animal dronte espece eteinte extinction grand maurice oiseau
+1f9a5	sloth paresseux ai animal endormi lent
+1f9a6	otter loutre animal joueur mignon pecheur
+1f9a7	orangutan orang-outan animal primate singe
+1f9a8	skunk mouffette animal odeur puer putois
+1f9a9	flamingo flamant animal oiseau rose tropical
+1f9aa	oyster huitre coquillage coquille mollusque perle
+1f9ab	beaver castor animal barrage dents rongeur
+1f9ac	bison animal buffle cornes herbivore nature troupeau
+1f9ad	seal phoque animal lion de mer ocean otarie
+1f9ae	guide_dog guide dog chien guide accessibilite animal aveugle guide malvoyant non-voyant
+1f9af	probing_cane white cane canne blanche accessibilite aveugle deficient visuel malvoyant
+1f9b0	cheveux roux rouquin rouquine
+1f9b1	cheveux boucles afro boucles
+1f9b2	chauve chimiotherapie imberbe rase sans cheveux
+1f9b3	cheveux blancs blancs cheveux gris vieux
+1f9b4	bone os chien halloween squelette
+1f9b5	leg jambe coup de pied cuisse genou genou flechi genoux membre pied
+1f9b6	foot pied cheville coup de pied pas lourd
+1f9b7	tooth dent carie dentiste email diamant
+1f9b8	superhero super-heros bien cape force heroine heros personnage sauver le monde super pouvoir super-pouvoir superheros superman vengeur voler
+1f9b8-200d-2640	superhero_woman woman superhero super-heroine bien femme heroine heros super-pouvoir
+1f9b8-200d-2642	superhero_man man superhero super-heros homme bien heros homme super-pouvoir
+1f9b9	supervillain super-vilain cape criminel deguisement diabolique mal mauvais mechant personnage super pouvoir super vilain super-pouvoir
+1f9b9-200d-2640	supervillain_woman woman supervillain super-vilain femme criminelle femme mal mechante super-pouvoir
+1f9b9-200d-2642	supervillain_man man supervillain super-vilain homme criminel homme mal mechant super-pouvoir
+1f9ba	safety_vest safety vest gilet de securite chantier fluo gilet jaune gilet orange securite surete visibilite
+1f9bb	ear_with_hearing_aid ear with hearing aid oreille appareillee accessibilite handicap malentendant prothese auditive sonotone sourd surdite
+1f9bc	motorized_wheelchair motorized wheelchair fauteuil motorise accessibilite fauteuil roulant fauteuil roulant motorise handicap
+1f9bd	manual_wheelchair manual wheelchair fauteuil roulant manuel accessibilite fauteuil roulant handicap
+1f9be	mechanical_arm mechanical arm bras mecanique accessibilite bras bras robot handicap prothese prothese de bras
+1f9bf	mechanical_leg mechanical leg jambe mecanique accessibilite handicap jambe artificielle jambe robot prothese prothese de jambe
+1f9c0	cheese cheese wedge part de fromage fromage nourriture
+1f9c1	cupcake dessert muffin patisserie sucre sucrerie
+1f9c2	salt sel condiment sale saliere saveur
+1f9c3	beverage_box beverage box briquette de jus boisson carton jus jus de fruits paille
+1f9c4	garlic ail aromate assaisonnement condiment legume vampire
+1f9c5	onion oignon assaisonnement condiment legume ognon
+1f9c6	falafel falafels boulette boulettes pois chiches seitan soja viande
+1f9c7	waffle gaufre brunch gourmandise gouter moule patisserie petit dejeuner petit-dejeuner
+1f9c8	butter beurre gras produit laitier
+1f9c9	mate boisson
+1f9ca	ice_cube ice glacon cube froid glace iceberg
+1f9cb	bubble_tea bubble tea the aux perles boba boisson bulle lait paille perle the aux bulles the froid zenzou
+1f9cc	troll conte de fees legende monstre mythe troller
+1f9cd	standing_person person standing personne debout debout
+1f9cd-200d-2640	standing_woman woman standing femme debout debout femme
+1f9cd-200d-2642	standing_man man standing homme debout debout homme
+1f9ce	kneeling_person person kneeling personne a genoux a genoux priere religion
+1f9ce-200d-2640	kneeling_woman woman kneeling femme a genoux a genoux femme
+1f9ce-200d-2640-200d-27a1	femme a genoux vers la droite a genoux droite femme femme a genoux la vers
+1f9ce-200d-2642	kneeling_man man kneeling homme a genoux a genoux homme
+1f9ce-200d-2642-200d-27a1	homme a genoux vers la droite a genoux droite homme homme a genoux la vers
+1f9ce-200d-27a1	personne a genoux vers la droite a genoux droite la personne a genoux priere religion vers
+1f9cf	deaf_person deaf person personne sourde accessibilite entendre malentendant oreille sourd surdite
+1f9cf-200d-2640	deaf_woman deaf woman femme sourde accessibilite entendre malentendant oreille sourd
+1f9cf-200d-2642	deaf_man deaf man homme sourd accessibilite entendre malentendant oreille sourd
+1f9d0	monocle_face face with monocle visage avec un monocle classe collet monte fortune monocle riche tete avec monocle vieux jeu
+1f9d1	adult person adulte genre neutre non-genre
+1f9d1-200d-1f33e	farmer fermier tous genres fermier fermiere jardinier jardiniere
+1f9d1-200d-1f373	cook cuisinier tous genres chef cuisinier cuisiniere
+1f9d1-200d-1f37c	person_feeding_baby person feeding baby personne allaitant un bebe allaitement bebe biberon homme maman mere nounou nouveau-ne papa pere personne
+1f9d1-200d-1f384	mx_claus mx claus santa joyeux noel noel papa noel pere noel personne saint-nicolas
+1f9d1-200d-1f393	student etudiant tous genres diplome etudiant etudiante
+1f9d1-200d-1f3a4	singer chanteur tous genres artiste chanteur chanteuse rock star
+1f9d1-200d-1f3a8	artist artiste palette
+1f9d1-200d-1f3eb	teacher personnel enseignant enseignant enseignante formateur formatrice professeur
+1f9d1-200d-1f3ed	factory_worker factory worker ouvrier tous genres assemblage industrie ouvrier ouvriere usine
+1f9d1-200d-1f4bb	technologist informaticien tous genres developpeur developpeuse informaticien informaticienne logiciels technologie
+1f9d1-200d-1f4bc	office_worker office worker employe de bureau tous genres affaires architecte bureau employe de bureau employee de bureau
+1f9d1-200d-1f527	mechanic mecanicien tous genres artisan electricien electricienne mecanicien mecanicienne plombier
+1f9d1-200d-1f52c	scientist scientifique chimiste
+1f9d1-200d-1f680	astronaut astronaute fusee
+1f9d1-200d-1f692	firefighter pompier camion de pompiers
+1f9d1-200d-1f91d-200d-1f9d1	people_holding_hands people holding hands couple date deux personnes se tenant la main couple homosexuel gay main personne personnes se tenant par la main poignee de main tenir la main
+1f9d1-200d-1f9af	person_with_probing_cane person with white cane personne avec une canne blanche accessibilite aveugle
+1f9d1-200d-1f9af-200d-27a1	personne avec une canne blanche vers la droite accessibilite aveugle droite la personne avec une canne blanche vers
+1f9d1-200d-1f9b0	person_red_hair person red hair adulte cheveux roux adulte cheveux roux genre neutre non-genre
+1f9d1-200d-1f9b1	person_curly_hair person curly hair adulte cheveux boucles adulte cheveux boucles genre neutre non-genre
+1f9d1-200d-1f9b2	person_bald person bald adulte chauve adulte chauve genre neutre non-genre
+1f9d1-200d-1f9b3	person_white_hair person white hair adulte cheveux blancs adulte cheveux blancs genre neutre non-genre
+1f9d1-200d-1f9bc	person_in_motorized_wheelchair person in motorized wheelchair personne en fauteuil motorise accessibilite fauteuil roulant
+1f9d1-200d-1f9bc-200d-27a1	personne en fauteuil motorise vers la droite accessibilite droite fauteuil roulant la personne en fauteuil motorise vers
+1f9d1-200d-1f9bd	person_in_manual_wheelchair person in manual wheelchair personne en fauteuil roulant manuel accessibilite fauteuil roulant
+1f9d1-200d-1f9bd-200d-27a1	personne en fauteuil roulant manuel vers la droite accessibilite droite fauteuil roulant la personne en fauteuil roulant manuel vers
+1f9d1-200d-1f9d1-200d-1f9d2	famille adulte adulte enfant adulte enfant famille adulte
+1f9d1-200d-1f9d1-200d-1f9d2-200d-1f9d2	famille adulte adulte enfant enfant adulte enfant famille adulte
+1f9d1-200d-1f9d2	famille adulte enfant enfant famille adulte famille monoparentale
+1f9d1-200d-1f9d2-200d-1f9d2	famille adulte enfant enfant enfant famille adulte famille monoparentale
+1f9d1-200d-1fa70	danseuse de ballet ballerine ballet danse classique danseuse
+1f9d1-200d-2695	health_worker health worker professionnel de la sante tous genres docteur infirmier medecin sante therapeute
+1f9d1-200d-2696	judge juge balance
+1f9d1-200d-2708	pilot pilote avion
+1f9d2	child enfant genre neutre jeune non-genre
+1f9d3	older_adult older person personne agee adulte age genre neutre non-genre
+1f9d4	bearded_person person beard personne barbue barbe barbu personne avec une barbe
+1f9d4-200d-2640	woman_beard woman beard femme barbue barbe
+1f9d4-200d-2642	man_beard man beard homme barbu barbe
+1f9d5	woman_with_headscarf woman with headscarf hijab femme avec foulard bandana femme avec un voile foulard mantilla tichel voile
+1f9d6	sauna_person person in steamy room steamy personne au hammam bien-etre chaud detente hammam personne dans un sauna relaxation sauna spa vapeur
+1f9d6-200d-2640	sauna_woman woman in steamy room steamy femme au hammam hammam sauna
+1f9d6-200d-2642	sauna_man man in steamy room steamy homme au hammam hammam sauna
+1f9d7	climbing person climbing bouldering personne qui grimpe alpiniste escalader grimper grimpeur montagne personne qui escalade sport
+1f9d7-200d-2640	climbing_woman woman climbing bouldering femme qui grimpe alpiniste grimpeuse
+1f9d7-200d-2642	climbing_man man climbing bouldering homme qui grimpe alpiniste grimpeur
+1f9d8	lotus_position person in lotus position meditation personne dans la posture du lotus detendu femme lotus personne assise en position du lotus position du lotus relax relaxation tailleur yoga zen
+1f9d8-200d-2640	lotus_position_woman woman in lotus position meditation femme dans la posture du lotus position du lotus yoga
+1f9d8-200d-2642	lotus_position_man man in lotus position meditation homme dans la posture du lotus position du lotus yoga
+1f9d9	mage wizard chapeau enchantement ensorceleur envoutement jeu de role magicien personnage sorcier sorciere sortilege
+1f9d9-200d-2640	mage_woman woman mage wizard mage femme ensorceleuse sorciere
+1f9d9-200d-2642	mage_man man mage wizard mage homme magicien sorcier
+1f9da	fairy personnage feerique ailes deguisement fee fee clochette feerie magie oberon puck titania voler
+1f9da-200d-2640	fairy_woman woman fairy fee titania
+1f9da-200d-2642	fairy_man man fairy feetaud oberon puck
+1f9db	vampire canines cape conte deguisement dents dracula halloween mort-vivant personnage sang
+1f9db-200d-2640	vampire_woman woman vampire vampire femme morte-vivante
+1f9db-200d-2642	vampire_man man vampire vampire homme dracula mort-vivant
+1f9dc	merperson creature aquatique ariel folklore mer ocean personnage petite sirene queue de poisson sirene trident triton
+1f9dc-200d-2640	mermaid sirene
+1f9dc-200d-2642	merman triton
+1f9dd	elf elfe conte le seigneur des anneaux legolas magique oreilles personnage
+1f9dd-200d-2640	elf_woman woman elf elfe femme magique
+1f9dd-200d-2642	elf_man man elf elfe homme magique
+1f9de	genie aladin djinn homme genie lampe magique magie personnage souhait voeu v u
+1f9de-200d-2640	genie_woman woman genie genie femme djinn
+1f9de-200d-2642	genie_man man genie genie homme djinn
+1f9df	zombie effrayant flippant halloween horreur mort vivant mort-vivant personnage peur
+1f9df-200d-2640	zombie_woman woman zombie zombie femme morte-vivante
+1f9df-200d-2642	zombie_man man zombie zombie homme mort-vivant
+1f9e0	brain cerveau intelligent intelligente
+1f9e1	orange_heart orange heart c ur orange coeur orange orange
+1f9e2	billed_cap billed cap casquette americaine baseball cap casquette casquette de baseball chapeau vetements
+1f9e3	scarf foulard cou echarpe froid glagla vetements
+1f9e4	gloves gants gant main vetements
+1f9e5	coat manteau froid glagla veste vetements
+1f9e6	socks chaussettes pieds vetements
+1f9e7	red_envelope red envelope enveloppe rouge argent bonne chance cadeau hongbao lai see
+1f9e8	firecracker petard dynamite etincelle explosif explosive feu d artifice tnt
+1f9e9	jigsaw puzzle piece piece de puzzle assemblage enigme indice interloque piece manquante puzzle
+1f9ea	test_tube test tube tube a essai chimie chimiste experience experimentation labo laboratoire reaction science sciences
+1f9eb	petri_dish petri dish boite de petri bacterie bacteriologie biologie biologiste culture labo laboratoire micro-organismes microbiologie science
+1f9ec	dna adn biologie biologiste evolution gene genetique science vie
+1f9ed	compass boussole compas direction magnetique navigation orientation
+1f9ee	abacus abaque boulier calcul calculation math mathematiques
+1f9ef	fire_extinguisher fire extinguisher extincteur chaud eteindre feu fire incendie
+1f9f0	toolbox boite a outils caisse a outils coffre mecanique mecano outil outils
+1f9f1	bricks brick brique argile briques mortier mur mur de briques the wall voie 9 3 4
+1f9f2	magnet aimant aimanter attirer attraction fer a cheval magnetique positif negatif
+1f9f3	luggage bagage valise voyage
+1f9f4	lotion_bottle lotion bottle bouteille de lotion apres-shampoing creme hydratante creme pour le corps creme solaire flacon hydratant lotion shampoing shampooing
+1f9f5	thread bobine de fil aiguille bobine coudre couture ficelle fil
+1f9f6	yarn fil boule crochet laine pelote tricot
+1f9f7	safety_pin safety pin epingle de surete couche epingle a nourrice epingle de nourrice imperdable lange punk rock
+1f9f8	teddy_bear teddy bear ours en peluche jeu jouet nounours ours peluche
+1f9f9	broom balai balais balayage menage nettoie nettoyage nettoye nettoyer sorciere
+1f9fa	basket panier agriculture cueillette lessive linge pique-nique
+1f9fb	roll_of_paper roll of paper toilet rouleau de papier essuie-tout papier hygienique papier toilette rouleau de pq
+1f9fc	soap savon bain bulles lavage laver me lave me laver mousse pain de savon porte-savon se lave se laver
+1f9fd	sponge eponge absorbante absorbe laver nettoyage nettoyer poreuse savonner
+1f9fe	receipt recu compta comptabilite comptable facture faire les comptes justificatif preuve ticket de caisse
+1f9ff	nazar_amulet nazar amulet mauvais il amulette l oeil bleu mauvais oeil nazar nazar boncuk nazarboncuk il bleu perle superstition talisman talisman turc
+1fa70	ballet_shoes ballet shoes chaussons de danse ballerines ballet chaussures classique danse
+1fa71	one_piece_swimsuit one-piece swimsuit maillot de bain une piece maillot maillot de bain maillot une piece
+1fa72	swim_brief briefs slip maillot de bain slip de bain sous-vetement une piece
+1fa73	shorts short baignade calecon maillot de bain piscine plage short de bain sous-vetement
+1fa74	thong_sandal thong sandal tong claquettes ete mer plage sandales sandales de plage tatanes tongs
+1fa75	light_blue_heart light blue heart c ur bleu clair 143 aimer amour bleu ciel bleu clair cyan emotion jtm mignon special
+1fa76	grey_heart grey heart c ur gris 143 amour ardoise argent argente c ur emotion gris jtm special
+1fa77	pink_heart pink heart c ur rose 143 adorable aimer amour c ur emotion jtm mignon rose
+1fa78	drop_of_blood drop of blood goutte de sang don du sang medecine menstruation menstruations regles sang
+1fa79	adhesive_bandage adhesive bandage sparadrap bandage bobo medecine pansement premiers secours
+1fa7a	stethoscope c ur diagnostic docteur medecin medecine poumons
+1fa7b	x_ray x-ray radiographie cage thoracique docteur medical os rayons x squelette
+1fa7c	crutch bequille accident aide blesse boiter canne handicap
+1fa80	yo_yo yo-yo yoyo descendre jouet monter osciller
+1fa81	kite cerf-volant planer voler
+1fa82	parachute chute libre parachute ascensionnel parapente sensations fortes
+1fa83	boomerang aborigene australie jeu outil repercussion retour
+1fa84	magic_wand magic wand baguette magique abracadabra magicien magie sorcier sorciere sort tour de magie
+1fa85	pinata 5 mai bonbons cinco de mayo confiseries fete mexicain
+1fa86	nesting_dolls nesting dolls poupees russes emboite empiler jouet matriochka poupee gigogne poupee russe russe russie
+1fa87	maracas shaker cha cha cha danse danser fete hochet instrument musique percussion secouer
+1fa88	flute recorder bois fanfare fifre flute a bec flutiste instrument musique orchestre piccolo
+1fa89	harpe amour cupidon instrument musique orchestre
+1fa8a	trombone a coulisse cuivre instrument jazz musique
+1fa8e	coffre au tresor argent argenterie bijoux butin objets de valeur or pierre precieuse richesse
+1fa8f	pelle beche creuser trou
+1fa90	ringed_planet ringed planet planete a anneaux anneaux saturne saturnien saturnienne
+1fa91	chair chaise assis siege
+1fa92	razor rasoir coupant lame raser tranchant
+1fa93	axe hache bois bucheron fendre hachette
+1fa94	diya_lamp diya lamp diya arti diwali fete inde huile lampe lampe a beurre lampe inde
+1fa95	banjo cordes instrument instrument a cordes musique
+1fa96	military_helmet military helmet casque militaire armee casque equipement guerre guerrier militaire protection soldat
+1fa97	accordion accordeon bandoneon concert concertina instrument melodie musique piano a bretelles
+1fa98	long_drum long drum djembe battement conga instrument musique percussions rythme tambour
+1fa99	coin piece argent euro fortune metal or piece de monnaie riche sou tresor
+1fa9a	carpentry_saw carpentry saw scie bois outil scie a bois scie egoine scier
+1fa9b	screwdriver tournevis outil outillage vis
+1fa9c	ladder echelle ascension barreau echelon escabeau grimper monter
+1fa9d	hook crochet accrocher appater attraper capitaine ferrer hamecon hameconner
+1fa9e	mirror miroir beaute glace image maquillage psyche reflet
+1fa9f	window fenetre air frais cadre carreaux ouverture transparent vitre vue
+1faa0	plunger ventouse bouche deboucheur degorgement outil plombier succion toilettes
+1faa1	sewing_needle sewing needle aiguille a coudre broderie coudre couture fil a coudre points suture tailleur
+1faa2	knot n ud attacher corde entrelacer lien noue tordre
+1faa3	bucket seau conteneur plage
+1faa4	mouse_trap mouse trap tapette a souris apat appat fromage leurre piege piege a souris rat tapette
+1faa5	toothbrush brosse a dents brosse brosser les dents dentaire dents hygiene laver laver les dents salle de bain
+1faa6	headstone pierre tombale cimetiere enterrement funerailles memorial mort rip sepulture stele tombe
+1faa7	placard pancarte affiche ecriteau greve manifestation panneau protestation signe
+1faa8	rock rocher caillou dur lourd pierre roc roche solide
+1faa9	mirror_ball mirror ball disco party boule a facettes briller danse fete soiree
+1faaa	identification_card identification card carte d identite justificatif papiers permis de conduire piece d identite securite
+1faab	low_battery low battery pile faible batterie batterie faible decharge electronique energie faible
+1faac	hamsa main de fatma amulette chance fatma khamsa myriam protection
+1faad	folding_hand_fan folding hand fan sensu eventail agiter chaleur charmer chaud danse danser eventer rafraichir timide
+1faae	hair_pick hair pick peigne afro afro cheveux demeler demeloir peigne peigner
+1faaf	khanda deg tegh fateh foi khalsa religion sikh sikhisme
+1fab0	fly mouche animal asticot insecte maladie nuisible pourrissement puanteur putrefaction tse-tse
+1fab1	worm lombric animal annelide insecte parasite ver ver de terre
+1fab2	beetle scarabee animal insecte
+1fab3	cockroach cafard animal blatte coquerelle insecte nuisible
+1fab4	potted_plant potted plant plante en pot decoration ennuyeux faire pousser interieur nature plante pousser prendre soin
+1fab5	wood bois arbre buche bucheron rondins tronc
+1fab6	feather plume ecrire ecrivain leger oiseau plumage voler
+1fab7	lotus beaute bouddhisme calme fleur hindouisme purete serenite
+1fab8	coral corail ocean rechauffement climatique recif
+1fab9	empty_nest empty nest nid vide branches faire son nid maison nid
+1faba	nest_with_eggs nest with eggs nid avec ufs branches faire son nid nid oiseau
+1fabb	hyacinth jacinthe fleur fleurir indigo lavande lilas lupin mauve muflier plante printemps violet
+1fabc	jellyfish meduse aie animal aquarium brulure gelatineux invertebre marin mer mou ocean piqure plancton tentacules vie marine
+1fabd	wing fly aile angelique aviation celeste mythologie oiseau s elever s envoler voler
+1fabe	arbre sans feuille aride hiver secheresse
+1fabf	goose honk oie animal bete cacarder canard jars oiseau troupeau volaille volee
+1fac0	anatomical_heart anatomical heart c ur anatomie battement de coeur battements cardiologie organe pouls pulsation
+1fac1	lungs poumons anatomie expiration inspiration organe respiration respirer souffle
+1fac2	people_hugging people hugging etreinte accolade amitie au revoir bonjour calin embrassades gratitude merci personne
+1fac3	pregnant_man pregnant man homme enceint enceinte grossesse homme enceinte personne enceinte trop mange ventre
+1fac4	pregnant_person pregnant person personne enceinte enceinte grossesse trop mange ventre
+1fac5	person_with_crown person with crown personne avec une couronne monarque noble royal royaute
+1fac6	empreinte digitale dermatoglyphe donnees biometriques identite securite
+1fac8	creature velue bigfoot cryptide foret geant homme sauvage poilu sasquatch yeti
+1facd	orque baleine marin ocean
+1face	moose canada elan animal bois cervide mammifere orignal ramure
+1facf	donkey mule ane animal bourricot mammifere tetu
+1fad0	blueberries myrtilles airelles baies bleu bleuets fruit nourriture violet
+1fad1	bell_pepper bell pepper poivron legume piment poivron rouge poivron vert
+1fad2	olive aliment aperitif apero nourriture olivier rameau
+1fad3	flatbread galette arepa gordita lavash naan nourriture pain plat pita
+1fad4	tamale tamal mexicain nourriture pamonha papillote
+1fad5	fondue bourguignonne chocolat fromage plat poelon savoyarde ski suisse
+1fad6	teapot theiere boisson boisson chaude infusion the
+1fad7	pouring_liquid pouring liquid verser un liquide accident boisson eau oups renverser verre verser vider
+1fad8	beans haricots haricot rouge legume legumineuse nourriture petit rognon
+1fad9	jar bocal condiments conserver pot recipient rien sauce vide
+1fada	ginger_root ginger root racine de gingembre biere epice gingembre naturel racine sante
+1fadb	pea_pod pea pod cosse de petits pois cosse edamame feve haricot legume legumineuse pois soja
+1fadc	legume-racine betterave jardin legume navet racine
+1fadf	eclaboussure holi peinture tache
+1fae0	melting_face melting face sarcasm dread visage qui fond disparaitre fondre gene liquefie liquide sarcasme se dissoudre
+1fae1	saluting_face saluting face respect visage qui fait un salut militaire armee bonne chance compris ok oui salut
+1fae2	face_with_open_eyes_and_hand_over_mouth face with open eyes and hand over mouth gasp shock visage avec yeux ouverts et main sur la bouche choque embarrasse etonne gene impressionne stupefait surpris
+1fae3	face_with_peeking_eye face with peeking eye visage qui regarde entre ses doigts captive effraye fascine jeter un coup d il regarder fixement se cacher timide
+1fae4	face_with_diagonal_mouth face with diagonal mouth confused visage avec bouche en diagonale bof confus decu euh frustration incertain sceptique
+1fae5	dotted_line_face dotted line face invisible visage en pointilles deprime disparaitre introverti se cacher
+1fae6	biting_lip biting lip levres qui se mordent anxieux flirt inquiet levre mordue mal a l aise nerveux
+1fae7	bubbles bulles bulle propre savon sous l eau
+1fae8	shaking_face shaking face shock visage secoue choc etourdi fou omg ouah panique secoue surprenant tremblement tremblement de terre vibration
+1fae9	visage avec des valises sous les yeux ensommeile epuise fatigue sommeil
+1faea	visage deforme anxiete bouffi choc gonfle panique surprise vulnerabilite
+1faef	nuage de colere bagarre combat desaccord discussion dispute grabuge lutte
+1faf0	hand_with_index_finger_and_thumb_crossed hand with index finger and thumb crossed main avec index et pouce croises amour argent cher claquer des doigts c ur
+1faf1	rightwards_hand rightwards hand main vers la droite droite serrer la main tenir la main vers la droite
+1faf2	leftwards_hand leftwards hand main vers la gauche gauche serrer la main tenir la main vers la gauche
+1faf3	palm_down_hand palm down hand main paume vers le bas chasser choisir faire partir laisser tomber ouste rejeter
+1faf4	palm_up_hand palm up hand main paume vers le haut appeler de la main attirer faire venir offre
+1faf5	index_pointing_at_the_viewer index pointing at the viewer index pointant vers l utilisateur pointer toi
+1faf6	heart_hands heart hands love mains qui forment un c ur amour c ur
+1faf7	leftwards_pushing_hand leftwards pushing hand main qui pousse vers la gauche arreter attendre bloquer gauche halte high five main pousser refuser stop tape m en cinq top la
+1faf8	rightwards_pushing_hand rightwards pushing hand main qui pousse vers la droite arreter attendre bloquer droite halte high five main pousser refuser stop tape m en cinq top la
+203c	bangbang double exclamation mark double point d exclamation exclamation point ponctuation surprise
+2049	interrobang exclamation question mark points d exclamation et d interrogation exclamation interrogation point d exclamation et d interrogation ponctuation question surprise
+2122	tm trade mark trademark marque commerciale deposee marque deposee
+2139	information_source information source d informations guichet d informations i informations
+2194	left_right_arrow left-right arrow fleche gauche droite fleche
+2195	arrow_up_down up-down arrow fleche haut bas fleche fleche dans les deux sens
+2196	arrow_upper_left up-left arrow fleche haut gauche direction fleche nord-ouest sens
+2197	arrow_upper_right up-right arrow fleche haut droite direction fleche nord-est sens
+2198	arrow_lower_right down-right arrow fleche bas droite direction fleche sens sud-est
+2199	arrow_lower_left down-left arrow fleche bas gauche direction fleche sens sud-ouest
+21a9	leftwards_arrow_with_hook right arrow curving left return fleche courbe gauche fleche
+21aa	arrow_right_hook left arrow curving right fleche courbe droite fleche
+23-20e3	hash keycap number touches
+231a	watch time montre heure
+231b	hourglass hourglass done time sablier chronometre minuteur sable temps
+2328	keyboard clavier informatique ordinateur
+23cf	eject_button eject button bouton ejecter ejecter
+23e9	fast_forward fast-forward button bouton avance rapide avance avance rapide bouton double fleche fleche avance rapide
+23ea	rewind fast reverse button bouton retour rapide bouton double fleche fleche fleche retour rapide retour retour rapide
+23eb	arrow_double_up fast up button double fleche vers le haut fleche double fleche vers le haut haut rapide
+23ec	arrow_double_down fast down button double fleche vers le bas bas fleche double fleche vers le bas rapide
+23ed	next_track_button next track button bouton piste suivante bouton suivant double fleche piste suivante scene suivante suivant triangle
+23ee	previous_track_button last track button bouton piste precedente bouton precedent fleche piste precedente precedent scene precedente triangle
+23ef	play_or_pause_button play or pause button bouton lecture pause fleche lecture pause triangle
+23f0	alarm_clock alarm clock morning reveil alarme attendre dring heure matin retard sonnerie
+23f1	stopwatch chronometre heure temps
+23f2	timer_clock timer clock horloge heure minuteur temps
+23f3	hourglass_flowing_sand hourglass not done time sablier avec sable qui coule attendre chronometre minuteur sable sablier temps
+23f8	pause_button pause button bouton pause pause
+23f9	stop_button stop button bouton stop carre stop
+23fa	record_button record button bouton enregistrer cercle enregistrement enregistrer point blanc
+24c2	m circled m m encercle cercle
+25aa	black_small_square black small square petit carre noir carre forme forme geometrique geometrie
+25ab	white_small_square white small square petit carre blanc carre forme forme geometrique geometrie
+25b6	arrow_forward play button bouton lecture droite fleche lecture lire triangle
+25c0	arrow_backward reverse button bouton retour fleche gauche retour triangle
+25fb	white_medium_square white medium square carre moyen blanc carre forme forme geometrique geometrie
+25fc	black_medium_square black medium square carre moyen noir carre forme forme geometrique geometrie
+25fd	white_medium_small_square white medium-small square carre petit moyen blanc carre forme geometrie
+25fe	black_medium_small_square black medium-small square carre petit moyen noir carre forme geometrie
+2600	sunny sun weather soleil beau temps brillant espace grand soleil meteo rayons
+2601	cloud nuage gris meteo
+2602	open_umbrella umbrella parapluie ouvert parapluie pluie
+2603	snowman_with_snow snowman winter christmas bonhomme de neige bonhomme de neige avec flocons flocons neige
+2604	comet comete espace meteore
+260e	phone telephone telephone rouge
+2611	ballot_box_with_check check box with check case cochee bouton carre coche ok oui selection termine voila
+2614	umbrella umbrella with rain drops rain weather parapluie avec gouttes de pluie gouttes meteo parapluie parapluie avec gouttes pluie
+2615	coffee hot beverage cafe espresso boisson chaude boisson cafeine matin the
+2618	shamrock trefle irlande plante
+261d	point_up index pointing up index pointant vers le haut doigt haut index index pointe vers le haut main moi
+2620	skull_and_crossbones skull and crossbones danger pirate tete de mort crane mort os tete
+2622	radioactive radioactif radioactivite symbole
+2623	biohazard danger biologique danger symbole
+2626	orthodox_cross orthodox cross croix orthodoxe chretien chretienne croix religion
+262a	star_and_crescent star and crescent lune et etoile etoile islam lune musulman musulmane ramadan religion
+262e	peace_symbol peace symbol symbole de paix paix paix et amour peace and love
+262f	yin_yang yin yang complementaire religion tao taoisme yang yin
+2638	wheel_of_dharma wheel of dharma roue du dharma bouddhisme bouddhiste dharma religion roue roue de dharma
+2639	frowning_face frowning face visage mecontent emoticone malheureux mecontent triste visage
+263a	relaxed smiling face blush pleased visage souriant content decontracte detendu emoticone heureux sourire visage souriant avec les yeux fermes
+2640	female_sign female sign symbole de la femme femme
+2642	male_sign male sign symbole de l homme homme
+2648	aries belier zodiaque astrologie belier horoscope zodiaque
+2649	taurus taureau astrologie horoscope zodiaque
+264a	gemini gemeaux astrologie horoscope zodiaque
+264b	cancer astrologie crabe horoscope zodiaque
+264c	leo lion astrologie horoscope zodiaque
+264d	virgo vierge astrologie horoscope zodiaque
+264e	libra balance astrologie horoscope justice zodiaque
+264f	scorpius scorpio scorpion zodiaque astrologie horoscope scorpion zodiaque
+2650	sagittarius sagittaire astrologie horoscope zodiaque
+2651	capricorn capricorne astrologie chevre horoscope zodiaque
+2652	aquarius verseau astrologie eau horoscope zodiaque
+2653	pisces poissons astrologie horoscope zodiaque
+265f	chess_pawn chess pawn pion d echec duper echec sacrifiable
+2660	spades spade suit pique carte couleur jeu
+2663	clubs club suit trefle cartes cartes a jouer couleur jeu noir trefle
+2665	hearts heart suit c ur cartes cartes a jouer c ur couleur jeu rouge
+2666	diamonds diamond suit carreau carreaux carte couleur jeu
+2668	hotsprings hot springs sources chaudes chaud source vapeur
+267b	recycle recycling symbol environment green symbole recyclage recyclage
+267e	infinity infini eternite illimite universel
+267f	wheelchair wheelchair symbol accessibility symbole acces handicapes acces acces handicapes fauteuil roulant mobilite reduite
+2692	hammer_and_pick hammer and pick marteau et pioche burin marteau marteau et burin outil outils pioche
+2693	anchor ship ancre bateau outil voyage
+2694	crossed_swords crossed swords epees croisees arme armes croisees epees
+2695	medical_symbol medical symbol caducee docteur esculape medecine personnel
+2696	balance_scale balance scale balance a poids astrologie balance horoscope justice poids zodiaque
+2697	alembic alambic chimie outil
+2699	gear roue dentee engrenage outil
+269b	atom_symbol atom symbol symbole de l atome athee atome
+269c	fleur_de_lis fleur-de-lis fleur de lys blason fleur de lis reine roi royaute francaise
+26a0	warning wip symbole d avertissement attention avertissement
+26a1	zap high voltage lightning thunder haute tension courant danger eclair electricite nature orage symbole haute tension tension vitesse
+26a7	transgender_symbol transgender symbol symbole de la communaute transgenre transgenre
+26aa	white_circle white circle disque blanc blanc cercle forme geometrique geometrie rond
+26ab	black_circle black circle disque noir cercle forme geometrique geometrie noir rond
+26b0	coffin funeral cercueil enterrement mort obseques vampire
+26b1	funeral_urn funeral urn urne funeraire cendres mort obseques urne
+26bd	soccer soccer ball sports ballon de football balle ballon football sport
+26be	baseball sports balle balle de baseball sport
+26c4	snowman snowman without snow winter bonhomme de neige sans neige bonhomme de neige bonhomme de neige sans flocons froid neige
+26c5	partly_sunny sun behind cloud weather cloud soleil derriere les nuages cache meteo nuage nuageux soleil soleil derriere nuages
+26c8	cloud_with_lightning_and_rain cloud with lightning and rain nuage avec eclair et pluie eclair meteo nuage orage pluie
+26ce	ophiuchus serpentaire serpent zodiaque
+26cf	pick pioche mine outil
+26d1	rescue_worker_helmet rescue worker s helmet casque de secouriste assistance casque casque croix blanche casque de sauveteur croix secours
+26d3	chains chaines chaine
+26d3-200d-1f4a5	chaine brisee chaine chaine cassee chaine rompue liberte
+26d4	no_entry no entry limit sens interdit circulation entree interdite interdiction interdit non panneau
+26e9	shinto_shrine shinto shrine sanctuaire shinto religion shinto voyage
+26ea	church eglise batiment chapelle chretien croix religion voyage
+26f0	mountain montagne nature sommet voyage
+26f1	parasol_on_ground umbrella on ground beach_umbrella parasol sur le sol meteo parapluie parapluie au sol parasol plage pluie soleil voyage
+26f2	fountain fontaine eau
+26f3	golf flag in hole drapeau de golf sport trou
+26f4	ferry bateau moyen de transport voyage
+26f5	boat sailboat voilier bateau mer moyen de transport plaisance voyage yacht
+26f7	skier skieur neige ski sport
+26f8	ice_skate ice skate skating patin a glace glace patin patiner patinoire sport
+26f9	bouncing_ball_person person bouncing ball basketball personne avec ballon athletique ballon basket-ball basketteur dribble joueur match personne rebond sport
+26f9-200d-2640	bouncing_ball_woman basketball_woman woman bouncing ball femme avec ballon ballon basket-ball basketteuse femme sport
+26f9-200d-2642	bouncing_ball_man basketball_man man bouncing ball homme avec ballon ballon homme
+26fa	tent camping tente nature voyage
+26fd	fuelpump fuel pump pompe a essence diesel essence gazole station
+2702	scissors cut ciseaux couper decouper fournitures papier
+2705	white_check_mark check mark button bouton coche carre coche coche blanche marque ok oui selection termine voila
+2708	airplane flight avion avion en vol jet moyen de transport vehicule vol voyage
+2709	envelope letter email enveloppe courrier electronique e-mail lettre message
+270a	fist_raised fist raised fist power poing leve main pierre poing poing serre solidarite
+270b	hand raised_hand raised hand highfive stop main levee feuille main paume de la main tope la
+270c	v victory hand victory peace v de la victoire ciseaux doigts main paix et amour peace and love victoire
+270d	writing_hand writing hand main qui ecrit ecrire main
+270f	pencil2 pencil crayon crayon a papier gomme mine
+2712	black_nib black nib stylo plume noir ecrire stylo
+2714	heavy_check_mark check mark coche coche noire ok oui selection termine voila
+2716	heavy_multiplication_x multiply signe multiplier annuler croix noire multiplication multiplier non x
+271d	latin_cross latin cross croix latine chretien chretienne croix religion
+2721	star_of_david star of david etoile de david david etoile judaisme juif juive religion
+2728	sparkles shiny etincelles etoile etoiles magie nuit nuit etoilee scintiller
+2733	eight_spoked_asterisk eight-spoked asterisk asterisque huit branches asterique asterique huit branches asterisque etoile huit
+2734	eight_pointed_black_star eight-pointed star etoile huit branches asterisque etoile huit
+2744	snowflake winter cold weather flocon flocon de neige froid meteo neige
+2747	sparkle eclat briller etinceler etincelle scintiller
+274c	x cross mark croix annuler croix rouge multiplication multiplier
+274e	negative_squared_cross_mark cross mark button bouton croix croix multiplier vert x
+2753	question red question mark confused point d interrogation rouge interrogation point d interrogation ponctuation
+2754	grey_question white question mark point d interrogation blanc interrogation ponctuation question
+2755	grey_exclamation white exclamation mark point d exclamation blanc exclamation ponctuation surprise
+2757	exclamation heavy_exclamation_mark red exclamation mark bang point d exclamation rouge point d exclamation ponctuation
+2763	heavy_heart_exclamation heart exclamation c ur point d exclamation amour c ur exclamation ponctuation
+2764	heart red heart love c ur rouge amour c ur sentiment
+2764-200d-1f525	heart_on_fire heart on fire c ur enflamme amour desir feu passion
+2764-200d-1fa79	mending_heart mending heart c ur avec bandages reconforter reparer soigner
+2795	heavy_plus_sign plus + addition ajouter arithmetique mathematiques signe plus somme
+2796	heavy_minus_sign minus moins - arithmetique mathematiques signe moins soustraction soustraire
+2797	heavy_division_sign divide signe diviser algebre diviser division math mathematique mathematiques signe
+27a1	arrow_right right arrow fleche droite direction droite est fleche sens
+27b0	curly_loop curly loop boucle bouclette
+27bf	loop double curly loop double boucle boucle
+2934	arrow_heading_up right arrow curving up fleche courbe haut fleche fleche courbe vers la droite et le haut
+2935	arrow_heading_down right arrow curving down fleche courbe bas bas fleche
+2a-20e3	asterisk keycap touches
+2b05	arrow_left left arrow fleche gauche direction fleche ouest sens
+2b06	arrow_up up arrow fleche haut direction fleche nord sens
+2b07	arrow_down down arrow fleche bas direction fleche sens sud
+2b1b	black_large_square black large square grand carre noir carre forme forme geometrique geometrie
+2b1c	white_large_square white large square grand carre blanc carre forme geometrie
+2b50	star etoile astronomie nuit
+2b55	o hollow red circle cercle rouge 0 anneau cercle gros cercle rouge
+30-20e3	zero keycap 0 touches 0 0 touches
+3030	wavy_dash wavy dash ligne ondulee ponctuation tiret trait d union ondule vague
+303d	part_alternation_mark part alternation mark alternance symbole
+31-20e3	one keycap 1 touches 1 1 touches un
+32-20e3	two keycap 2 touches 2 2 deux touches
+3297	congratulations japanese congratulations button bouton felicitations en japonais felicitations ideogramme japonais
+3299	secret japanese secret button bouton secret en japonais ideogramme japonais
+33-20e3	three keycap 3 touches 3 3 touches trois
+34-20e3	four keycap 4 touches 4 4 quatre touches
+35-20e3	five keycap 5 touches 5 5 cinq touches
+36-20e3	six keycap 6 touches 6 6 touches
+37-20e3	seven keycap 7 touches 7 7 sept touches
+38-20e3	eight keycap 8 touches 8 8 huit touches
+39-20e3	nine keycap 9 touches 9 9 neuf touches
+a9	copyright symbole copyright c droits d auteur propriete intellectuelle
+ae	registered marque deposee marque commerciale r

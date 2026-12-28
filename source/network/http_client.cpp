@@ -184,6 +184,13 @@ size_t receiveHeader(char *line, size_t size, size_t nitems, void *userdata) {
 		response->date = headerValue(line, len, 4);
 	} else if (headerIs(line, len, "Retry-After")) {
 		response->retryAfter = headerValue(line, len, 11);
+	} else if (headerIs(line, len, "Content-Range")) {
+		// "bytes 0-262143/16045740": what follows the slash is the whole file
+		const std::string value = headerValue(line, len, 13);
+		const size_t slash = value.rfind('/');
+		if (slash != std::string::npos) {
+			response->totalSize = strtoul(value.c_str() + slash + 1, nullptr, 10);
+		}
 	} else if (headerIs(line, len, "Content-Length")) {
 		const size_t length = strtoul(line + 15, nullptr, 10);
 		if (fitsInHeap(length)) {

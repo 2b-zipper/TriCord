@@ -1,5 +1,6 @@
 #include "ui/image_manager.h"
 #include "log.h"
+#include "media/mem_video.h"
 #include "network/network_manager.h"
 #include "utils/apng_decoder.h"
 #include "utils/gif_decoder.h"
@@ -16,7 +17,7 @@ namespace UI {
 namespace {
 
 constexpr size_t ANIMATION_STACK = 8 * 1024;
-constexpr size_t LOTTIE_STACK = 16 * 1024;
+constexpr size_t LOTTIE_STACK = 128 * 1024; // also decodes the looping video clips (FFmpeg needs a roomy stack)
 constexpr s64 ANIMATION_POLL_NS = 16 * 1000000LL;
 
 // GIFs often run faster than the screen is worth redrawing for. Frames are
@@ -39,9 +40,13 @@ struct ImageManager::Animation {
 	explicit Animation(std::unique_ptr<Utils::Gif::Decoder> decoder) : gif(std::move(decoder)) {}
 	explicit Animation(std::unique_ptr<Utils::Apng::Decoder> decoder) : apng(std::move(decoder)) {}
 	explicit Animation(std::unique_ptr<Utils::Lottie::Player> player) : lottie(std::move(player)) {}
+	explicit Animation(std::unique_ptr<Utils::MemVideo::Decoder> clip) : mem(std::move(clip)) {}
 	~Animation() {
 		if (lottie) {
 			ImageManager::getInstance().retire(std::move(lottie));
+		}
+		if (mem) {
+			ImageManager::getInstance().retire(std::move(mem));
 		}
 	}
 
@@ -51,20 +56,28 @@ struct ImageManager::Animation {
 		}
 		int shownMs = 0;
 		do {
-			shownMs += gif ? gif->next() : apng->next();
+			shownMs += mem ? mem->next() : gif ? gif->next() : apng->next();
 		} while (shownMs < minFrameMs());
 		return shownMs;
 	}
 
-	const void *pixels() const { return lottie ? lottie->pixels() : gif ? gif->pixels() : apng->pixels(); }
-	size_t pixelBytes() const { return lottie ? lottie->pixelBytes() : gif ? gif->pixelBytes() : apng->pixelBytes(); }
-	size_t memoryBytes() const {
-		return lottie ? lottie->memoryBytes() : gif ? gif->memoryBytes() : apng->memoryBytes();
+	const void *pixels() const {
+		return lottie ? lottie->pixels() : mem ? mem->pixels() : gif ? gif->pixels() : apng->pixels();
 	}
+	size_t pixelBytes() const {
+		return lottie ? lottie->pixelBytes() : mem ? mem->pixelBytes() : gif ? gif->pixelBytes() : apng->pixelBytes();
+	}
+	size_t memoryBytes() const {
+		return lottie ? lottie->memoryBytes()
+		              : mem ? mem->memoryBytes() : gif ? gif->memoryBytes() : apng->memoryBytes();
+	}
+	// Lottie and video clips are advanced by the roomy-stack thread, the light ones (GIF, APNG) by the other.
+	bool heavy() const { return lottie != nullptr || mem != nullptr; }
 
 	std::unique_ptr<Utils::Gif::Decoder> gif;
 	std::unique_ptr<Utils::Apng::Decoder> apng;
 	std::unique_ptr<Utils::Lottie::Player> lottie;
+	std::unique_ptr<Utils::MemVideo::Decoder> mem;
 	C3D_Tex *tex = nullptr;
 	u64 dueAt = 0;
 	std::atomic<bool> frameReady{false};
@@ -140,6 +153,7 @@ void ImageManager::clear() {
 	lruList.clear();
 	fetchingUrls.clear();
 	stillFallback.clear();
+	gifSizes.clear();
 	freePendingLocked();
 	currentCacheBytes = 0;
 	{
@@ -219,6 +233,7 @@ void ImageManager::clearRemote() {
 	}
 	lruList.clear();
 	fetchingUrls.clear();
+	gifSizes.clear();
 	freePendingLocked();
 	{
 		std::lock_guard<std::mutex> lock2(decodeMutex);
@@ -262,6 +277,12 @@ ImageManager::ImageInfo ImageManager::getImageInfo(std::string_view url) {
 		return it->second;
 	}
 	return ImageInfo();
+}
+
+size_t ImageManager::knownSize(const std::string &url) {
+	std::lock_guard<std::mutex> lock(cacheMutex);
+	const auto it = gifSizes.find(Utils::Gif::stripStill(url));
+	return it == gifSizes.end() ? 0 : it->second;
 }
 
 C3D_Tex *ImageManager::getLocalImage(std::string_view path, bool noResize) {
@@ -336,6 +357,15 @@ void ImageManager::prefetch(const std::string &url, int origW, int origH, Networ
 		fetchingUrls.insert(url);
 		animated =
 		    !stillFallback.count(url) && (Utils::Gif::hasGifPath(url) || url.find("format=gif") != std::string::npos);
+	}
+
+	if (Utils::Gif::isStillUrl(url)) {
+		prefetchGifHead(url, origW, origH, priority);
+		return;
+	}
+	if (Utils::Gif::isAnimUrl(url)) {
+		prefetchClip(url, priority);
+		return;
 	}
 
 	const bool lottie = Utils::Lottie::hasLottiePath(url);
@@ -437,6 +467,82 @@ void ImageManager::prefetch(const std::string &url, int origW, int origH, Networ
 	    });
 }
 
+// The first frame of a big GIF: only the start of the file is fetched (a Range request; Klipy's CDN answers 206
+// with the whole size in Content-Range) and its first frame is decoded. The size stays known (knownSize) so the
+// picker can tell whether the GIF is worth downloading whole.
+void ImageManager::prefetchGifHead(const std::string &key, int origW, int origH, Network::RequestPriority priority) {
+	const std::string source = Utils::Gif::stripStill(key);
+	const size_t bytes = Utils::Gif::headBytes(origW, origH);
+	const int sessionId = currentSessionId;
+	Network::NetworkManager::getInstance().enqueue(
+	    source, "GET", "", priority,
+	    [this, key, source, sessionId, priority](Network::HttpResponse &resp) {
+		    if (currentSessionId != sessionId) {
+			    return;
+		    }
+		    if (resp.success && (resp.statusCode == 200 || resp.statusCode == 206) && !resp.body.empty()) {
+			    {
+				    std::lock_guard<std::mutex> lock(cacheMutex);
+				    gifSizes[source] = resp.totalSize > 0 ? resp.totalSize : resp.body.size();
+			    }
+			    DecodeRequest req;
+			    req.url = key;
+			    req.body = std::move(resp.body);
+			    req.sessionId = sessionId;
+			    req.priority = priority;
+			    req.animatedDim = 0;
+			    req.still = true;
+			    std::lock_guard<std::mutex> lock(decodeMutex);
+			    decodeQueue.push_back(std::move(req));
+			    decodeCv.notify_one();
+		    } else {
+			    Logger::log("[Image] GIF start failed for %s. Status: %d", source.c_str(), (int)resp.statusCode);
+			    std::lock_guard<std::mutex> lock(cacheMutex);
+			    ImageInfo info;
+			    info.failed = true;
+			    textureCache[key] = info;
+			    fetchingUrls.erase(key);
+		    }
+	    },
+	    {{"Range", "bytes=0-" + std::to_string(bytes - 1)}});
+}
+
+// A looping clip (a gifv embed's MP4): fetched as it is, whatever the host (no resizing parameters, no JPEG
+// still), and decoded like a GIF by loadVideo.
+void ImageManager::prefetchClip(const std::string &key, Network::RequestPriority priority) {
+	const std::string source = Utils::Gif::stripAnim(key);
+	const int sessionId = currentSessionId;
+	Network::NetworkManager::getInstance().enqueue(
+	    source, "GET", "", priority, [this, key, sessionId, priority](Network::HttpResponse &resp) {
+		    if (currentSessionId != sessionId) {
+			    return;
+		    }
+		    // Asked with a Range of the allowed size: a bigger file comes back cut, with its real size in totalSize.
+		    const bool tooBig = resp.totalSize > Utils::Image::maxAnimatedBytes();
+		    if (resp.success && (resp.statusCode == 200 || resp.statusCode == 206) && !resp.body.empty() && !tooBig &&
+		        resp.body.size() <= Utils::Image::maxAnimatedBytes()) {
+			    DecodeRequest req;
+			    req.url = key;
+			    req.body = std::move(resp.body);
+			    req.sessionId = sessionId;
+			    req.priority = priority;
+			    std::lock_guard<std::mutex> lock(decodeMutex);
+			    decodeQueue.push_back(std::move(req));
+			    decodeCv.notify_one();
+		    } else {
+			    Logger::log("[Image] clip failed: %s (status %d, %zu bytes of %zu)",
+			                resp.success ? "too big or empty" : "fetch", (int)resp.statusCode, resp.body.size(),
+			                resp.totalSize);
+			    std::lock_guard<std::mutex> lock(cacheMutex);
+			    ImageInfo info;
+			    info.failed = true;
+			    textureCache[key] = info;
+			    fetchingUrls.erase(key);
+		    }
+	    },
+	    {{"Range", "bytes=0-" + std::to_string(Utils::Image::maxAnimatedBytes())}});
+}
+
 bool ImageManager::retryAsStill(const std::string &url, Network::RequestPriority priority) {
 	// A JPEG would lose an emoji's transparency, and EmojiManager falls back to its PNG instead.
 	if (!isDiscordMedia(url) || !Utils::Gif::hasGifPath(url) || isEmoji(url)) {
@@ -453,17 +559,26 @@ bool ImageManager::retryAsStill(const std::string &url, Network::RequestPriority
 	return true;
 }
 
-std::shared_ptr<ImageManager::Animation> ImageManager::decodeGif(std::string body, Utils::Image::TiledData &tiled) {
-	const bool tooLarge = body.size() > Utils::Image::maxAnimatedBytes();
-	auto animation = std::make_shared<Animation>(
-	    std::make_unique<Utils::Gif::Decoder>(std::move(body), Utils::Image::maxAnimatedDim()));
+std::shared_ptr<ImageManager::Animation> ImageManager::decodeGif(std::string body, Utils::Image::TiledData &tiled,
+                                                                  bool headOnly) {
+	const size_t bodySize = body.size();
+	const bool tooLarge = headOnly || body.size() > Utils::Image::maxAnimatedBytes();
+	// A still (the start of a GIF) is a thumbnail: no need for the full animated size.
+	const int maxDim = headOnly ? std::min(Utils::Image::maxAnimatedDim(), 192) : Utils::Image::maxAnimatedDim();
+	auto animation = std::make_shared<Animation>(std::make_unique<Utils::Gif::Decoder>(std::move(body), maxDim));
 	if (!animation->gif->valid()) {
+		Logger::log("[Image] GIF not decodable (%zu bytes)", bodySize);
 		return nullptr;
 	}
 
 	const int delayMs = animation->gif->next();
 	tiled = animation->gif->copyPixels();
 	if (tooLarge || animation->gif->frameCount() < 2) {
+		if (headOnly) {
+			// nothing to say: this is what was asked for
+		} else if (tooLarge) {
+			Logger::log("[Image] GIF shown still: %zu bytes > %zu", bodySize, Utils::Image::maxAnimatedBytes());
+		}
 		return nullptr;
 	}
 	animation->dueAt = osGetTime() + delayMs;
@@ -486,8 +601,43 @@ std::shared_ptr<ImageManager::Animation> ImageManager::decodeApng(std::string bo
 	return animation;
 }
 
+// A looping clip as an animation (on the roomy-stack thread: FFmpeg opens and decodes here).
+void ImageManager::loadVideo(DecodeRequest &req) {
+	auto clip = std::make_unique<Utils::MemVideo::Decoder>(std::move(req.body), Utils::Image::maxAnimatedDim());
+	PendingTexture pending;
+	pending.url = req.url;
+	if (clip->valid()) {
+		const int delayMs = clip->next();
+		if (clip->producedFrames()) {
+			pending.tiled = clip->copyPixels();
+			pending.success = pending.tiled.pixels != nullptr;
+			pending.width = pending.tiled.w;
+			pending.height = pending.tiled.h;
+			if (pending.success) {
+				pending.animation = std::make_shared<Animation>(std::move(clip));
+				pending.animation->dueAt = osGetTime() + delayMs;
+			}
+		}
+	}
+	if (!pending.success) {
+		Logger::log("[Image] clip not decodable");
+	}
+	std::lock_guard<std::mutex> lock(cacheMutex);
+	if (currentSessionId != req.sessionId) {
+		if (pending.tiled.pixels) {
+			free(pending.tiled.pixels);
+		}
+		return;
+	}
+	pendingTextures.push_back(pending);
+}
+
 void ImageManager::loadLottie(DecodeRequest &req) {
 	if (currentSessionId != req.sessionId) {
+		return;
+	}
+	if (req.video) {
+		loadVideo(req);
 		return;
 	}
 
@@ -525,6 +675,17 @@ void ImageManager::retire(std::unique_ptr<Utils::Lottie::Player> player) {
 	lottieCv.notify_one();
 }
 
+void ImageManager::retire(std::unique_ptr<Utils::MemVideo::Decoder> clip) {
+	{
+		std::lock_guard<std::mutex> lock(animationMutex);
+		if (stopAnimation) {
+			return;
+		}
+		retiredClips.push_back(std::move(clip));
+	}
+	lottieCv.notify_one();
+}
+
 void ImageManager::runOnDecoder(std::function<void()> job) {
 	{
 		std::lock_guard<std::mutex> lock(decodeMutex);
@@ -543,10 +704,24 @@ void ImageManager::decode(DecodeRequest &req) {
 		return;
 	}
 
+	if (Utils::Gif::isAnimUrl(req.url) && Utils::MemVideo::isVideo(req.body)) {
+		req.video = true;
+		{
+			std::lock_guard<std::mutex> lock(animationMutex);
+			lottieLoads.push_back(std::move(req));
+		}
+		lottieCv.notify_one();
+		return;
+	}
+
 	Utils::Image::TiledData tiled;
 	std::shared_ptr<Animation> animation;
 	if (Utils::Gif::isGif(req.body)) {
-		animation = decodeGif(std::move(req.body), tiled);
+		const size_t gifBytes = req.body.size();
+		animation = decodeGif(std::move(req.body), tiled, req.still);
+		if (!req.still && !isEmoji(req.url)) {
+			Logger::log("[Image] GIF %s (%zu bytes)", animation ? "animated" : "shown still", gifBytes);
+		}
 	} else if (Utils::Apng::isApng(req.body)) {
 		animation = decodeApng(std::move(req.body), req.animatedDim, tiled);
 	} else {
@@ -618,22 +793,24 @@ void ImageManager::decoderWorker() {
 void ImageManager::animationWorker(bool lottie) {
 	std::condition_variable &cv = lottie ? lottieCv : animationCv;
 	const auto waitingForFrame = [lottie](const std::shared_ptr<Animation> &animation) {
-		return (animation->lottie != nullptr) == lottie && animation->drawn && !animation->frameReady;
+		return animation->heavy() == lottie && animation->drawn && !animation->frameReady;
 	};
 
 	while (true) {
 		std::vector<std::shared_ptr<Animation>> playing;
 		std::vector<std::unique_ptr<Utils::Lottie::Player>> retired;
+		std::vector<std::unique_ptr<Utils::MemVideo::Decoder>> retiredClipsHere;
 		DecodeRequest load;
 		bool loading = false;
 		{
 			std::unique_lock<std::mutex> lock(animationMutex);
 			cv.wait(lock, [&] {
-				return stopAnimation || (lottie && (!retiredPlayers.empty() || !lottieLoads.empty())) ||
+				return stopAnimation || (lottie && (!retiredPlayers.empty() || !retiredClips.empty() || !lottieLoads.empty())) ||
 				       std::any_of(animations.begin(), animations.end(), waitingForFrame);
 			});
 			if (lottie) {
 				retired.swap(retiredPlayers);
+				retiredClipsHere.swap(retiredClips);
 			}
 			if (stopAnimation) {
 				break;
@@ -647,6 +824,7 @@ void ImageManager::animationWorker(bool lottie) {
 		}
 
 		retired.clear();
+		retiredClipsHere.clear();
 		if (loading) {
 			loadLottie(load);
 		}
@@ -686,7 +864,7 @@ void ImageManager::markDrawn(const std::shared_ptr<Animation> &animation) {
 		std::lock_guard<std::mutex> lock(animationMutex);
 		animation->drawn = true;
 	}
-	(animation->lottie ? lottieCv : animationCv).notify_one();
+	(animation->heavy() ? lottieCv : animationCv).notify_one();
 }
 
 void ImageManager::update() {

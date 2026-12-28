@@ -2,6 +2,7 @@
 #include "core/config.h"
 #include "core/i18n.h"
 #include "core/log.h"
+#include "core/notifications.h"
 #include "discord/avatar_cache.h"
 #include "discord/discord_client.h"
 #include "ui/image_manager.h"
@@ -9,12 +10,19 @@
 #include "utils/utf8_utils.h"
 #include <3ds.h>
 #include <citro2d.h>
+#include <mutex>
 #include <vector>
 
 namespace UI {
 
 const float HamburgerMenu::MENU_WIDTH = 200.0f;
 const float HamburgerMenu::ANIMATION_SPEED = 0.2f;
+
+namespace {
+// The answer to a friend request comes from a network thread; update() shows it.
+std::mutex friendToastMutex;
+std::string friendToast;
+} // namespace
 
 HamburgerMenu::HamburgerMenu()
     : state(State::CLOSED), slideProgress(0.0f), selectedIndex(0), accountSelectionIndex(0), accountScrollOffset(0) {
@@ -23,9 +31,36 @@ HamburgerMenu::HamburgerMenu()
 
 void HamburgerMenu::refreshStrings() {
 	items.clear();
+	shownUnread = -1;
 	items.push_back({TR("menu.servers"), MenuItemType::SERVER_LIST});
+	items.push_back({TR("menu.notifications"), MenuItemType::NOTIFICATIONS});
+	items.push_back({TR("menu.add_friend"), MenuItemType::ADD_FRIEND});
 	items.push_back({TR("menu.settings"), MenuItemType::SETTINGS});
 	items.push_back({TR("menu.about"), MenuItemType::ABOUT});
+}
+
+// "Add a friend": asks for a username with the system keyboard, then sends the request.
+void HamburgerMenu::askFriendName() {
+	SwkbdState swkbd;
+	char buf[96] = {0};
+	swkbdInit(&swkbd, SWKBD_TYPE_NORMAL, 2, 60);
+	swkbdSetFeatures(&swkbd, SWKBD_ALLOW_HOME | SWKBD_ALLOW_RESET | SWKBD_ALLOW_POWER);
+	swkbdSetHintText(&swkbd, TR("friend.prompt").c_str());
+	swkbdSetButton(&swkbd, SWKBD_BUTTON_LEFT, TR("common.cancel").c_str(), false);
+	swkbdSetButton(&swkbd, SWKBD_BUTTON_RIGHT, TR("profile.add_friend").c_str(), true);
+	if (swkbdInputText(&swkbd, buf, sizeof(buf)) != SWKBD_BUTTON_RIGHT) {
+		return;
+	}
+	std::string name = buf;
+	const size_t first = name.find_first_not_of(' ');
+	if (first == std::string::npos) {
+		return;
+	}
+	name = name.substr(first, name.find_last_not_of(' ') - first + 1);
+	Discord::DiscordClient::getInstance().sendFriendRequest(name, [name](bool ok, const std::string &message) {
+		std::lock_guard<std::mutex> lock(friendToastMutex);
+		friendToast = ok ? Core::I18n::format(TR("friend.sent"), name) : Core::I18n::format(TR("friend.failed"), message);
+	});
 }
 
 void HamburgerMenu::toggle() {
@@ -64,6 +99,24 @@ void HamburgerMenu::reset() {
 }
 
 void HamburgerMenu::update() {
+	{
+		std::lock_guard<std::mutex> lock(friendToastMutex);
+		if (!friendToast.empty()) {
+			ScreenManager::getInstance().showToast(friendToast);
+			friendToast.clear();
+		}
+	}
+	// "Notifications (3)": the count follows the notification center.
+	const int unread = Core::Notifications::getInstance().unreadCount();
+	if (unread != shownUnread) {
+		shownUnread = unread;
+		for (auto &item : items) {
+			if (item.type == MenuItemType::NOTIFICATIONS) {
+				item.label = TR("menu.notifications") + (unread > 0 ? " (" + std::to_string(unread) + ")" : "");
+			}
+		}
+	}
+
 	if (state == State::OPENING) {
 		slideProgress += ANIMATION_SPEED;
 		if (slideProgress >= 1.0f) {
@@ -119,6 +172,16 @@ void HamburgerMenu::update() {
 					sm.setSelectedGuildId("");
 					sm.setScreen(ScreenType::GUILD_LIST);
 					close();
+					return;
+				case MenuItemType::NOTIFICATIONS:
+					if (sm.getCurrentType() != ScreenType::NOTIFICATIONS) {
+						sm.pushScreen(ScreenType::NOTIFICATIONS);
+					}
+					close();
+					return;
+				case MenuItemType::ADD_FRIEND:
+					close();
+					askFriendName();
 					return;
 				case MenuItemType::SETTINGS:
 					sm.pushScreen(ScreenType::SETTINGS);
@@ -309,7 +372,7 @@ void HamburgerMenu::render() {
 		float y = 10.0f;
 		for (size_t i = 0; i < items.size(); i++) {
 			drawMenuItem(i, y, alpha);
-			y += 40.0f;
+			y += items.size() > 4 ? 34.0f : 40.0f; // five entries must stay above the account card
 		}
 
 		drawAccountCard(x, 240.0f - 50.0f, alpha);

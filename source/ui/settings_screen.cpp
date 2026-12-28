@@ -1,4 +1,9 @@
 #include "ui/settings_screen.h"
+#include "core/notifications.h"
+#include "utils/system_utils.h"
+#include <cstdio>
+#include "core/notifier_service.h"
+#include <functional>
 #include "core/config.h"
 #include "core/i18n.h"
 #include "log.h"
@@ -209,7 +214,106 @@ void SettingsScreen::onEnter() {
 	notificationSound.onUpdate = [](int val) { Config::getInstance().setNotificationSoundEnabled(val == 1); };
 	allItems.push_back(notificationSound);
 
+	auto toggle = [](const std::string &label, const std::string &description, bool value,
+	                 std::function<void(int)> onUpdate) {
+		SettingItem item;
+		item.label = label;
+		item.description = description;
+		item.type = SettingItemType::TOGGLE;
+		item.value = value ? 1 : 0;
+		item.min = 0;
+		item.max = 1;
+		item.valueFormatter = [](int val) { return (val == 1) ? TR("common.enabled") : TR("common.disabled"); };
+		item.onUpdate = std::move(onUpdate);
+		return item;
+	};
+	allItems.push_back(toggle(TR("settings.notification_led"), TR("settings.desc.notification_led"),
+	                          Config::getInstance().isNotificationLedEnabled(), [](int val) {
+		                          Config::getInstance().setNotificationLedEnabled(val == 1);
+		                          Core::Notifications::getInstance().applySettings();
+	                          }));
+	allItems.push_back(toggle(TR("settings.home_notifications"), TR("settings.desc.home_notifications"),
+	                          Config::getInstance().isHomeNotificationsEnabled(), [](int val) {
+		                          Config::getInstance().setHomeNotificationsEnabled(val == 1);
+	                          }));
+	allItems.push_back(toggle(TR("settings.background_notifier"), TR("settings.desc.background_notifier"),
+	                          Config::getInstance().isBackgroundNotifierEnabled(), [](int val) {
+		                          Config::getInstance().setBackgroundNotifierEnabled(val == 1);
+		                          Core::NotifierService::getInstance().applySetting();
+	                          }));
+	// Luma starts the notifier at power-on: no need to open TriCord once after each start of the console.
+	{
+		SettingItem autostart = toggle(TR("settings.notifier_autostart"), TR("settings.desc.notifier_autostart"),
+		                               Core::NotifierService::getInstance().autostartOn(), [](int val) {
+			                               ScreenManager::getInstance().showToast(
+			                                   Core::NotifierService::getInstance().setAutostart(val == 1));
+		                               });
+		autostart.currentValue = []() { return Core::NotifierService::getInstance().autostartOn() ? 1 : 0; };
+		allItems.push_back(autostart);
+	}
+	{
+		// The buttons that open the notification list in a game (background notifier).
+		int count = 0;
+		Core::NotifierService::hotkeys(&count);
+		SettingItem hotkey;
+		hotkey.label = TR("settings.notifier_hotkey");
+		hotkey.description = TR("settings.desc.notifier_hotkey");
+		hotkey.type = SettingItemType::INTEGER;
+		hotkey.min = 0;
+		hotkey.max = count - 1;
+		hotkey.value = std::clamp(Config::getInstance().getNotifierHotkey(), 0, count - 1);
+		hotkey.valueFormatter = [](int val) { return Core::NotifierService::hotkeyName(val); };
+		hotkey.onUpdate = [](int val) {
+			Config::getInstance().setNotifierHotkey(val);
+			Core::NotifierService::getInstance().writeHotkey();
+		};
+		allItems.push_back(hotkey);
+	}
+	{
+		SettingItem test;
+		test.label = TR("settings.notifier_test");
+		test.description = TR("settings.desc.notifier_test");
+		test.type = SettingItemType::ACTION;
+		test.value = 0;
+		test.min = 0;
+		test.max = 0;
+		test.action = []() {
+			Core::NotifierService::getInstance().requestTest();
+			ScreenManager::getInstance().showToast(TR("settings.notifier_test_sent"));
+		};
+		allItems.push_back(test);
+	}
+	allItems.push_back(toggle(TR("settings.pocket_mode"), TR("settings.desc.pocket_mode"),
+	                          Config::getInstance().isPocketModeEnabled(), [](int val) {
+		                          Config::getInstance().setPocketModeEnabled(val == 1);
+		                          Core::Notifications::getInstance().applySettings();
+	                          }));
+
 	// DEVELOPER
+	// CONSOLE: New 3DS extras, or what an Old 3DS gets instead
+	allItems.push_back({TR("settings.section.console"), "", SettingItemType::SECTION_HEADER});
+	allItems.push_back(toggle(TR("settings.low_video"), TR("settings.desc.low_video"),
+	                          Config::getInstance().isLowVideoEnabled(),
+	                          [](int val) { Config::getInstance().setLowVideoEnabled(val == 1); }));
+	if (Utils::System::isNew3DS()) {
+		allItems.push_back(toggle(TR("settings.cpu_boost"), TR("settings.desc.cpu_boost"),
+		                          Config::getInstance().isCpuBoostEnabled(), [](int val) {
+			                          Config::getInstance().setCpuBoostEnabled(val == 1);
+			                          osSetSpeedupEnable(val == 1);
+		                          }));
+	} else {
+		SettingItem old;
+		old.label = TR("settings.old3ds");
+		old.description = TR("settings.desc.old3ds");
+		old.type = SettingItemType::ACTION;
+		old.value = 0;
+		old.min = 0;
+		old.max = 0;
+		old.valueFormatter = [](int) { return std::string(); };
+		old.action = []() {};
+		allItems.push_back(old);
+	}
+
 	SettingItem devSection;
 	devSection.label = "Developer Options";
 	devSection.type = SettingItemType::SECTION_HEADER;
@@ -430,6 +534,9 @@ void SettingsScreen::update() {
 			selected->value = (selected->value == 1) ? 0 : 1;
 			if (selected->onUpdate) {
 				selected->onUpdate(selected->value);
+			}
+			if (selected->currentValue) {
+				selected->value = selected->currentValue();
 			}
 		} else if (selected->type == SettingItemType::ACTION) {
 			if (selected->action) {

@@ -10,6 +10,31 @@ namespace Gif {
 
 bool isGif(const std::string &data);
 bool hasGifPath(const std::string &url);
+// .png / .jpg / .jpeg before any query: a still image stb_image reads.
+bool hasStillImagePath(const std::string &url);
+
+// Tenor keeps every rendition of a GIF under one id; the last five characters of the id pick the rendition.
+// Returns the 220px GIF (AAAAM) of any media.tenor.com address (png preview, mp4, full GIF), or "" when the
+// address is not a Tenor media one. The chat and the GIF picker use this same address, so what the picker
+// loaded is already in the cache when the message shows.
+std::string tenorGifUrl(const std::string &url);
+
+// The first frame of a GIF alone. Discord's GIF picker now serves Klipy, whose GIFs run from 200 KB to 16 MB:
+// too big to fetch for a thumbnail. ImageManager treats an address ending in "#still" as "fetch only the start
+// of the file (a Range request) and show its first frame", cached under that address. It also learns the
+// file's real size from the answer (knownSize), which tells whether the whole GIF is worth playing.
+std::string stillUrl(const std::string &gifUrl);
+bool isStillUrl(const std::string &url);
+std::string stripStill(const std::string &url); // the file's own address (unchanged when it has no marker)
+// A looping video clip shown as a GIF (a gifv embed's MP4/WebM, see MemVideo): its address + "#anim". ImageManager
+// fetches the file as it is (no resizing proxy parameters) and decodes it with FFmpeg when it is a video.
+std::string animUrl(const std::string &clipUrl);
+bool isAnimUrl(const std::string &url);
+std::string stripAnim(const std::string &url);
+// How much of a GIF's start to fetch for its first frame, from its size in pixels (0 = unknown).
+size_t headBytes(int width, int height);
+// Whether a GIF of this size (0 = not known yet) is worth downloading to play in the picker / a preview.
+bool worthPlaying(size_t bytes);
 
 // Frames are decoded one at a time onto a single canvas, so a long GIF costs
 // its file size rather than its frame count. The canvas stays in texture layout

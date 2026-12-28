@@ -1,9 +1,13 @@
 #include "core/config.h"
+#include "core/notifications.h"
+#include "core/notifier_service.h"
 #include "discord/discord_client.h"
 #include "discord/voice_client.h"
 #include "log.h"
+#include "media/media_player.h"
 #include "network/http_client.h"
 #include "network/network_manager.h"
+#include "network/transfer.h"
 #include "ui/image_manager.h"
 #include "ui/screen_manager.h"
 #include "utils/message_utils.h"
@@ -85,6 +89,7 @@ int main(int argc, char **argv) {
 	if (R_SUCCEEDED(ndspInit())) {
 		ndspSetOutputMode(NDSP_OUTPUT_MONO);
 		Utils::SoundPlayer::getInstance().init();
+		Media::Player::setSoundAvailable(true);
 	} else {
 		Logger::log("Audio unavailable (is dspfirm.cdc dumped?)");
 	}
@@ -103,6 +108,7 @@ int main(int argc, char **argv) {
 	}
 
 	Config::getInstance().load();
+	osSetSpeedupEnable(Config::getInstance().isCpuBoostEnabled());
 	if (Utils::System::isNew3DS()) {
 		Network::NetworkManager::getInstance().init(3, 2);
 	} else {
@@ -116,18 +122,28 @@ int main(int argc, char **argv) {
 		UI::MessageUtils::syncClock(resp.date);
 	}
 
+	Core::Notifications::getInstance().init();
 	UI::ImageManager::getInstance().init();
 	Discord::DiscordClient::getInstance().init();
 	UI::ScreenManager::getInstance().init();
+	Core::NotifierService::getInstance().init();
 
 	while (aptMainLoop()) {
 		hidScanInput();
 
 		UI::ScreenManager::getInstance().update();
 		Discord::DiscordClient::getInstance().update();
+		Core::Notifications::getInstance().pump();
+		Core::NotifierService::getInstance().pump();
 
 		if (UI::ScreenManager::getInstance().shouldCloseApplication()) {
 			break;
+		}
+
+		// Pocket mode, lid closed: nothing is visible, only the network and the notification light work.
+		if (Core::Notifications::getInstance().shellClosed()) {
+			svcSleepThread(100 * 1000000LL);
+			continue;
 		}
 
 		if (UI::ScreenManager::getInstance().shouldRender()) {
@@ -140,10 +156,14 @@ int main(int argc, char **argv) {
 	// Its destructor would otherwise run after socExit and ndspExit.
 	Discord::VoiceClient::getInstance().disconnect();
 
+	Media::Player::shutdown();
+	Network::TransferQueue::getInstance().shutdown();
 	// Network first: its workers run callbacks into everything below.
 	Network::NetworkManager::getInstance().shutdown();
 	Discord::DiscordClient::getInstance().shutdown();
 	UI::ScreenManager::getInstance().shutdown();
+	Core::NotifierService::getInstance().shutdown();
+	Core::Notifications::getInstance().shutdown();
 	UI::ImageManager::getInstance().shutdown();
 	Utils::SoundPlayer::getInstance().shutdown();
 	ndspExit();

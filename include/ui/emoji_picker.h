@@ -29,6 +29,15 @@ class EmojiPicker {
 	                                                         float scrollY, float totalH);
 
   private:
+	// The tab after the 8 categories is the search: its emoji are the results of `query`.
+	static const int SEARCH_TAB = 8;
+	bool searching() const { return currentCategoryIndex == SEARCH_TAB; }
+	const std::vector<size_t> &currentList() const;
+	void askSearch();
+	void runSearch(const std::string &text);
+	std::string query;
+	std::vector<size_t> results;
+
 	void handleCategoryChange(int delta);
 	void ensureSelectionVisible();
 

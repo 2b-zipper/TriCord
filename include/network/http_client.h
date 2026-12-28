@@ -12,6 +12,7 @@ struct HttpResponse {
 	std::string body;
 	std::string date;
 	std::string retryAfter;
+	size_t totalSize = 0; // whole size of the file, from Content-Range of a 206 answer (0 = not sent)
 	bool success = false;
 	std::string error;
 };

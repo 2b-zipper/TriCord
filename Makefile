@@ -31,7 +31,8 @@ include $(DEVKITARM)/3ds_rules
 #---------------------------------------------------------------------------------
 TARGET		:=	TriCord
 BUILD		:=	build
-SOURCES		:=	source source/core source/network source/discord source/ui source/ui/forum source/utils library/qrcodegen \
+SOURCES		:=	source source/core source/network source/discord source/ui source/ui/forum source/utils source/media \
+			library/qrcodegen \
 			library/mlspp/src library/mlspp/hpke_src \
 			library/libdave/src library/libdave/src/mls library/libdave/src/utils \
 			library/webrtc-aecm/common_audio \
@@ -84,6 +85,20 @@ ASFLAGS	:=	-g $(ARCH)
 LDFLAGS	=	-specs=3dsx.specs -g $(ARCH) -Wl,--gc-sections -Wl,-Map,$(notdir $*.map)
 
 LIBS	:= -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lz -lcitro2d -lcitro3d -lctru -lm
+
+# Video / audio attachment playback. FFMPEG points at a 3DS build of FFmpeg (see tools/build_ffmpeg.sh);
+# without it the player is compiled out and attachments are only downloadable.
+FFMPEG	?=
+ifneq ($(strip $(FFMPEG)),)
+CFLAGS	+=	-I$(FFMPEG)/include -DHAVE_FFMPEG
+CXXFLAGS	+=	-I$(FFMPEG)/include -DHAVE_FFMPEG
+LIBS	:=	-L$(FFMPEG)/lib -lavformat -lavcodec -lswresample -lavutil $(LIBS)
+endif
+
+ifneq ($(strip $(BUILD_STAMP)),)
+CFLAGS	+=	-DBUILD_STAMP="\"$(BUILD_STAMP)\""
+CXXFLAGS	+=	-DBUILD_STAMP="\"$(BUILD_STAMP)\""
+endif
 
 #---------------------------------------------------------------------------------
 # list of directories containing libraries, this must be the top level containing

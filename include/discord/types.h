@@ -27,6 +27,26 @@ struct Overwrite {
 	uint64_t deny = 0;
 };
 
+// What a user is doing, from the gateway's presences (their friends', and whoever it sends).
+struct Activity {
+	int type = 0; // 0 playing, 1 streaming, 2 listening, 3 watching, 4 custom status, 5 competing
+	std::string name;
+	std::string details;
+	std::string state;
+	long long startedAt = 0; // ms since the Unix epoch (timestamps.start), 0 = unknown
+};
+
+struct Presence {
+	UserStatus status = UserStatus::UNKNOWN;
+	std::vector<Activity> activities;
+	bool known = false;
+};
+
+// Relationship types of the Discord API.
+namespace Relationship {
+constexpr int NONE = 0, FRIEND = 1, BLOCKED = 2, INCOMING = 3, OUTGOING = 4;
+} // namespace Relationship
+
 struct UserProfile {
 	std::string userId;
 	std::string bio;
@@ -90,6 +110,8 @@ struct VoiceParticipant {
 	bool selfDeaf = false;
 	bool mute = false;
 	bool deaf = false;
+	bool selfVideo = false;  // camera on
+	bool selfStream = false; // Go Live
 };
 
 struct GuildFolder {
@@ -194,6 +216,17 @@ struct Sticker {
 	std::string id;
 	std::string name;
 	int format_type = 0;
+	std::string packName; // picker only: the standard pack it comes from ("" = the server's)
+};
+
+// A GIF from Discord's GIF search (Tenor): sending it = sending url.
+struct Gif {
+	std::string url;     // tenor.com page, what Discord embeds
+	std::string preview; // still image
+	std::string animated; // the GIF itself (gif_src), played for the selected one only
+	std::string title;
+	int width = 0;
+	int height = 0;
 };
 
 struct Emoji {
@@ -363,6 +396,7 @@ struct Message {
 	std::string edited_timestamp;
 
 	int flags = 0;
+	bool pinned = false;
 	std::string applicationId;
 	std::string interactionName;
 	std::string interactionUser;

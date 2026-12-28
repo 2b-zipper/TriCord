@@ -159,7 +159,28 @@ void drawParticipantList(float y, const std::vector<Discord::VoiceParticipant> &
 
 		int stateIcons = (p.mute || p.selfMute ? 1 : 0) + (p.deaf || p.selfDeaf ? 1 : 0);
 		float nameX = 14.0f + avatarSize + 6.0f;
-		float nameLimit = 310.0f - nameX - stateIcons * 15.0f;
+		// Camera / Go Live: only a badge before the state icons (the 3DS neither shows nor sends video).
+		std::vector<std::pair<std::string, u32>> badges;
+		if (p.selfStream) {
+			badges.push_back({"LIVE", ScreenManager::colorError()});
+		}
+		if (p.selfVideo) {
+			badges.push_back({"CAM", ScreenManager::colorAccent()});
+		}
+		float badgeW = 0.0f;
+		for (const auto &b : badges) {
+			badgeW += measureText(b.first, 0.35f, 0.35f) + 10.0f;
+		}
+		float nameLimit = 310.0f - nameX - stateIcons * 15.0f - badgeW;
+		{
+			float bx = 310.0f - stateIcons * 15.0f - badgeW;
+			for (const auto &b : badges) {
+				const float w = measureText(b.first, 0.35f, 0.35f) + 6.0f;
+				drawRoundedRect(bx, rowY + 7.0f, 0.5f, w, 12.0f, 3.0f, b.second);
+				drawText(bx + 3.0f, rowY + 7.5f, 0.51f, 0.35f, 0.35f, ScreenManager::colorWhite(), b.first);
+				bx += w + 4.0f;
+			}
+		}
 		drawRichText(nameX, rowY + 5.0f, 0.5f, 0.45f, 0.45f, ScreenManager::colorText(),
 		             getTruncatedRichText(p.name, nameLimit, 0.45f, 0.45f));
 

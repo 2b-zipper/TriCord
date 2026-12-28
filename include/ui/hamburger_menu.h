@@ -7,7 +7,7 @@
 
 namespace UI {
 
-enum class MenuItemType { SERVER_LIST, SETTINGS, HOME, ACCOUNT_SWITCH, ABOUT };
+enum class MenuItemType { SERVER_LIST, NOTIFICATIONS, ADD_FRIEND, SETTINGS, HOME, ACCOUNT_SWITCH, ABOUT };
 
 struct MenuItem {
 	std::string label;
@@ -32,6 +32,7 @@ class HamburgerMenu {
 	void refreshStrings();
 
   private:
+	int shownUnread = -1;
 	enum class State { CLOSED, OPENING, OPEN, CLOSING, ACCOUNT_SELECTION, STATUS_SELECTION, DELETE_CONFIRMATION };
 
 	State state;
@@ -47,6 +48,7 @@ class HamburgerMenu {
 	static const float MENU_WIDTH;
 	static const float ANIMATION_SPEED;
 
+	void askFriendName();
 	void drawMenuItem(int index, float y, float alpha);
 	void drawAccountCard(float x, float y, float alpha);
 	bool accountCardSelected = false;

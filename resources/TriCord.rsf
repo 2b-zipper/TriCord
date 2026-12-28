@@ -166,10 +166,13 @@ AccessControlInfo:
    - ir:USER
    - mic:u
    - ndm:u
+   - news:s
    - news:u
-   - nwm::UDS
+   - gsp::Lcd
+   - ptm:sysm
+   - mcu::HWC
+   - pm:app
    - ptm:u
-   - pxi:dev
    - ps:ps
    - soc:U
    - ssl:C
